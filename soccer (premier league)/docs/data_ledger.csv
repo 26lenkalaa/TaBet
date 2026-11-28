@@ -334,6 +334,6 @@ E0,2027-28,2027-28,SC,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A12,squad c
 E0,2028-29,2028-29,SC,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A12,squad cost in the shadow records: the one pre-set extension; closed set shared by S2SH SC S2C F8 (quota 4; A14 ledger note)
 E0,2027-28,2027-28,S2C,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A13,S2 and squad cost together in the shadow records: pES2C - pE decided at the end of this season; closed set shared by S2SH SC S2C F8 (quota 4; A14 ledger note)
 E0,2028-29,2028-29,S2C,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A13,S2 and squad cost together: the one pre-set extension; closed set shared by S2SH SC S2C F8 (quota 4; A14 ledger note)
-E0,2025-26,2025-26,F8,development,reserved,1,PROSPECTIVE_PROTOCOL amendment A14,opponent defensive XI: the k choice and the withdrawal rule
+E0,2025-26,2025-26,F8,development,spent,1,PROSPECTIVE_PROTOCOL amendment A14,opponent defensive XI: the k choice and the withdrawal rule
 E0,2027-28,2027-28,F8,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A14,opponent defensive XI in the kickoff records: pKD - pK decided at the end of this season; closed set shared by S2SH SC S2C F8
 E0,2028-29,2028-29,F8,test,reserved,4,PROSPECTIVE_PROTOCOL amendment A14,opponent defensive XI: the one pre-set extension; closed set shared by S2SH SC S2C F8
