@@ -152,7 +152,7 @@ def forecast(cutoff: pd.Timestamp | None = None, gameweeks: int | None = None, r
     rows = training_rows(matches, app, rows_cache)
     tr = rows[rows["kickoff_utc"] + RESULT_LAG <= cutoff]
     LAST_CONTEXT.clear()
-    LAST_CONTEXT.update(matches=matches, rows=tr, cutoff=cutoff)
+    LAST_CONTEXT.update(matches=matches, rows=tr, cutoff=cutoff, app=app)
     Xtr = tr[ADJ].astype(float)
     mu, sd = Xtr.mean(), Xtr.std().replace(0, 1)
     b = _fit_poisson(((Xtr - mu) / sd).to_numpy(), tr["log_dc"].to_numpy(), tr["goals"].to_numpy(float), STAGE2_L2)
@@ -185,6 +185,7 @@ def forecast(cutoff: pd.Timestamp | None = None, gameweeks: int | None = None, r
     proj = project_xi(hist, cutoff, teams_next, unavailable=unavailable, current_team=owner)
     proj_hist = project_xi(hist, cutoff, teams_next, current_team=owner)  # same rule, no availability filter
     pos_now = dict(zip(fp["player_code"], fp["position"]))
+    LAST_CONTEXT["pos_now"] = pos_now                  # A14: positions of the confirmed XIs
     xis = {"fpl_proj": proj, "fpl_proj_hist": proj_hist}
     unresolved: dict[str, dict[str, int]] = {}
     invalid: dict[str, dict[str, int]] = {}

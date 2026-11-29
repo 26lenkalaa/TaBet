@@ -5,6 +5,7 @@ first run that finds its kickoff 10-50 minutes ahead and RotoWire showing confir
 
     pK    V2x (the 24-hour pE model) with RotoWire's confirmed XIs, at this cutoff
     p0K   the lineup-free p0 at the same cutoff
+    pKD   pK's stage plus the opponent's defensive XI, f_def_opp (amendment A14; failure -> def_error)
 
 The 24-hour log (log.jsonl), its candidates and the shadow log are never touched. Any failure is printed
 and the logger carries on.
@@ -17,6 +18,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,6 +73,47 @@ def records(fc: dict, now: pd.Timestamp) -> list[dict]:
     return out
 
 
+def add_pkd(recs: list[dict], ctx: dict) -> None:
+    """A14: pKD on each record, from the forecast run's context. Any failure is stored as def_error."""
+    try:
+        from . import defxi
+        from .experiments import _fit_poisson
+        from .forecast import ADJ, LIVE_SEASON, STAGE2_L2_XI, XI, _hda, _score_matrix
+        app, pos = ctx["app"], ctx.get("pos_now", {})
+        tr, hb = defxi.add_f_def_opp(ctx["rows"], app)
+        cols = ADJ + XI + ["f_def_opp"]
+        X = tr[cols].astype(float)
+        mu, sd = X.mean(), X.std().replace(0, 1).fillna(1)
+        b = _fit_poisson(((X.fillna(mu) - mu) / sd).to_numpy(), tr["log_dc"].to_numpy(), tr["goals"].to_numpy(float),
+                         STAGE2_L2_XI)
+        stage = {"cols": cols, "coef": [float(v) for v in b], "mean": [float(v) for v in mu], "sd": [float(v) for v in sd],
+                 "l2": STAGE2_L2_XI, "k": defxi.K}
+    except Exception as e:  # noqa: BLE001 - never let A14 stop a kickoff record
+        for r in recs:
+            r["def_error"] = f"{type(e).__name__}: {e}"
+        return
+    for r in recs:
+        try:
+            cutoff = pd.Timestamp(r["logged_utc"])
+            codes = r["lineup_codes"]
+            dx = {side: defxi.live_defxi(team, [(c, pos.get(c)) for c in codes[side]], app, hb, cutoff, LIVE_SEASON)
+                  for side, team in (("home", r["home_id"]), ("away", r["away_id"]))}
+            c, xf = r["components"], r["xi_features"]
+            lam = []
+            for side, s_, opp in (("home", "H", "away"), ("away", "A", "home")):
+                f = xf[s_]
+                x = np.array([*c[f"xgadj_{side}"], f["f_xi_position"],
+                              mu["f_backline_opp"] if f["f_backline_opp"] is None else f["f_backline_opp"], dx[opp]])
+                lam.append(c[f"dc_rate_{side}"] * np.exp(b[0] + ((x - mu.to_numpy()) / sd.to_numpy()) @ b[1:]))
+            hda = _hda(_score_matrix(lam[0], lam[1], c["rho"]))
+            r["candidates"]["pKD"] = {"p_home": hda[0], "p_draw": hda[1], "p_away": hda[2]}
+            r["xg"]["pKD"] = [float(lam[0]), float(lam[1])]
+            r["def_xi"] = dx
+            r["def_stage2"] = stage
+        except Exception as e:  # noqa: BLE001
+            r["def_error"] = f"{type(e).__name__}: {e}"
+
+
 def log_kickoff(now: pd.Timestamp, fixtures: pd.DataFrame, forecast_fn=None) -> list[dict]:
     """Append kickoff records for fixtures now due (A11). Returns what was written."""
     d = due(now, fixtures)
@@ -80,6 +123,9 @@ def log_kickoff(now: pd.Timestamp, fixtures: pd.DataFrame, forecast_fn=None) -> 
         from .forecast import forecast as forecast_fn
     fc = forecast_fn(cutoff=now, fixture_ids=[int(i) for i in d["fpl_fixture"]], refresh=True, lineups=True)
     recs = records(fc, now)
+    if recs:
+        from .forecast import LAST_CONTEXT
+        add_pkd(recs, LAST_CONTEXT)
     stamp = fc["lineup_sources"]["retrieved_utc"]
     page = ROOT / "data" / "raw" / "lineups" / SOURCE / f"{stamp}.html"
     if recs and page.exists():                          # keep the page the XIs came from
