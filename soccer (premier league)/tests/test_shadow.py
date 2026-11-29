@@ -89,3 +89,10 @@ def test_an_s2c_failure_keeps_the_earlier_candidates(monkeypatch):
     S.add_s2c(out, [_rec()], {}, pd.DataFrame(), np.array([]), [((1.6, 1.1), -0.05)])
     assert out[0]["candidates"] == {"pES2": {"p_home": 0.5}, "pEC": {"p_home": 0.6}}
     assert out[0]["s2c_error"].startswith("RuntimeError")
+
+
+def test_a_def_failure_keeps_the_earlier_candidates():
+    out = [{"candidates": {"pES2": {"p_home": 0.5}}}]
+    S.add_def(out, [_rec()], {})                       # no app in the context
+    assert out[0]["candidates"] == {"pES2": {"p_home": 0.5}}
+    assert out[0]["def_error"].startswith("KeyError")

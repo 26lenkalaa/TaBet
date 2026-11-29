@@ -10,6 +10,8 @@ rebuilt on S2 (score-driven ratings, tabet/dynamic.py) instead of Dixon-Coles:
 
 A12 adds squad cost on the live D0 base (p0C, pEC); A13 adds squad cost on S2's base (p0S2C, pES2C). Each
 runs in its own handler, so a failure is stored as cost_error / s2c_error and the earlier candidates stand.
+A14 adds pED (secondary only): pE's stage plus the opponent's defensive XI from each source's predicted XI
+(tabet/defxi.py), on the live D0 base, same sources and averaging as pE; a failure is def_error.
 
 Inputs are the live run's own: the training rows and matches that `forecast()` used (kept in
 `forecast.LAST_CONTEXT`), and each live record's stored xG and XI features. Nothing is fetched again.
@@ -203,7 +205,41 @@ def build(records: list[dict], ctx: dict) -> list[dict]:
                     "stage2": {"p0S2": s1, "pES2": {**sx, "cols": ADJ + XI}}, "n_train_rows": int(len(tr))})
     add_cost(out, records, ctx)
     add_s2c(out, records, ctx, tr, log_s2, bases)
+    add_def(out, records, ctx)
     return out
+
+
+def add_def(out: list[dict], records: list[dict], ctx: dict) -> None:
+    """A14 (secondary): pED on the live D0 base, added in place; a failure is stored as def_error."""
+    from . import defxi
+    from .forecast import ADJ, LIVE_SEASON, STAGE2_L2_XI, XI
+    try:
+        app, pos = ctx["app"], ctx.get("pos_now", {})
+        tr, hb = defxi.add_f_def_opp(ctx["rows"], app)
+        sx = stage2(tr, tr["log_dc"].to_numpy(), ADJ + XI + ["f_def_opp"], STAGE2_L2_XI, fill=True)
+        for o, r in zip(out, records):
+            c, cutoff = r["components"], pd.Timestamp(r["logged_utc"])
+            per, dxs = {}, {}
+            for src, feats in (r.get("xi_features") or {}).items():
+                codes = (r.get("lineup_codes") or {}).get(src)
+                if not codes:
+                    continue
+                dx = {side: defxi.live_defxi(team, [(int(p), pos.get(int(p))) for p in codes[side]], app, hb,
+                                             cutoff, LIVE_SEASON) for side, team in (("home", r["home_id"]), ("away", r["away_id"]))}
+                lam = []
+                for i, (k, side) in enumerate(SIDES):
+                    xf, opp = feats[k], ("away", "home")[i]
+                    bl = xf["f_backline_opp"] if xf["f_backline_opp"] is not None else sx["mean"][3]
+                    lam.append(c[f"dc_rate_{side}"] * _mult(sx, c[f"xgadj_{side}"] + [xf["f_xi_position"], bl, dx[opp]]))
+                per[src], dxs[src] = _hda(lam[0], lam[1], c["rho"]), dx
+            used = [s_ for s_ in r.get("pE_sources", []) if s_ in per]
+            if used:
+                o["candidates"]["pED"] = {k: float(np.mean([per[s_][k] for s_ in used])) for k in ("p_home", "p_draw", "p_away")}
+            o["candidates"].update({f"{k}D": v for k, v in per.items()})
+            o["def"] = {"def_xi": dxs, "stage2": {**sx, "cols": ADJ + XI + ["f_def_opp"], "k": defxi.K}}
+    except Exception as e:  # noqa: BLE001
+        for o in out:
+            o["def_error"] = f"{type(e).__name__}: {e}"[:300]
 
 
 def add_s2c(out: list[dict], records: list[dict], ctx: dict, tr: pd.DataFrame, log_s2: np.ndarray,

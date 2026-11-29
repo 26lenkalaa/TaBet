@@ -825,3 +825,22 @@ records, which carry confirmed XIs. **Nothing about the live record, A10–A13 o
 had a quota of 1, so whichever was scored first would have blocked the others under `tabet.ledger.claim`.
 They all score different candidates in the same prospective records, so those seasons are now one closed
 test set shared by S2SH, SC, S2C and F8 (quota 4). No 2027-28 data exists, so no decision is affected.
+
+### A14 development result (2026-11-28, run once, `prototypes/run_f8.py`, `results/f8/results.json`)
+
+- **Data check:** 6,768 DEF and MID starter rows in 2025-26, 100% with `def_contrib`. Development ran.
+- **(V2x + `f_def_opp`) − V2x**, 328 matches where both teams have a non-zero DEFXI, monthly refits as
+  written: k = 300 −0.0004 [−0.0084, +0.0078]; k = 900 −0.0011 [−0.0116, +0.0099]; **k = 2700 −0.0017
+  [−0.0145, +0.0116]**. k = 2700 is chosen and its difference is below 0, so F8 proceeds under the
+  withdrawal rule as written.
+- **Disclosed with it:** "monthly refits" in the development bullet was a drafting slip: every other
+  TaBet stage 2, and pKD itself, is refitted at every run. With every-matchday refits (not the rule; run
+  beside it) the differences are +0.0016, +0.0022 and +0.0025, so the development evidence is no better
+  than noise either way. The fitted `f_def_opp` coefficient is positive (about +3 per log unit at
+  k = 2700): an opponent fielding a more active defensive block than usual is associated with *more*
+  goals, plausibly because high defensive-contribution counts partly measure time spent defending. The
+  rule was applied as written rather than changed after seeing the result; the prospective test decides.
+- **Implementation (fixed now):** `tabet/defxi.py` with k = 2700; positions of the confirmed XI from FPL's
+  current player list; a placeholder for an unresolved name is left out of the block. pKD is added in
+  `tabet/kickoff.py` (`add_pkd`), pED and the per-source `*D` candidates in `tabet/shadow.py` (`add_def`),
+  each in its own handler (`def_error`). No backfill.

@@ -49,3 +49,13 @@ def test_nothing_due_means_no_forecast_call(tmp_path, monkeypatch):
     called = []
     far = _fx().assign(kickoff_utc=NOW + pd.Timedelta(hours=5))
     assert K.log_kickoff(NOW, far, forecast_fn=lambda **kw: called.append(1)) == [] and not called
+
+
+def test_a_pkd_failure_keeps_pk(tmp_path, monkeypatch):
+    from tabet import forecast as FC
+    monkeypatch.setattr(K, "KICKOFF", tmp_path / "kickoff.jsonl")
+    monkeypatch.setattr(FC, "LAST_CONTEXT", {})
+    status = {"c": "confirmed", "d": "confirmed"}
+    r = K.log_kickoff(NOW, _fx(), forecast_fn=lambda **kw: _fc(status))[0]
+    assert r["candidates"]["pK"]["p_home"] == 0.55 and "pKD" not in r["candidates"]
+    assert r["def_error"].startswith("KeyError")
