@@ -206,7 +206,7 @@ details.labels p { margin: 0; }
       <p><span class="tag">Pre-match</span> Saved before kickoff by a separate run, shown where the logger missed a match.</p>
       <p><span class="tag preview">Preview</span> Today’s forecast for an upcoming match. It updates until the logged forecast replaces it.</p>
       <p><span class="tag">Backtest</span> Rebuilt afterwards, using only information from before the match. This is how past seasons were scored.</p>
-      <p><span class="tag market">Market</span> Betting odds turned into chances, with the bookmaker’s margin removed.</p>
+      <p><span class="tag market">Market</span> Betting odds turned into chances, with the bookmaker’s margin removed. “Market at our forecast time” and “Latest market odds” use Pinnacle, the sharpest bookmaker, with its margin removed by Shin’s method (if Pinnacle has no price, the median across bookmakers); the first was saved in the same run as our logged forecast. Earlier and closing odds for past seasons are bookmaker averages. “Closer than the market” compares us with the market at our forecast time where we have it, else closing odds. Odds are only a yardstick, never a model input.</p>
       <p><b>Match score</b> is how much chance a forecast gave to what actually happened (log-loss). Lower is better; a confident miss costs the most.</p>
     </div>
   </details>
@@ -234,7 +234,9 @@ details.labels p { margin: 0; }
     return '<div class="pbar" aria-hidden="true"><span style="width:' + p[0] * 100 + "%;background:" + cols[0] + '"></span><span style="width:' + p[1] * 100 +
       "%;background:" + cols[2] + '"></span><span style="width:' + p[2] * 100 + "%;background:" + cols[1] + '"></span></div>';
   }
-  function closing(m) { return m.market.find(function (q) { return q.key === "close"; }) || T.market(m); }
+  /* the benchmark: the market at the moment of our logged forecast (Pinnacle, Shin), else closing, else the latest odds (common.js) */
+  function bench(m) { return T.market(m); }
+  function mkName(mk) { return mk && mk.key === "matched" ? "the market at our forecast time" : mk && mk.key === "close" ? "the closing market" : "the market"; }
   function matches() { return S.data ? S.data.matches : []; }
   function byId(id) { return matches().find(function (m) { return m.id === id; }); }
   function clock(iso) { return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); }
@@ -273,7 +275,7 @@ details.labels p { margin: 0; }
     var h = TM.team(m.home), a = TM.team(m.away), st = stage(m), lx = S.live ? S.live.find(m) : null, mid, tag = "";
     if (st === "ft") {
       mid = esc(String(m.score).replace("-", "–"));
-      var f = T.primary(m), mk = closing(m), i = OUT[m.result];
+      var f = T.primary(m), mk = bench(m), i = OUT[m.result];
       if (f && mk && i != null) tag = f.p[i] > mk.p[i] ? '<b class="ok">✓ Closer</b>' : "<b>Market closer</b>";
     } else if (st === "live") {
       mid = lx && lx.score ? esc(lx.score.join("–")) : "–";
@@ -322,14 +324,14 @@ details.labels p { margin: 0; }
 
   /* ---------- the match ---------- */
   function verdict(m, st) {
-    var f = T.primary(m), mk = closing(m), h = TM.team(m.home).short, a = TM.team(m.away).short, lx = S.live ? S.live.find(m) : null;
+    var f = T.primary(m), mk = bench(m), h = TM.team(m.home).short, a = TM.team(m.away).short, lx = S.live ? S.live.find(m) : null;
     if (st === "ft") {
       var i = OUT[m.result], sc = String(m.score).split("-"), what = i === 1 ? "It ended in a draw" : i === 0 ? h + " won " + esc(sc.join("–")) : a + " won " + esc(sc.slice().reverse().join("–")) + " away";
       var outcome = i === 1 ? "a draw" : "that";
       if (!f) return "<p>" + what + ". We didn’t publish a forecast for this match.</p>";
       var closer = mk && f.p[i] > mk.p[i];
       return (mk ? '<span class="tag ' + (closer ? "won" : "lost") + '">' + (closer ? "✓ Closer than the market" : "The market was closer") + "</span>" : "") +
-        "<p>" + what + ". We gave " + outcome + " <b>" + r100(f.p[i]) + "%</b>" + (mk ? ", the closing market <b>" + r100(mk.p[i]) + "%</b>" : "") + ".</p>";
+        "<p>" + what + ". We gave " + outcome + " <b>" + r100(f.p[i]) + "%</b>" + (mk ? ", " + mkName(mk) + " <b>" + r100(mk.p[i]) + "%</b>" : "") + ".</p>";
     }
     if (st === "live") {
       var sh = T.liveScorers(lx, "home"), sa = T.liveScorers(lx, "away");
@@ -377,7 +379,7 @@ details.labels p { margin: 0; }
   }
   function forecasts(m, st) {
     var h = TM.team(m.home), a = TM.team(m.away), cols = TM.barColours(h, a, false), y = st === "ft" ? OUT[m.result] : -1;
-    var f = T.primary(m), mk = T.market(m), cl = closing(m);
+    var f = T.primary(m), mk = T.market(m), cl = bench(m);
     if (!m.forecasts.length && !m.market.length) {
       var why = [];
       if (m.missing) why.push(m.missing);
@@ -398,7 +400,7 @@ details.labels p { margin: 0; }
     if (ours.length) body += '<span class="grp">TABET</span>' + ours.map(function (fc) { return row(fc, fc.kind); }).join("");
     if (m.market.length) body += '<span class="grp">BETTING MARKET</span>' + m.market.map(function (fc) { return row(fc, "market"); }).join("");
     var note = "";
-    if (y >= 0 && f && cl) note = 'Match score: TaBet <b>' + (-Math.log(f.p[y])).toFixed(2) + "</b>, closing market <b>" + (-Math.log(cl.p[y])).toFixed(2) + "</b> (lower is better)";
+    if (y >= 0 && f && cl) note = 'Match score: TaBet <b>' + (-Math.log(f.p[y])).toFixed(2) + "</b>, " + mkName(cl) + " <b>" + (-Math.log(cl.p[y])).toFixed(2) + "</b> (lower is better)";
     else if (st !== "ft" && m.market.length) note = "Market odds update until kickoff";
     var lines = standOut(m, f, mk, h.short, a.short), notes = [];
     if (m.missing) notes.push(m.missing);
