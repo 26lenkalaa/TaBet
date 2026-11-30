@@ -101,3 +101,30 @@ class Insights(unittest.TestCase):
         self.assertIn("h2h", g)
         self.assertIsNotNone(g["teams"]["home"])
         self.assertTrue(out["reliability"]["calibration"])
+
+
+class Predictor(unittest.TestCase):
+    def test_matchup_data_reproduces_the_model(self):
+        """The page forecasts any two teams from `matchup`; it must give what the model would."""
+        import math
+        from model import outcome_probs
+        _, games = __import__("test_model").simulate(n_years=3)
+        games = [dict(g, id=i, league="Test Cup", neutral=False, status="FT") for i, g in enumerate(games)]
+        out = build.build(games, {}, now=datetime(2030, 1, 1, tzinfo=timezone.utc))
+        m = out["matchup"]
+        self.assertTrue(m["teams"])
+        h, a = "T0", "T5"
+        margin = m["teams"][h]["r"] - m["teams"][a]["r"] + m["home"]
+        p = outcome_probs(margin, m["sigma"])
+        self.assertAlmostEqual(sum(p), 1.0)
+        self.assertGreater(p[0], p[2])
+        self.assertEqual(len(out["games"]), len(games))
+        self.assertTrue(any(i["kind"] == "strongest" for i in out["insights"]))
+
+
+class Nations(unittest.TestCase):
+    def test_only_national_sides(self):
+        for n in ("Ireland", "New Zealand", "South Africa", "Hong Kong", "USA", "Georgia"):
+            self.assertTrue(build.is_nation(n), n)
+        for n in ("Barbarians", "French Barbarians", "Maori All Blacks", "Argentina B", "Australia B", "New Zealand A", "Munster", "Italy XV"):
+            self.assertFalse(build.is_nation(n), n)

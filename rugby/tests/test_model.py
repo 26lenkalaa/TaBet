@@ -40,8 +40,10 @@ class OutcomeProbs(unittest.TestCase):
 
 class Ratings(unittest.TestCase):
     def test_recovers_the_true_order(self):
+        # simulated sides never change strength, so a slow learning rate is the right one here; real
+        # national sides do change, which is why the tuned default (k 0.30) learns faster
         true, games = simulate()
-        m = Model()
+        m = Model(Params(k=0.10))
         for g in games:
             m.update(g["home"], g["away"], g["home_score"], g["away_score"], False, g["date"])
         order = sorted(true, key=lambda t: -m.r(t))
@@ -74,8 +76,8 @@ class Ratings(unittest.TestCase):
 
     def test_blowouts_are_capped(self):
         a, b = Model(), Model()
-        a.update("A", "B", 60, 0, neutral=True)
-        b.update("A", "B", 100, 0, neutral=True)
+        a.update("A", "B", 90, 0, neutral=True)
+        b.update("A", "B", 120, 0, neutral=True)
         self.assertAlmostEqual(a.r("A"), b.r("A"))
 
     def test_result_index(self):

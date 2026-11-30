@@ -28,11 +28,26 @@ HERE = Path(__file__).resolve().parent
 DRAW_IF_TWO_WAY = 0.02
 
 
+# "Friendly International" also holds games against invitational, second-string and club sides. They
+# aren't tests between nations, so they're left out of the ratings and the page.
+NOT_A_NATION = ("barbarian", "maori", "invitational", "select", "emerging", "development", "president")
+CLUBS = {"munster", "leinster", "ulster", "connacht", "glasgow warriors", "edinburgh", "ospreys", "cardiff", "scarlets", "dragons",
+         "bristol", "harlequins", "saracens", "leicester tigers", "northampton saints", "toulouse", "racing 92", "stade francais"}
+
+
+def is_nation(name: str) -> bool:
+    low = (name or "").strip().lower()
+    if not low or low in CLUBS or any(w in low for w in NOT_A_NATION):
+        return False
+    return not low.endswith((" a", " b", " xv", " u20", " u18", " 7s", " sevens"))
+
+
 def load_games(data: Path) -> list[dict]:
     try:
-        return json.loads((data / "games.json").read_text()).get("games", [])
+        games = json.loads((data / "games.json").read_text()).get("games", [])
     except (OSError, ValueError):
         return []
+    return [g for g in games if is_nation(g.get("home")) and is_nation(g.get("away"))]
 
 
 def load_odds(data: Path) -> dict:
@@ -294,12 +309,28 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
             insights.append({"kind": "riser", "text": f'Biggest riser over the past year: {up["team"]}, up {up["change_year"]} points to number {up["rank"]}.'})
         if down["change_year"] < 0:
             insights.append({"kind": "faller", "text": f'Biggest faller over the past year: {down["team"]}, down {abs(down["change_year"])} points to number {down["rank"]}.'})
+    if teams:
+        top = teams[0]
+        insights.append({"kind": "strongest", "text": f'Strongest side in our data: {top["team"]}, rated {top["rating"]:+.1f} points against an average international team.'})
+    recent_upsets = [(g, f, i) for g, f, i in scored_rows if g["date"] > year_ago]
+    if recent_upsets:
+        g, f, i = min(recent_upsets, key=lambda r: r[1]["p"][r[2]])
+        winner = g["home"] if g["home_score"] > g["away_score"] else g["away"]
+        if g["home_score"] != g["away_score"] and f["p"][i] < 0.35:
+            insights.append({"kind": "upset", "text": f'Biggest upset in the latest year: {winner} beat {g["away"] if winner == g["home"] else g["home"]} {max(g["home_score"], g["away_score"])}–{min(g["home_score"], g["away_score"])} ({g["date"][:10]}), a result we gave {round(f["p"][i] * 100)}%.'})
     if tournaments:
         t0 = tournaments[0]; lead = t0["table"][0]
         insights.append({"kind": "tournament", "text": f'{t0["league"]} {t0["season"]}: {lead["team"]} win it in {round(lead["win"] * 100)}% of 10,000 simulations.'})
 
+    # ---- for the match predictor: any two teams, from the ratings as they stand after the last result ----
+    matchup = {"ratings_as_of": done[-1]["date"][:10] if done else None, "avg_total": round(model.avg_total(), 2),
+               "home": model.p.home, "sigma": model.p.sigma, "form": model.p.form,
+               "teams": {t: {"r": round(model.r(t), 3), "n": model.played.get(t, 0), "recent": model.recent.get(t, [])[-model.p.form:]}
+                         for t in model.rating if model.played.get(t, 0) >= 5}}
+    games_compact = [[g["date"][:10], g.get("league"), g["home"], g["away"], g["home_score"], g["away_score"]] for g in done]
+
     p = model.p
-    return {"as_of": stamp, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season},
+    return {"as_of": stamp, "matchup": matchup, "games": games_compact, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season},
             "summary": summary, "insights": insights, "upcoming": ahead[:60], "recent": played[-60:][::-1],
             "teams": teams[:40], "ratings": [{"team": t["team"], "rating": t["rating"], "games": t["games"]} for t in teams[:30]],
             "reliability": reliability, "facts": facts, "tournaments": tournaments}
