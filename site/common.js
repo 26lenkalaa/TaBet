@@ -171,7 +171,11 @@
       .map(function (e) { return e.player + (e.n > 1 ? " " + e.n : "") + (e.type === "own_goal" ? " (OG)" : ""); }).join(", ");
   }
 
-  window.TaBet = { KIND: KIND, esc: esc, pct: pct, when: when, primary: primary, market: market, bar: bar, load: load, index: index, lineups: lineups,
+  /* forget what was downloaded, so the next load() and lineups() fetch fresh data (the match page calls
+     this every few minutes around kickoff, when line-ups and results arrive) */
+  function reset() { idx = null; files = null; bySeason = {}; luBySeason = {}; }
+
+  window.TaBet = { KIND: KIND, esc: esc, pct: pct, when: when, primary: primary, market: market, bar: bar, load: load, index: index, lineups: lineups, reset: reset,
                    watchLive: watchLive, liveClock: liveClock, liveScorers: liveScorers,
                    source: function () { return index().then(function (ix) { return ix.source; }); } };
 })();
