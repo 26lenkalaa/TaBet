@@ -850,7 +850,7 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
           </table>
         </div>
       </div>
-      <p class="table-note">We only use sources whose terms allow it and never get around a site's blocking. Raw bookmaker prices and the API-Football data are stored privately; the site shows only probabilities.</p>
+      <p class="table-note">We only use sources whose terms allow it and never get around a site's blocking. The raw API-Football files are stored privately; the match pages show only the goals, cards and minutes taken from them. Bookmaker odds are archived in the project’s public repository as a timestamped record of the market at our forecast times, and the paper-betting table shows Pinnacle’s prices. Neither ever feeds a forecast.</p>
     </div>
   </section>
 
@@ -861,7 +861,7 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
     <div class="sec-body">
       <ul class="rules">
         <li><strong>No peeking.</strong> A forecast only uses information that existed before kickoff. A result counts as known two and a half hours after its own kickoff.</li>
-        <li><strong>No odds as inputs.</strong> Betting prices and fantasy-football ownership are benchmarks only. Raw bookmaker prices are stored privately, as the data provider's terms require; the site shows only probabilities.</li>
+        <li><strong>No odds as inputs.</strong> Betting prices and fantasy-football ownership are benchmarks only. The odds we archive are a timestamped record for the market comparison and paper betting, and an automated test stops any forecasting code from reading them.</li>
         <li><strong>Past predicts future, never the reverse.</strong> Models are trained on earlier matches and scored on later ones, never on a random shuffle.</li>
         <li><strong>Tests are written down first.</strong> The main comparisons were committed to the project's history before they were run.</li>
         <li><strong>Every test gets fresh data.</strong> A data ledger records which league-seasons each experiment has used, and the code refuses to score a test on matches earlier experiments have already used, beyond a small reuse quota fixed in advance.</li>
