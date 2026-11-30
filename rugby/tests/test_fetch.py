@@ -45,7 +45,22 @@ class Fetch(unittest.TestCase):
             self.assertIn("51:2024", state["blocked"])     # the plan refused it
             # a second run skips the blocked season and spends fewer requests
             rep2 = fetch.fetch(FakeClient(), now=datetime(2025, 11, 30, tzinfo=timezone.utc))
-            self.assertEqual(rep2["skipped_blocked"], 1)
+            self.assertEqual(rep2["skipped_blocked"] + rep2["skipped_plan"], 1)
+
+    def test_plan_range_is_remembered(self):
+        class Limited(FakeClient):
+            def get(self, endpoint, **params):
+                if endpoint == "games" and params["season"] == 2025:
+                    self.calls += 1
+                    return {"errors": {"plan": "Free plans do not have access to this season, try from 2022 to 2024."}, "response": []}
+                return super().get(endpoint, **params)
+        with tempfile.TemporaryDirectory() as d:
+            fetch.DATA = Path(d)
+            fetch.fetch(Limited(), now=datetime(2025, 11, 30, tzinfo=timezone.utc))
+            state = json.loads((Path(d) / "state.json").read_text())
+            self.assertEqual(state["plan_range"], [2022, 2024])
+            rep = fetch.fetch(Limited(), now=datetime(2026, 1, 30, tzinfo=timezone.utc))
+            self.assertGreaterEqual(rep["skipped_plan"], 1)
 
     def test_only_mens_international_xv(self):
         self.assertTrue(fetch.is_international("Six Nations"))

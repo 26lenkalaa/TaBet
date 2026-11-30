@@ -7,10 +7,10 @@ For a game, the expected margin is
 
 and the real margin is treated as Normal(margin, SIGMA). That gives the three chances directly:
 a home win is a margin above +0.5, a draw is between -0.5 and +0.5 (rugby draws are rare, about
-2-3% of tests, and the Normal gives about that), an away win is below -0.5.
+1-2% of tests, and the Normal gives about that), an away win is below -0.5.
 
 After each game both ratings move towards what happened: by K times the surprise, with the margin
-capped at CAP points so a 60-point mismatch against a minnow doesn't swamp everything else.
+capped at CAP points so a huge mismatch against a minnow doesn't swamp everything else.
 
 The predicted score splits an expected total around the expected margin. The expected total comes
 from each side's recent points for and against (its last FORM games), shrunk towards the average.
@@ -26,11 +26,14 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Params:
-    k: float = 0.10        # share of the surprise each rating takes on
-    home: float = 4.0      # home advantage, points
-    sigma: float = 14.0    # spread of real margins around the expected margin, points
-    cap: float = 35.0      # biggest margin a single game counts for
-    new_season: float = 0.85   # ratings shrink by this each new calendar year (squads change)
+    # tuned on the 2022-23 tests (lowest log-loss on a small grid), then checked on 2024, which they never
+    # saw: the winner right in 75% of 2024 tests, against 69% with the first guesses (k 0.10, home 4,
+    # sigma 14, cap 35, new_season 0.85)
+    k: float = 0.30        # share of the surprise each rating takes on
+    home: float = 3.0      # home advantage, points
+    sigma: float = 22.0    # spread of real margins around the expected margin, points
+    cap: float = 80.0      # biggest margin a single game counts for
+    new_season: float = 1.0    # ratings shrink by this each new calendar year (1.0: they carry over)
     form: int = 8          # games used for each side's points for and against
 
 

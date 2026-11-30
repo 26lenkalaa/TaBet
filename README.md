@@ -16,6 +16,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | [Research](https://ta-bet-ml-model-edition.vercel.app/research.html) | The gap to the market over time and by season, calibration, promoted teams, the live test, and every pre-registered experiment with its 95% interval |
 | [NFL](https://ta-bet-ml-model-edition.vercel.app/football.html) | NFL match explorer |
 | [NBA](https://ta-bet-ml-model-edition.vercel.app/basketball.html) | NBA pregame forecasts next to the market |
+| [Rugby](https://ta-bet-ml-model-edition.vercel.app/rugby) | International rugby: a match predictor for any two nations (chances and a predicted score), team rankings, the backtest, calibration and insights |
 
 ## Folders
 
@@ -24,6 +25,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | [`soccer (premier league)/`](<soccer (premier league)/>) | Premier League home/draw/away forecasts: the model (`tabet/`), data, results, the live forecast log, tests and docs. Start with its [README](<soccer (premier league)/README.md>). |
 | [`Football/`](Football/) | NFL pregame Elo forecasts and moneyline backtests. Start with its [README](Football/README.md). |
 | [`basketball/`](basketball/) | NBA pregame forecasts. |
+| [`rugby/`](rugby/) | International rugby: margin-based team ratings, a walk-forward backtest and the site's rugby data, from API-Rugby. Start with its [README](rugby/README.md). |
 | [`backend/`](backend/) | The API (Express on Vercel, `/api/*`) and its Supabase database, shared by every sport. See its [README](backend/README.md). |
 | [`site/`](site/) | The shared website (above). |
 
@@ -36,6 +38,7 @@ Also at the top level: `api/index.mjs` (the Vercel entry point for the backend's
 | `prospective.yml` | every 30 minutes (cron-job.org; GitHub's schedule every 2 hours as a backup) | Premier League logger: saves forecasts 24–32 h before kickoff and again with confirmed lineups just before kickoff, archives market odds, refreshes the site's data, emails the weekly digest, and opens a GitHub issue if a match is missed. It commits to `main`, so **pull before you start work**. |
 | `api-football.yml` | 06:17 and 22:47 UTC | Collects multi-league match data from API-Football into the private database (training only), and the Premier League match events shown on the Matches page. |
 | `ci.yml` | every push and pull request | Tests for each project. |
+| `rugby-data.yml` | 07:23 UTC daily | Rugby: reads new games (API-Rugby, free plan), rebuilds `site/data/rugby.json` and commits it. |
 | `delete-my-merged-branches.yml` | when a pull request merges | Deletes the merged branch, only for the repo owner's own branches. |
 
 ## Where data lives

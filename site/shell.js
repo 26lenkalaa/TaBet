@@ -15,10 +15,11 @@
     american: '<path d="M4.5 19.5C3 14 5.2 8.2 9 5.6c3.8-2.6 9.5-2.4 10.5-1.1C21 10 18.8 15.8 15 18.4c-3.8 2.6-9.5 2.4-10.5 1.1z"/><path d="M9.5 14.5l5-5"/><path d="M10.2 11.4l2.4 2.4M11.9 9.7l2.4 2.4"/>'
   };
   /* [sport, label, small note, link] */
-  var TABS = [["soccer", "Soccer", "", "./"], ["rugby", "Rugby", "Soon", "./#rugby"], ["basketball", "Basketball", "NBA", "basketball"], ["american", "American Football", "NFL", "football"]];
+  var TABS = [["soccer", "Soccer", "", "./"], ["rugby", "Rugby", "", "rugby"], ["basketball", "Basketball", "NBA", "basketball"], ["american", "American Football", "NFL", "football"]];
   /* each sport's own pages: [page id, label, link] */
   var PAGES = {
     soccer: ["PREMIER LEAGUE", [["home", "Home", "./"], ["matches", "Matches", "matches"], ["research", "Research", "research"], ["notebook", "How it works", "notebook"]]],
+    rugby: ["INTERNATIONAL RUGBY", [["home", "Forecasts", "rugby"]]],
     basketball: ["NBA", [["home", "Forecasts", "basketball"]]],
     american: ["NFL", [["home", "Forecasts", "football"]]]
   };

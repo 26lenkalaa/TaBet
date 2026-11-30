@@ -17,6 +17,7 @@ stops early if fewer than 10 requests would be left for the day.
 
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -232,7 +233,8 @@ def fetch(client: Client, now: datetime | None = None) -> dict:
     games = {str(g["id"]): g for g in load_json(gpath, {"games": []}).get("games", [])}
     state = load_json(spath, {"done": [], "blocked": {}})
     done, blocked = set(state.get("done", [])), dict(state.get("blocked", {}))
-    report = {"read": [], "skipped_blocked": 0, "new_or_changed": 0, "odds_games": 0, "problems": []}
+    plan_range = state.get("plan_range")   # [first, last] season the plan allows, once the API has said so
+    report = {"read": [], "skipped_blocked": 0, "skipped_plan": 0, "new_or_changed": 0, "odds_games": 0, "problems": []}
 
     def spend() -> bool:
         return client.calls < BUDGET
@@ -253,6 +255,9 @@ def fetch(client: Client, now: datetime | None = None) -> dict:
             key = f'{c["id"]}:{y}'
             if key in done:
                 continue
+            if plan_range and not (plan_range[0] <= y <= plan_range[1]):
+                report["skipped_plan"] += 1   # outside the seasons the plan allows; don't spend a request
+                continue
             if key in blocked and blocked[key] > (now - timedelta(days=30)).isoformat():
                 report["skipped_blocked"] += 1   # the plan refused it recently; try again in a month
                 continue
@@ -262,10 +267,16 @@ def fetch(client: Client, now: datetime | None = None) -> dict:
     for year, comp, key in todo:
         if not spend():
             break
+        if plan_range and not (plan_range[0] <= year <= plan_range[1]):
+            report["skipped_plan"] += 1   # learned earlier in this same run
+            continue
         body = client.get("games", league=comp["id"], season=year)
         err = errors_of(body)
         if err and not body.get("response"):
             blocked[key] = now.isoformat()
+            m = re.search(r"from (\d{4}) to (\d{4})", err)
+            if m:   # the free plan says which seasons it allows: stop asking for the others
+                plan_range = [int(m.group(1)), int(m.group(2))]
             report["read"].append({"competition": comp["name"], "season": year, "games": 0, "blocked": err})
             continue
         rows = [game_record(g, dict(comp, season=year)) for g in body.get("response") or []]
@@ -296,7 +307,7 @@ def fetch(client: Client, now: datetime | None = None) -> dict:
 
     gpath.write_text(json.dumps({"fetched_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                                  "games": sorted(games.values(), key=lambda g: (g["date"] or "", g["id"]))}, indent=1, sort_keys=True) + "\n")
-    spath.write_text(json.dumps({"done": sorted(done), "blocked": dict(sorted(blocked.items()))}, indent=1) + "\n")
+    spath.write_text(json.dumps({"done": sorted(done), "blocked": dict(sorted(blocked.items())), "plan_range": plan_range}, indent=1) + "\n")
     report["games_stored"] = len(games)
     report["requests_used_this_run"] = client.calls
     report["requests_left_today"] = client.remaining
