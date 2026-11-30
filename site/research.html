@@ -9,6 +9,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261201">
 <style>
 @font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/press-start-2p-latin.woff2) format("woff2"); }
 @font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/schibsted-grotesk-latin.woff2) format("woff2"); }
@@ -66,24 +67,41 @@ th { color: var(--muted); font-weight: 600; }
 footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: 14px; }
 @media (max-width: 460px) { section { padding: 14px; } .tile .v { font-size: 16px; } }
 </style>
-<link rel="stylesheet" href="theme.css">
+<style>
+/* ---- new design: light, like the home and Matches pages (site.css). Keeps every rule above, re-coloured. ---- */
+:root { --ink: #15181C; --muted: #5B6168; --faint: #6B7280; --gold: #1F7A4C; --chalk: #C3C7CD; --chalk-dim: #E3E5E8;
+  --panel: #FFFFFF; --panel-hi: #F3F4F6; --deep: #F3F4F6; --deeper: #F7F8FA; }
+body { background: var(--bg); color: var(--ink); }
+body::before { display: none; }
+
+:root { --surface: #FFFFFF; --grid: rgba(17,20,24,.08); --axis: rgba(17,20,24,.35); --zero: rgba(17,20,24,.6); --st-dropped: rgba(17,20,24,.35); }
+main.wrap { max-width: 1200px; padding: 28px 24px 64px; }
+.ptitle .px { font-size: 11px; color: var(--accent); }
+.ptitle h1 { margin: 6px 0 6px; font-size: 28px; line-height: 1.2; }
+.ptitle p { margin: 0; color: var(--muted); font-size: 15px; max-width: 70ch; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 20px; }
+h2 { font: 11px/1.6 var(--px); color: var(--accent); margin: 0 0 8px; }
+.sub { color: #3A4048; font-size: 14px; max-width: 80ch; }
+.tile { background: var(--bg); border: 0; border-radius: 12px; }
+.tile .v { color: var(--ink); }
+.tip { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 24px rgba(17,20,24,.14); color: var(--ink); }
+a { color: var(--accent); }
+summary { color: var(--accent); font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+th, td { border-bottom-color: var(--soft); }
+.note { color: var(--muted); }
+footer { max-width: 1200px; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+</style>
 </head>
 <body>
 
-<header class="site-header">
-  <a class="logo" href="./" aria-label="TaBet home"><img src="img/tamid-mark.png" width="48" height="48" alt="TAMID Group at Northeastern"></a>
-  <div class="site-heading">
-    <h1>RESEARCH</h1>
-    <p>Premier League: how TaBet's forecasts score against the betting market.</p>
-  </div>
-  <nav class="pages" aria-label="Pages">
-    <a href="./">PITCH</a>
-    <a href="matches.html">MATCHES</a>
-    <a href="notebook.html">NOTEBOOK</a>
-  </nav>
-</header>
+<div id="shell" data-sport="soccer" data-page="research"></div>
+<script src="common.js?v=20261130"></script>
+<script src="teams.js?v=20261116"></script>
+<script src="shell.js?v=20261201"></script>
 
 <main class="wrap" id="main">
+  <div class="ptitle"><span class="px">RESEARCH</span><h1>How our forecasts score against the betting market</h1>
+    <p>The gap to the market over time and by season, calibration, our known weak spot, every idea we tested, and the live test this season.</p></div>
   <p class="note" id="built">Loading…</p>
 
   <section aria-labelledby="h-summary">
