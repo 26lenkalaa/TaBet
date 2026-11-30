@@ -126,3 +126,39 @@ def test_main_writes_latest_and_appends_history(monkeypatch, tmp_path, body):
     assert flo.main(args) == 0
     assert len(pd.read_csv(output)) == 2
     assert len(pd.read_csv(history)) == 4
+
+
+@pytest.fixture
+def bucket(monkeypatch):
+    """A fake private bucket: path -> bytes."""
+    files = {}
+    monkeypatch.setattr(flo.storage, "configured", lambda: True)
+    monkeypatch.setattr(flo.storage, "ensure_bucket", lambda name: None)
+    monkeypatch.setattr(flo.storage, "put", lambda name, path, data: files.__setitem__(path, data) or f"{name}/{path}")
+    monkeypatch.setattr(flo.storage, "get", lambda name, path: files[path])
+    return files
+
+
+def test_upload_saves_latest_and_a_snapshot(monkeypatch, tmp_path, body, bucket):
+    monkeypatch.setattr(flo, "api_key", lambda: "key")
+    monkeypatch.setattr(flo, "download", lambda key: (body, {}))
+    monkeypatch.setattr(flo, "now", lambda: RETRIEVED)
+    args = ["--output", str(tmp_path / "o.csv"), "--history", str(tmp_path / "h.csv"),
+            "--schedule", str(tmp_path / "none.csv"), "--upload"]
+    assert flo.main(args) == 0
+    assert set(bucket) == {"latest.csv", "snapshots/2026-11-30T1500Z.csv"}
+    assert bucket["latest.csv"] == (tmp_path / "o.csv").read_bytes()
+
+
+def test_from_bucket_copies_latest_without_calling_the_api(monkeypatch, tmp_path, body, bucket):
+    bucket["latest.csv"] = flo.attach_game_ids(flo.parse(body, RETRIEVED), None).to_csv(index=False).encode()
+    monkeypatch.setattr(flo, "download", lambda key: pytest.fail("the API must not be called"))
+    output = tmp_path / "o.csv"
+    assert flo.main(["--output", str(output), "--from-bucket"]) == 0
+    assert list(flo.read_latest(output)["event_id"]) == ["e1", "e2"]
+
+
+def test_bucket_options_need_supabase(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(flo.storage, "configured", lambda: False)
+    assert flo.main(["--output", str(tmp_path / "o.csv"), "--from-bucket"]) == 1
+    assert "SUPABASE_URL" in capsys.readouterr().err

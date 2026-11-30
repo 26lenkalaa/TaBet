@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the basketball/
 
 from src import backtest, db, market, predict  # noqa: E402
 from src.api.main import create_app  # noqa: E402
+from src.ingest import fetch_live_odds  # noqa: E402
 
 BOS, NYK, LAL, GSW = 1, 2, 3, 4
 NAMES = {BOS: "BOS", NYK: "NYK", LAL: "LAL", GSW: "GSW"}
@@ -64,7 +65,12 @@ def refresh_calls():
 
 
 @pytest.fixture
-def client(db_file, refresh_calls, monkeypatch):
+def live_odds_file(tmp_path):
+    return tmp_path / "live_odds.csv"   # not written unless a test writes it
+
+
+@pytest.fixture
+def client(db_file, refresh_calls, live_odds_file, monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "test-key")
 
     def fake_refresh():
@@ -72,7 +78,7 @@ def client(db_file, refresh_calls, monkeypatch):
         return [{"step": step, "ok": True, "output": "fine", "required": True}
                 for step in ("fetch_games", "clean", "fetch_odds", "db")]
 
-    return TestClient(create_app(db_file, refresh=fake_refresh))
+    return TestClient(create_app(db_file, refresh=fake_refresh, live_odds_file=live_odds_file))
 
 
 # --- GET /games ----------------------------------------------------------------
@@ -261,9 +267,9 @@ def test_a_missing_database_is_a_503_that_says_what_to_run(tmp_path):
         assert "db.py" in response.json()["detail"]
 
 
-def test_the_docs_page_lists_the_four_endpoints(client):
+def test_the_docs_page_lists_the_five_endpoints(client):
     paths = client.get("/openapi.json").json()["paths"]
-    assert set(paths) == {"/games", "/predict", "/backtest/summary", "/admin/refresh"}
+    assert set(paths) == {"/games", "/predict", "/backtest/summary", "/odds/latest", "/admin/refresh"}
     assert client.get("/docs").status_code == 200
 
 
@@ -285,3 +291,61 @@ def test_run_refresh_runs_the_scripts_in_order_and_stops_at_a_required_failure(t
                                                ("three", "three.py", True)])
     required_failure = api.run_refresh()
     assert [step["step"] for step in required_failure] == ["one", "two"]   # three never ran
+
+
+# --- GET /odds/latest and the market field of /predict -----------------------
+
+NOW = pd.Timestamp("2026-11-30T15:00:00Z")
+
+
+@pytest.fixture
+def live_odds(live_odds_file, monkeypatch):
+    """Three games in live_odds.csv: one already started, two to come."""
+    monkeypatch.setattr(fetch_live_odds, "now", lambda: NOW)
+    table = pd.DataFrame({
+        "event_id": ["e0", "e1", "e2"],
+        "game_id": ["0022600299", "0022600301", None],
+        "date": ["2026-11-30", "2026-11-30", "2026-12-01"],
+        "commence_utc": ["2026-11-30T14:00:00Z", "2026-12-01T00:30:00Z", "2026-12-02T00:00:00Z"],
+        "home": ["LAL", "BOS", "GSW"], "away": ["GSW", "NYK", "LAL"],
+        "spread": [-2.0, -5.5, None], "total": [230.0, 221.0, None],
+        "home_ml": [-130.0, -200.0, -150.0], "away_ml": [110.0, 170.0, 130.0],
+        "market_home_win_prob": [0.55, 0.64, 0.58], "n_books": [5, 8, 2],
+        "last_update_utc": ["2026-11-30T13:59:00Z", "2026-11-30T14:58:00Z", None],
+        "retrieved_utc": ["2026-11-30T14:59:00Z"] * 3,
+    })
+    table.to_csv(live_odds_file, index=False)
+    return table
+
+
+def test_odds_latest_without_the_file_is_503(client):
+    response = client.get("/odds/latest")
+    assert response.status_code == 503
+    assert "fetch_live_odds.py" in response.json()["detail"]
+
+
+def test_odds_latest_lists_upcoming_games_only(client, live_odds):
+    body = client.get("/odds/latest").json()
+    assert body["retrieved_utc"] == "2026-11-30T14:59:00Z"
+    assert [game["event_id"] for game in body["games"]] == ["e1", "e2"]
+    celtics, warriors = body["games"]
+    assert celtics["game_id"] == "0022600301" and celtics["spread"] == -5.5 and celtics["n_books"] == 8
+    assert warriors["game_id"] is None and warriors["spread"] is None and warriors["last_update_utc"] is None
+
+
+def test_odds_latest_filters_by_date(client, live_odds):
+    body = client.get("/odds/latest", params={"date": "2026-12-01"}).json()
+    assert [game["event_id"] for game in body["games"]] == ["e2"]
+    assert client.get("/odds/latest", params={"date": "2026-12-05"}).json()["games"] == []
+
+
+def test_predict_includes_the_market_line_for_that_matchup(client, live_odds):
+    body = client.get("/predict", params={"home": "bos", "away": "nyk"}).json()
+    assert body["market"]["event_id"] == "e1"
+    assert body["market"]["home_ml"] == -200.0
+    # LAL at home to GSW already started, so there is no line to show; GSW-LAL is the other way round.
+    assert client.get("/predict", params={"home": "LAL", "away": "GSW"}).json()["market"] is None
+
+
+def test_predict_without_live_odds_has_no_market(client):
+    assert client.get("/predict", params={"home": "BOS", "away": "NYK"}).json()["market"] is None

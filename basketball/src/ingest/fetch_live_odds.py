@@ -14,6 +14,12 @@ live_odds_history.csv, so lines can be followed as they move. Both files stay
 in data/raw/, which git ignores: The Odds API's terms do not allow publishing
 its data. If basketball/data/raw/schedule.csv exists (fetch_schedule.py), each
 game also gets its NBA.com game id.
+
+The scheduled GitHub Actions job (.github/workflows/basketball-odds.yml) runs it
+with --upload, which also saves each run to a private Supabase bucket. To copy
+that job's latest odds to your machine without spending credits:
+
+    python3 basketball/src/ingest/fetch_live_odds.py --from-bucket
 """
 
 from __future__ import annotations
@@ -35,7 +41,7 @@ from dotenv import load_dotenv
 BASKETBALL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
-from src import market
+from src import market, storage
 
 API_URL = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds/"
 API_QUERY = {"regions": "us", "markets": "h2h,spreads,totals", "oddsFormat": "american", "dateFormat": "iso"}
@@ -45,10 +51,13 @@ CREDIT_HEADERS = ("x-requests-remaining", "x-requests-used", "x-requests-last")
 LIVE_ODDS_FILE = BASKETBALL_DIR / "data" / "raw" / "live_odds.csv"
 HISTORY_FILE = BASKETBALL_DIR / "data" / "raw" / "live_odds_history.csv"
 SCHEDULE_FILE = BASKETBALL_DIR / "data" / "raw" / "schedule.csv"
+BUCKET = "basketball-odds"           # private Supabase bucket the scheduled job writes to
+LATEST_OBJECT = "latest.csv"
 
 NBA_TIMEZONE = "America/New_York"   # NBA.com dates games by US Eastern time
 COLUMNS = ["event_id", "game_id", "date", "commence_utc", "home", "away", "spread", "total",
-           "home_ml", "away_ml", "market_home_win_prob", "n_books", "last_update_utc", "retrieved_utc"]
+           "home_ml", "away_ml", "market_home_win_prob", "n_books",
+           "last_update_utc", "retrieved_utc"]
 
 Download = Callable[[str], tuple[bytes, dict[str, str]]]
 
@@ -72,15 +81,14 @@ def download(key: str) -> tuple[bytes, dict[str, str]]:
             headers = {name: response.headers.get(name, "") for name in CREDIT_HEADERS}
             return response.read(), headers
     except urllib.error.HTTPError as error:   # the key is in the URL, so never show the URL
-        detail = {401: " (the key is wrong)", 429: " (out of credits, or too many calls)"}.get(error.code, "")
+        detail = {401: " (the key is wrong)", 429:
+                  " (out of credits, or too many calls)"}.get(error.code, "")
         raise OSError(f"The Odds API answered HTTP {error.code} {error.reason}{detail}") from None
     except urllib.error.URLError as error:
         raise OSError(f"Could not reach The Odds API: {error.reason}") from None
 
-
 def median_or_none(values: list[float]) -> float | None:
     return float(statistics.median(values)) if values else None
-
 
 def median_moneyline(prices: list[float]) -> float | None:
     """The median American price, taken on probabilities so -110 and +105 average sensibly."""
@@ -88,7 +96,6 @@ def median_moneyline(prices: list[float]) -> float | None:
     if not probs:
         return None
     return round(market.prob_to_moneyline(statistics.median(probs)), 1)
-
 
 def summarize_event(event: dict[str, Any]) -> dict[str, Any]:
     """One event from the API -> one row: the median of each line over the bookmakers quoting it."""
@@ -98,7 +105,8 @@ def summarize_event(event: dict[str, Any]) -> dict[str, Any]:
     for bookmaker in event.get("bookmakers") or []:
         quoted = False
         for book_market in bookmaker.get("markets") or []:
-            outcomes = {outcome.get("name"): outcome for outcome in book_market.get("outcomes") or []}
+            outcomes = {outcome.get("name"): outcome for outcome
+                        in book_market.get("outcomes") or []}
             key = book_market.get("key")
             if key == "h2h" and home_name in outcomes and away_name in outcomes:
                 home_prices.append(float(outcomes[home_name]["price"]))
@@ -170,20 +178,55 @@ def fetch(key: str, retrieved: pd.Timestamp | None = None, download: Download = 
     return attach_game_ids(parse(body, retrieved), schedule), headers
 
 
+def read_latest(file: Path = LIVE_ODDS_FILE) -> pd.DataFrame:
+    """The odds file this script writes, with the columns typed (empty strings and NaN -> missing)."""
+    return pd.read_csv(file, dtype={"event_id": str, "game_id": str, "date": str})
+
+
+def upload(odds: pd.DataFrame, retrieved: pd.Timestamp, bucket: str = BUCKET) -> list[str]:
+    """Save the latest odds to the private bucket, and this run's snapshot next to the earlier ones."""
+    data = odds.to_csv(index=False).encode()
+    storage.ensure_bucket(bucket)
+    return [storage.put(bucket, LATEST_OBJECT, data),
+            storage.put(bucket, f"snapshots/{retrieved.strftime('%Y-%m-%dT%H%MZ')}.csv", data)]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Download the current NBA odds from The Odds API.")
     parser.add_argument("--output", type=Path, default=LIVE_ODDS_FILE, help="where to write the latest odds")
     parser.add_argument("--history", type=Path, default=HISTORY_FILE, help="file every run appends to")
     parser.add_argument("--schedule", type=Path, default=SCHEDULE_FILE, help="schedule from fetch_schedule.py")
+    parser.add_argument("--upload", action="store_true",
+                        help="also save the odds to the private Supabase bucket (what the scheduled job does)")
+    parser.add_argument("--from-bucket", action="store_true",
+                        help="copy the scheduled job's latest odds from the bucket instead of calling the API")
     args = parser.parse_args(argv)
+    load_dotenv(BASKETBALL_DIR / ".env")
+
+    if (args.upload or args.from_bucket) and not storage.configured():
+        print("Error: SUPABASE_URL and SUPABASE_SECRET_KEY must be set to use the bucket.", file=sys.stderr)
+        return 1
+    if args.from_bucket:
+        try:
+            data = storage.get(BUCKET, LATEST_OBJECT)
+        except OSError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 1
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(data)
+        latest = read_latest(args.output)
+        retrieved = latest["retrieved_utc"].iloc[0] if len(latest) else "unknown"
+        print(f"Copied odds for {len(latest)} games (retrieved {retrieved}) to {args.output}")
+        return 0
 
     key = api_key()
     if not key:
         print("Error: ODDS_API_KEY is not set. Add it to basketball/.env (see .env.example).", file=sys.stderr)
         return 1
     schedule = pd.read_csv(args.schedule, dtype={"game_id": str}) if args.schedule.exists() else None
+    retrieved = now()
     try:
-        odds, headers = fetch(key, now(), download=download, schedule=schedule)
+        odds, headers = fetch(key, retrieved, download=download, schedule=schedule)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
@@ -196,6 +239,13 @@ def main(argv: list[str] | None = None) -> int:
     if headers.get("x-requests-remaining"):
         print(f"Credits: {headers['x-requests-last'] or '?'} used by this call, "
               f"{headers['x-requests-remaining']} left this month")
+    if args.upload:
+        try:
+            for location in upload(odds, retrieved):
+                print(f"Saved {location}")
+        except OSError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 1
     if len(odds):
         shown = odds[["date", "away", "home", "spread", "total", "away_ml", "home_ml", "n_books"]]
         print("\n" + shown.to_string(index=False))
