@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import hashlib
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -15,9 +16,13 @@ SITE_DATA = ROOT / "site" / "data" / "football.json"
 
 
 def build_payload(source: Path, seasons: list[int], as_of: date) -> dict[str, object]:
+    if not seasons:
+        raise ValueError("Choose at least one season.")
     games = [game for game in load_games(source) if game.game_date < as_of]
     reports: list[dict[str, object]] = []
     for season in sorted(set(seasons), reverse=True):
+        if not any(game.season == season for game in games):
+            continue  # A new season may have fixtures but no results yet.
         rows, summary = evaluate(games, season)
         reports.append({"summary": summary, "games": rows})
 
@@ -36,7 +41,15 @@ def build_payload(source: Path, seasons: list[int], as_of: date) -> dict[str, ob
             )
             upcoming.append({"game_id": row["game_id"], **prediction})
     upcoming.sort(key=lambda game: str(game["game_date"]))
-    return {"as_of": as_of.isoformat(), "reports": reports, "upcoming": upcoming}
+    return {
+        "as_of": as_of.isoformat(),
+        "results_through": max(game.game_date for game in games).isoformat() if games else None,
+        "source": "https://github.com/nflverse/nfldata/blob/master/data/games.csv",
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "model": "results_only_elo_v1",
+        "reports": reports,
+        "upcoming": upcoming,
+    }
 
 
 def main() -> None:

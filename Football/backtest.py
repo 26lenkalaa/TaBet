@@ -31,6 +31,7 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
     model_losses: list[float] = []
     market_losses: list[float] = []
     ties = missing_odds = 0
+    model_correct = market_correct = 0
 
     for game, home in replay([game for game in games if game.season <= season], Elo()):
         if game.season != season:
@@ -45,6 +46,8 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
             missing_odds += 1
         else:
             status = "scored"
+            model_correct += int((home >= 0.5) == (actual == 1))
+            market_correct += int((market >= 0.5) == (actual == 1))
             model_losses.append((home - actual) ** 2)
             market_losses.append((market - actual) ** 2)
         rows.append({
@@ -72,6 +75,9 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
         "missing_odds": missing_odds,
         "elo_brier": sum(model_losses) / count if count else None,
         "market_brier": sum(market_losses) / count if count else None,
+        "elo_accuracy": model_correct / count if count else None,
+        "market_accuracy": market_correct / count if count else None,
+        "baseline_brier": 0.25 if count else None,
     }
 
 

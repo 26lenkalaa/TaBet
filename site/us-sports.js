@@ -23,6 +23,7 @@
   function norm(g, upcoming) {
     var pH = g.outcome_probabilities ? g.outcome_probabilities.home : g.p_home;
     var o = { id: g.game_id, date: g.game_date, home: g.home_team, away: g.away_team, neutral: !!g.neutral, pH: pH, type: g.game_type || null };
+    if (g.history_through) o.history = g.history_through;
     if (g.margin != null) o.margin = g.margin;
     if (g.home_pts != null) o.pred = [g.home_pts, g.away_pts];
     if (g.home_rest_days !== undefined) o.rest = [g.home_rest_days, g.away_rest_days];
@@ -96,14 +97,22 @@
   function renderTiles(seasons) {
     var el = $("tiles"), best = null;
     for (var i = 0; i < seasons.length; i++) { var r = record(seasons[i].games); if (r.withMkt) { best = { season: seasons[i].season, r: r }; break; } }
-    if (!best) { el.innerHTML = ""; return; }
+    if (!best) { el.innerHTML = ""; if ($("evaluation")) $("evaluation").textContent = "No matched games with valid market odds in this season."; return; }
     var r2 = best.r;
+    var evaluation = $("evaluation");
+    if (evaluation) {
+      var summary = seasons.find(function (s) { return s.season === best.season; }).summary;
+      evaluation.textContent = summary.scored_games + " games with valid odds and a winner. Excluded: " +
+        summary.ties + " ties, " + summary.missing_odds + " games without odds. " +
+        "Winner accuracy on the matched games: TaBet " + r100(summary.elo_accuracy) +
+        "%, market " + r100(summary.market_accuracy) + "%. Historical replay; not a profit test.";
+    }
     el.innerHTML = '<div class="head"><div><span class="px kick">TRACK RECORD</span><h2>' + esc(String(best.season)) + " season, against the market</h2></div><span class=\"note\">Brier score: lower is better</span></div>" +
       '<div class="tiles"><div class="tile"><span class="k">Games forecast</span><span class="v">' + r2.n + '</span><span class="s">With a winner and a final score</span></div>' +
       '<div class="tile"><span class="k">We picked the winner</span><span class="v">' + r100(r2.right / r2.n) + '<small>%</small></span><span class="s">The side we gave over 50%</span></div>' +
       '<div class="tile"><span class="k">Closer than the market</span><span class="v">' + r2.closer + "<small> of " + r2.withMkt + '</small></span><span class="s">Games where our chance was nearer the result</span></div>' +
       '<div class="tile"><span class="k">Brier score</span><span class="v2">TaBet <span class="px">' + (r2.model / r2.withMkt).toFixed(3) + '</span>, market <span class="px">' + (r2.market / r2.withMkt).toFixed(3) + "</span></span>" +
-        '<span class="s">' + (r2.model <= r2.market ? "We beat the market this season." : "The market is still ahead, by " + ((r2.model - r2.market) / r2.withMkt).toFixed(3) + ".") + "</span></div></div>";
+        '<span class="s">' + (r2.model < r2.market ? "Lower probability error on these games; this does not measure betting profit." : "The market is still ahead, by " + ((r2.model - r2.market) / r2.withMkt).toFixed(3) + ".") + "</span></div></div>";
   }
 
   /* ---------- every game, as cards ---------- */
@@ -120,6 +129,7 @@
       '<div class="pair"><span class="t">' + badge(h) + (favH ? "<b>" : "<span>") + esc(h.short) + (favH ? "</b>" : "</span>") + '</span><span class="pct' + (favH ? " fav" : "") + '">' + r100(g.pH) + "%</span>" +
       '<span class="t">' + badge(a) + (favH ? "<span>" : "<b>") + esc(a.short) + (favH ? "</span>" : "</b>") + '</span><span class="pct' + (favH ? "" : " fav") + '">' + r100(pA) + "%</span></div>";
     var sub = [];
+    if (g.history) sub.push("Results through " + esc(g.history));
     if (g.score) sub.push("We gave " + esc(h.code) + " <b>" + r100(g.pH) + "%</b>" + (g.mkt != null ? ", market " + r100(g.mkt) + "%" : ""));
     if (g.pred && !g.score) sub.push("Predicted <b>" + g.pred[0] + "–" + g.pred[1] + "</b>");
     if (g.margin != null) sub.push("Margin " + esc((g.margin >= 0 ? h.code : a.code) + " by " + Math.abs(g.margin).toFixed(1)));
@@ -140,7 +150,7 @@
     var f = rows.filter(function (g) { return !$("team").value || g.home === $("team").value || g.away === $("team").value; });
     var vis = f.slice(0, shown);
     $("count").textContent = !f.length ? "No games in this view." : vis.length < f.length ? "Newest " + vis.length + " of " + f.length + " games" : f.length + " games";
-    $("cards").innerHTML = vis.map(card).join("");
+    $("cards").innerHTML = vis.length ? vis.map(card).join("") : '<div class="empty">No games match this selection.</div>';
     $("more").hidden = vis.length >= f.length;
     $("more").textContent = "Show " + Math.min(PAGE, f.length - vis.length) + " more";
   }
@@ -154,12 +164,17 @@
     $("view").innerHTML = (DATA.upcoming.length ? '<option value="upcoming">Upcoming games</option>' : "") +
       DATA.seasons.map(function (s) { return '<option value="' + esc(s.season) + '">' + esc(s.season) + " results</option>"; }).join("");
     $("list").hidden = false;
-    var reset = function () { shown = PAGE; list(); };
+    var reset = function () {
+      shown = PAGE;
+      list();
+      var selected = DATA.seasons.find(function (s) { return String(s.season) === $("view").value; });
+      renderTiles(selected ? [selected] : DATA.seasons);
+    };
     $("view").addEventListener("change", reset); $("team").addEventListener("change", reset);
     $("more").addEventListener("click", function () { shown += PAGE; list(); });
     list();
     if (!UP.length) $("next").innerHTML = '<div class="empty">No upcoming ' + CFG.league + " games in this snapshot. Past seasons are below.</div>";
-    $("built").textContent = "Snapshot " + d.as_of + (d.results_through ? ", results through " + d.results_through : "") + ". Market odds are a benchmark only.";
+    $("built").textContent = "Snapshot " + d.as_of + (d.results_through ? ", results through " + d.results_through : "") + ". Market odds are a benchmark only." + (SPORT === "nfl" ? " Source: nflverse. Forecasts are snapshots, not live updates." : "");
   }).catch(function () {
     $("next").innerHTML = '<div class="empty">The ' + CFG.league + " forecasts didn’t load. Refresh the page; if it keeps happening, check that " + CFG.file + " is being served.</div>";
   });

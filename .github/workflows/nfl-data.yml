@@ -1,0 +1,29 @@
+name: Refresh NFL snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test NFL pipeline
+        working-directory: Football
+        run: python -m unittest discover -s tests -v
+      - name: Build recent seasons
+        run: |
+          season=$(python -c 'from datetime import date; d=date.today(); print(d.year-(d.month<8))')
+          python Football/refresh.py "$((season-2))" "$((season-1))" "$season"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfl-snapshot
+          path: |
+            site/data/football.json
+            Football/res/games.csv
