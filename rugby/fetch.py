@@ -99,16 +99,25 @@ def probe(client: Client) -> dict:
     if errors_of(leagues):
         report["problems"].append("leagues: " + errors_of(leagues))
     comps = []
-    for item in leagues.get("response") or []:
-        lg = item.get("league") or {}
+    rows = leagues.get("response") or []
+    names = []
+    for item in rows:
+        # API-Rugby sends each league unwrapped ({id, name, country, seasons}); the docs' example wraps
+        # it in "league". Accept both.
+        lg = item.get("league") if isinstance(item.get("league"), dict) else item
         name = lg.get("name") or ""
+        names.append(name)
         if not is_international(name):
             continue
-        years = sorted(int(s["year"]) for s in item.get("seasons") or [] if str(s.get("year", "")).isdigit())
+        # a season is {"season": 2024, ...} or {"year": 2024, ...} depending on the API family
+        years = sorted({int(y) for y in (s.get("season", s.get("year")) for s in item.get("seasons") or [] if isinstance(s, dict)) if str(y).isdigit()})
         comps.append({"id": lg.get("id"), "name": name, "country": (item.get("country") or {}).get("name"),
                       "seasons": f"{years[0]}-{years[-1]}" if years else "none", "n_seasons": len(years),
                       "_years": years})
     comps.sort(key=lambda c: c["name"])
+    # what the list looked like, so a naming or shape mismatch shows up in the report
+    report["leagues_returned"] = len(rows)
+    report["international_looking_names"] = sorted({n for n in names if any(w in n.lower() for w in ("nation", "international", "world", "lions", "championship", "pacific", "americas"))})[:40]
     report["competitions"] = [{k: v for k, v in c.items() if k != "_years"} for c in comps]
 
     # 3. which seasons the key may read: try a spread of years on two busy competitions
