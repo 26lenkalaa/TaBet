@@ -1,8 +1,9 @@
-"""The basketball API: four endpoints over the database that db.py builds.
+"""The basketball API: five endpoints over the database that db.py builds.
 
     GET  /games?date=YYYY-MM-DD        games on a date, model against market
     GET  /predict?home=BOS&away=NYK    predict one matchup
     GET  /backtest/summary             model against market scores, per season
+    GET  /odds/latest                  the betting lines on offer now (fetch_live_odds.py)
     POST /admin/refresh                re-fetch data (needs the admin key)
 
 Run it from the repo root (after db.py), then open http://127.0.0.1:8000/docs :
@@ -10,6 +11,8 @@ Run it from the repo root (after db.py), then open http://127.0.0.1:8000/docs :
     python3 -m uvicorn src.api.main:app --app-dir basketball --reload
 
 The admin key comes from ADMIN_KEY in basketball/.env (see basketball/.env.example).
+/odds/latest and the market field of /predict read basketball/data/raw/live_odds.csv,
+which basketball/src/ingest/fetch_live_odds.py writes.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ BASKETBALL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
 from src import backtest, db, market, predict  # noqa: E402
+from src.ingest import fetch_live_odds  # noqa: E402
 
 ModelName = Literal["efficiency", "elo"]
 T = TypeVar("T")
@@ -74,6 +78,28 @@ class Game(BaseModel):
     market: MarketLine | None
 
 
+class LiveLine(BaseModel):
+    event_id: str
+    game_id: str | None
+    date: str
+    commence_utc: str
+    home: str
+    away: str
+    spread: float | None
+    total: float | None
+    home_ml: float | None
+    away_ml: float | None
+    market_home_win_prob: float | None
+    n_books: int
+    last_update_utc: str | None
+    retrieved_utc: str
+
+
+class LatestOdds(BaseModel):
+    retrieved_utc: str | None
+    games: list[LiveLine]
+
+
 class MatchupPrediction(BaseModel):
     home: str
     away: str
@@ -87,6 +113,7 @@ class MatchupPrediction(BaseModel):
     home_rating: float
     away_rating: float
     ratings_through: str
+    market: LiveLine | None = None   # the next game between these teams in live_odds.csv, if there is one
 
 
 class SeasonScores(BaseModel):
@@ -136,7 +163,8 @@ def none_if_missing(value: object) -> float | None:
     return None if pd.isna(value) else float(value)
 
 
-def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = run_refresh) -> FastAPI:
+def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = run_refresh,
+               live_odds_file: Path = fetch_live_odds.LIVE_ODDS_FILE) -> FastAPI:
     load_dotenv(BASKETBALL_DIR / ".env")
     app = FastAPI(title="TaBet Basketball", description="NBA predictions against the betting market.")
     cache: dict[tuple, Any] = {}
@@ -155,6 +183,15 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
                 del cache[old]
             cache[key] = build()
         return cache[key]
+
+    def upcoming_lines() -> list[LiveLine]:
+        """Games in live_odds.csv that have not started yet, soonest first. Empty if the file is missing."""
+        if not Path(live_odds_file).exists():
+            return []
+        lines = fetch_live_odds.read_latest(live_odds_file)
+        lines = lines[pd.to_datetime(lines["commence_utc"], utc=True) > fetch_live_odds.now()]
+        rows = lines.astype(object).where(lines.notna(), None).to_dict("records")
+        return [LiveLine(**row) for row in rows]
 
     @app.get("/games", response_model=list[Game], summary="Games on a date, model against market")
     def games(date: datetime.date = Query(description="YYYY-MM-DD"), model: ModelName = "efficiency") -> list[Game]:
@@ -205,7 +242,9 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
             predicted_margin=result.predicted_margin,
             predicted_home_pts=result.predicted_home_pts, predicted_away_pts=result.predicted_away_pts,
             home_rating=result.home_rating, away_rating=result.away_rating,
-            ratings_through=result.last_game_date)
+            ratings_through=result.last_game_date,
+            market=next((line for line in upcoming_lines()
+                         if (line.home, line.away) == (result.home, result.away)), None))
 
     @app.get("/backtest/summary", response_model=BacktestSummary, summary="Model against market scores")
     def backtest_summary(model: ModelName = "efficiency") -> BacktestSummary:
@@ -214,6 +253,18 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
             db.read_games(connection, possessions=True), db.read_odds(connection), model)))
         rows = summary.astype(object).where(summary.notna(), None).to_dict("records")
         return BacktestSummary(model=VERSIONS[model], warmup_seasons=backtest.WARMUP_SEASONS, scores=rows)
+
+    @app.get("/odds/latest", response_model=LatestOdds, summary="The betting lines on offer now")
+    def odds_latest(date: datetime.date | None = Query(default=None, description="YYYY-MM-DD (US Eastern)"),
+                    ) -> LatestOdds:
+        if not Path(live_odds_file).exists():
+            raise HTTPException(status_code=503, detail="No live odds yet. Run src/ingest/fetch_live_odds.py.")
+        lines = upcoming_lines()
+        if date is not None:
+            lines = [line for line in lines if line.date == date.isoformat()]
+        fetched = fetch_live_odds.read_latest(live_odds_file)["retrieved_utc"].dropna()
+        retrieved = str(fetched.max()) if len(fetched) else None
+        return LatestOdds(retrieved_utc=retrieved, games=lines)
 
     @app.post("/admin/refresh", response_model=RefreshResult, summary="Re-fetch data (admin key needed)")
     def admin_refresh(x_admin_key: str | None = Header(default=None)) -> RefreshResult:
@@ -229,6 +280,5 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
                                            for step in steps])
 
     return app
-
 
 app = create_app()
