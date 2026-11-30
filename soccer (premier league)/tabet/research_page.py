@@ -33,11 +33,11 @@ EARLY_N = 10
 # named. status: "kept" (adopted or moved on to the shadow log), "live" (still being tested in the live log),
 # "dropped". Withdrawn before any test (MGR, CAP) are listed in WITHDRAWN instead: they have no interval.
 EXPERIMENTS = [
-    ("Promoted-team prior (Championship data)", "§5.15", "prior − Dixon-Coles, promoted sides' first 10", -0.0134, -0.058, 0.028, 111, "dropped",
+    ("Promoted-team prior (Championship data)", "§5.15", "prior − Dixon-Coles, promoted sides' first 10", -0.0134, -0.0575, 0.0281, 111, "dropped",
      "Too few matches: the interval is very wide and crosses 0."),
     ("Starting-XI strength, pre-xG seasons", "§5.16", "XI − baseline, PL 2018-21", -0.0009, -0.0022, 0.0004, 1140, "live",
      "Not confirmed on its own; the lineup layer is still being tested in the live log (pE)."),
-    ("Transfer priors for new signings", "§5.17", "priors − position prior, PL 2024-26", -0.00025, -0.0010, 0.0005, 760, "dropped",
+    ("Transfer priors for new signings", "§5.17", "priors − position prior, PL 2024-26", -0.00025, -0.00099, 0.0005, 760, "dropped",
      "Close to 0 and the interval crosses 0."),
     ("Dynamic ratings (S2), first test", "§5.18", "S2 − Dixon-Coles, PL 2018-21", 0.0009, -0.0051, 0.0066, 1140, "dropped",
      "No gain on that test. Revisited later on more data (below), where it won."),
@@ -47,7 +47,7 @@ EXPERIMENTS = [
      "Not confirmed; logged in the live test as pBP."),
     ("Table stakes (late-season motivation)", "§5.23", "stakes − baseline, PL 2018-21, gameweek 30+", 0.0035, -0.0063, 0.0149, 273, "dropped",
      "Worse on average, and the interval crosses 0."),
-    ("Promoted-team mapping", "§5.28", "mapping − Dixon-Coles, promoted sides, PL 2000-15", -0.0031, -0.0203, 0.0124, None, "dropped",
+    ("Promoted-team mapping", "§5.28", "mapping − Dixon-Coles, promoted sides' first 10, PL 2008-15 (98.3% interval)", -0.0031, -0.0203, 0.0124, None, "dropped",
      "Very wide interval crossing 0; its stop rule closed the line."),
     ("Boosted-tree stage 2", "§5.30", "boosted − linear, big four leagues", 0.0005, -0.0026, 0.0032, None, "dropped",
      "No better than the linear stage."),
@@ -74,8 +74,8 @@ EXPERIMENTS = [
     ("Transfer value (squad cost)", "§5.41", "with − Dixon-Coles, PL 2008-15", -0.0014, -0.0034, 0.0007, None, "live",
      "Promising but the interval crosses 0; now tested in the shadow log."),
 ]
-WITHDRAWN = [("New-manager shifts", "§5.36", "every setting was worse on development data"),
-             ("Capping blowouts", "§5.35", "every cap was worse on development data")]
+WITHDRAWN = [("New-manager shifts", "§5.36", "every setting was worse on development data; best +0.0009 [−0.0000, +0.0018] on matches under a new manager"),
+             ("Capping blowouts", "§5.35", "every cap was worse on development data; the 5-goal cap +0.0003 [−0.0001, +0.0006]")]
 
 
 def _experiments() -> dict:
