@@ -28,16 +28,17 @@ OUTCOMES = {"H": 0, "D": 1, "A": 2}
 BACKTEST_SEASONS = ("2022-23", "2023-24", "2024-25", "2025-26")
 LIVE_FROM_GW = 11
 EARLY_N = 10
+PROMOTED_2022_23 = ("Fulham", "Bournemouth", "Nottingham Forest")
 
 # Each pre-registered test's primary contrast (log-loss; below 0 = the idea helped), from the brief section
 # named. status: "kept" (adopted or moved on to the shadow log), "live" (still being tested in the live log),
 # "dropped". Withdrawn before any test (MGR, CAP) are listed in WITHDRAWN instead: they have no interval.
 EXPERIMENTS = [
-    ("Promoted-team prior (Championship data)", "§5.15", "prior − Dixon-Coles, promoted sides' first 10", -0.0134, -0.058, 0.028, 111, "dropped",
+    ("Promoted-team prior (Championship data)", "§5.15", "prior − Dixon-Coles, promoted sides' first 10", -0.0134, -0.0575, 0.0281, 111, "dropped",
      "Too few matches: the interval is very wide and crosses 0."),
     ("Starting-XI strength, pre-xG seasons", "§5.16", "XI − baseline, PL 2018-21", -0.0009, -0.0022, 0.0004, 1140, "live",
      "Not confirmed on its own; the lineup layer is still being tested in the live log (pE)."),
-    ("Transfer priors for new signings", "§5.17", "priors − position prior, PL 2024-26", -0.00025, -0.0010, 0.0005, 760, "dropped",
+    ("Transfer priors for new signings", "§5.17", "priors − position prior, PL 2024-26", -0.00025, -0.00099, 0.0005, 760, "dropped",
      "Close to 0 and the interval crosses 0."),
     ("Dynamic ratings (S2), first test", "§5.18", "S2 − Dixon-Coles, PL 2018-21", 0.0009, -0.0051, 0.0066, 1140, "dropped",
      "No gain on that test. Revisited later on more data (below), where it won."),
@@ -47,7 +48,7 @@ EXPERIMENTS = [
      "Not confirmed; logged in the live test as pBP."),
     ("Table stakes (late-season motivation)", "§5.23", "stakes − baseline, PL 2018-21, gameweek 30+", 0.0035, -0.0063, 0.0149, 273, "dropped",
      "Worse on average, and the interval crosses 0."),
-    ("Promoted-team mapping", "§5.28", "mapping − Dixon-Coles, promoted sides, PL 2000-15", -0.0031, -0.0203, 0.0124, None, "dropped",
+    ("Promoted-team mapping", "§5.28", "mapping − Dixon-Coles, promoted sides' first 10, PL 2008-15 (98.3% interval)", -0.0031, -0.0203, 0.0124, None, "dropped",
      "Very wide interval crossing 0; its stop rule closed the line."),
     ("Boosted-tree stage 2", "§5.30", "boosted − linear, big four leagues", 0.0005, -0.0026, 0.0032, None, "dropped",
      "No better than the linear stage."),
@@ -61,7 +62,7 @@ EXPERIMENTS = [
      "Slightly worse; the interval rules out any useful gain."),
     ("Ratings from all competitions", "§5.35", "all − league only, sealed leagues", -0.00026, -0.0008, 0.0003, None, "dropped",
      "Too small to matter; the interval rules out a useful gain."),
-    ("Goalkeeper quality", "§5.37", "with − without, sealed leagues", -0.00025, -0.0006, 0.0002, None, "dropped",
+    ("Goalkeeper quality", "§5.37", "with − without, sealed leagues", -0.000247, -0.0006, 0.0002, None, "dropped",
      "Too small to matter; the interval rules out a useful gain."),
     ("Per-team rating speeds", "§5.38", "per-team − one shared speed, 13 new leagues", 0.00009, 0.00002, 0.00017, 44352, "dropped",
      "Slightly worse, and the whole interval is above 0."),
@@ -69,13 +70,13 @@ EXPERIMENTS = [
      "Better: the whole interval is below 0."),
     ("Dynamic ratings (S2), untouched PL seasons", "§5.39", "S2 − Dixon-Coles, PL 1995-2000 and 2008-15", -0.0051, -0.0093, -0.0011, 4492, "kept",
      "Better: the whole interval is below 0. Now in the shadow log against the live model."),
-    ("Faster learning for new teams", "§5.40", "with − S2, 13 new leagues", 0.0, -0.00045, 0.00046, None, "dropped",
+    ("Teams new to a league", "§5.40", "with − S2, 13 new leagues", 0.0, -0.00045, 0.00046, None, "dropped",
      "Exactly 0; the interval rules out a useful gain."),
     ("Transfer value (squad cost)", "§5.41", "with − Dixon-Coles, PL 2008-15", -0.0014, -0.0034, 0.0007, None, "live",
      "Promising but the interval crosses 0; now tested in the shadow log."),
 ]
-WITHDRAWN = [("New-manager shifts", "§5.36", "every setting was worse on development data"),
-             ("Capping blowouts", "§5.35", "every cap was worse on development data")]
+WITHDRAWN = [("New-manager shifts", "§5.36", "every setting was worse on development data; best +0.0009 [−0.0000, +0.0018] on matches under a new manager"),
+             ("Capping blowouts", "§5.35", "every cap was worse on development data; the 5-goal cap +0.0003 [−0.0001, +0.0006]")]
 
 
 def _experiments() -> dict:
@@ -119,6 +120,8 @@ def _promoted_early(df: pd.DataFrame) -> pd.Series:
     teams = {s: set(g["home"]) | set(g["away"]) for s, g in df.groupby("season")}
     seasons = sorted(teams)
     promoted = {(t, cur) for prev, cur in zip(seasons, seasons[1:]) for t in teams[cur] - teams[prev]}
+    # the site data starts in 2022-23, so that season's promoted sides can't be found by comparison
+    promoted |= {(t, "2022-23") for t in PROMOTED_2022_23 if "2022-23" in teams}
     played = {}
     flag = []
     for r in df.itertuples():
