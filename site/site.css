@@ -95,6 +95,15 @@ button, input, select { font: inherit; }
 .empty { padding: 28px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
 .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
+/* keep the shared header the same on pages that still carry older page-wide rules (links, .logo, .wrap) */
+header.top a, .subnav a { text-decoration: none; }
+header.top .logo { display: flex; line-height: normal; color: #fff; }
+header.top .logo .mark { display: inline-flex; }
+header.top .logo img, header.top .logo:hover img, header.top .logo:focus-visible img { width: 34px; height: 34px; box-shadow: none; animation: none; transform: none; }
+header.top .wrap, .subnav .wrap { max-width: 1200px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+header.top .wrap { padding-top: 16px; padding-bottom: 0; }
+.subnav .wrap { padding-top: 0; padding-bottom: 0; margin: 0 auto; }
+
 @media (max-width: 640px) {
   html { scroll-padding-top: 16px; }
   .top { position: relative; }

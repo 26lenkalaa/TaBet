@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261201">
 <style>
 /* fonts served from this site (no Google round trips); licences in fonts/OFL-*.txt */
 @font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/press-start-2p-latin.woff2) format("woff2"); }
@@ -281,24 +282,69 @@ td.num { font-family: var(--sans); font-size: 15px; font-weight: 700; font-varia
 p.ctx-hist { display: block; color: var(--gold); margin: 6px 0 12px; padding-top: 14px; border-top: 2px dashed var(--chalk); }
 p.ctx-hist { text-transform: none; letter-spacing: .02em; } 
 </style>
-<link rel="stylesheet" href="theme.css">
+<style>
+/* ---- new design: light, like the home and Matches pages (site.css). Keeps every rule above, re-coloured. ---- */
+:root { --ink: #15181C; --muted: #5B6168; --faint: #6B7280; --gold: #1F7A4C; --chalk: #C3C7CD; --chalk-dim: #E3E5E8;
+  --panel: #FFFFFF; --panel-hi: #F3F4F6; --deep: #F3F4F6; --deeper: #F7F8FA; }
+body { background: var(--bg); color: var(--ink); }
+body::before { display: none; }
+
+:root { --red: #B42318; --green: #1F7A4C; --sky: #0B4A8F; --purple: #6D28D9; --c-h: #3987E5; --c-d: #C3C7CD; --c-a: #E07A1F; --chalk: #E3E5E8; }
+strong { color: var(--ink); }
+a { color: var(--accent); }
+:focus-visible { outline-color: var(--accent); }
+code, pre { background: var(--bg); border-color: var(--line); color: var(--ink); }
+.page-tools { max-width: 1200px; margin: 0 auto; padding: 20px 24px 0; }
+.links { display: flex; }
+.links a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); padding: 8px 14px; font-size: 13px; }
+.links a:hover { border-color: var(--line-2); color: var(--ink); }
+@media (max-width: 960px) { .links { display: flex; flex-wrap: wrap; } }
+.hero-in { width: min(1152px, calc(100% - 48px)); margin: 16px auto 0; background: var(--dark); color: #fff; border: 0; border-radius: 20px; }
+.hero h1 { color: #fff; }
+.hero-lead { color: var(--dark-muted); }
+.hero .status { color: var(--gold-light, #FFD23F); }
+.status .dot { background: #2EA062; border-radius: 50%; }
+.facts { border-top-color: rgba(255,255,255,.18); }
+.facts dt { color: #FFD23F; }
+.facts dd { color: #fff; }
+.btn { border-radius: 12px; }
+.btn-sky, .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+main.wrap { max-width: 1200px; padding-top: 28px; }
+.sec, .f, .live { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.live { border-left: 4px solid var(--accent); }
+.ctx-live { color: var(--accent); }
+h1, h2, h3 { color: var(--ink); }
+h2 { text-shadow: none; }
+.sec-head > p, .f p, .live p, .table-note, .lab .sub { color: var(--muted); }
+.panel, .acc, .rules li { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.rules li { background: var(--bg); border: 0; }
+th { color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
+td { border-bottom-color: var(--soft); }
+tbody tr:hover td { background: rgba(31,122,76,.05); }
+.tag { background: var(--card); }
+.t-gray { color: #5B6168; }
+.callout, .note-card { background: var(--bg); border-left-color: var(--accent); border-radius: 0 12px 12px 0; }
+blockquote { border-left-color: var(--accent); }
+.steps li::before { color: #fff; border-radius: 8px; }
+.chev { border-color: var(--accent); border-radius: 8px; }
+.chev::before { color: var(--accent); }
+.acc summary:hover { background: var(--bg); }
+.gapbar .track { background: var(--bg); border-radius: 3px; }
+.gapbar .fill.ours { background: var(--accent); }
+.pbar { background: var(--bg); border-radius: 4px; overflow: hidden; }
+.tk-stat { background: var(--bg); border: 0; border-radius: 12px; }
+.tk-stat b { color: var(--ink); }
+.tracker tr.tk-total td { border-top-color: var(--line-2); }
+.kv { border-top-color: var(--line); }
+.foot-in { color: var(--muted); text-shadow: none; border-top: 1px solid var(--line); max-width: 1200px; }
+</style>
 </head>
 <body>
 
-<header class="site-header">
-  <a class="logo" href="./" aria-label="TaBet home"><img src="img/tamid-mark.png" width="48" height="48" alt="TAMID Group at Northeastern"></a>
-  <div class="site-heading">
-    <div class="site-title">MODEL NOTEBOOK</div>
-    <p>See how the models work and how they performed.</p>
-  </div>
-  <nav class="pages" aria-label="Pages">
-    <a href="./">PITCH</a>
-    <a href="matches.html">MATCHES</a>
-    <a href="notebook.html" aria-current="page">NOTEBOOK</a>
-    <a href="football.html">NFL</a>
-    <a href="basketball.html">NBA</a>
-  </nav>
-</header>
+<div id="shell" data-sport="soccer" data-page="notebook"></div>
+<script src="teams.js?v=20261116"></script>
+<script src="shell.js?v=20261201"></script>
 <div class="page-tools"><nav class="links" aria-label="Sections">
       <a href="#scoreboard">Scoreboard</a>
       <a href="#paper">Paper betting</a>
