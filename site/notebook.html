@@ -143,6 +143,7 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 td.num { font-family: var(--px); font-size: 9px; line-height: 1.9; }
 td.name { font-weight: 600; min-width: 180px; }
 td.name .note { display: block; font-weight: 400; color: var(--faint); font-size: 13px; margin-top: 3px; }
+td.num .ci { display: block; font-weight: 400; color: var(--faint); font-size: 12px; }
 .table-note { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
 .mobile-only { display: none; }
 @media (max-width: 600px) {
@@ -646,44 +647,49 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
 
   <section class="sec" id="tested">
     <div class="sec-head">
-      <h2>Ideas we tested and dropped</h2>
-      <p>Each idea was compared with the simpler model it was meant to beat, on the same matches. Negative numbers mean it helped. None of them earned a place.</p>
+      <h2>Ideas we tested and didn’t adopt</h2>
+      <p>Each idea was compared with the simpler model it was meant to beat, on the same matches. Negative numbers mean it helped. An idea was adopted only if it helped by at least 0.001 and its whole 95% interval was below 0, a rule written down before each test. None met it, but “not adopted” means different things, so each row shows its interval.</p>
     </div>
     <div class="sec-body">
       <div class="panel">
         <div class="scroll">
           <table>
-            <thead><tr><th>Idea</th><th class="num">Change</th><th>Verdict</th></tr></thead>
+            <thead><tr><th>Idea</th><th class="num">Change</th><th class="num">95% interval</th><th>Verdict</th></tr></thead>
             <tbody>
-              <tr><td class="name">Calibration layer<span class="note">Sharpen or soften all probabilities, nudge draws</span></td><td class="num">+0.0001</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Similar-player ratings<span class="note">Rate new players from statistically similar players</span></td><td class="num">+0.0002</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Team playing style<span class="note">Shot volume, shot quality, corners and fouls</span></td><td class="num">+0.0023</td><td><span class="tag t-red">Slightly worse</span></td></tr>
-              <tr><td class="name">Lineup changes by role<span class="note">Which positions were missing, not just how many players</span></td><td class="num">−0.0003</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Faster-moving league trends<span class="note">Recent league scoring and home advantage</span></td><td class="num">−0.0003</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Predict outcomes directly<span class="note">Model win/draw/loss instead of goals</span></td><td class="num">+0.0011</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Lineups guessed from history<span class="note">V2x with our own projected XI, no team news</span></td><td class="num">+0.0001</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Four more leagues<span class="note">Learn shared settings from La Liga, Serie A, Bundesliga, Ligue 1</span></td><td class="num">+0.0001</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Match stats<span class="note">Recent dribbles, duels, passing, tackles, key passes</span></td><td class="num">−0.0028</td><td><span class="tag t-yellow">Promising, not proven</span></td></tr>
-              <tr><td class="name">Promoted-team ratings<span class="note">Start promoted sides from their Championship stats</span></td><td class="num">−0.0008</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Promoted teams, 13 seasons of history<span class="note">The same idea learned from every promotion since 2001, tested once on 2008-15</span></td><td class="num">−0.0031</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">New-signing ratings<span class="note">Rate arrivals from their previous league's output</span></td><td class="num">−0.0003</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Ratings that move every week<span class="note">Score-driven ratings with a summer reset</span></td><td class="num">+0.0009</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Shorter memory<span class="note">Team ratings with a 116-day half-life instead of 173</span></td><td class="num">+0.0056</td><td><span class="tag t-red">Worse</span></td></tr>
-              <tr><td class="name">A neural network<span class="note">Replaces the lineup model's linear adjustment with a small neural net, same inputs, trained with early stopping</span></td><td class="num">+0.0034</td><td><span class="tag t-gray">No better</span></td></tr>
-              <tr><td class="name">Re-tuning the lineup model<span class="note">27 combinations of how fast player form fades and how much to trust low-minute players</span></td><td class="num">0.0000</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Defensive lineup strength<span class="note">How good the starting XI is at winning the ball back and winning duels. Four other leagues, written down before it ran</span></td><td class="num">−0.0003</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Attacking lineup strength, other leagues<span class="note">The Premier League lineup idea, retested on four other leagues, written down before it ran</span></td><td class="num">−0.0007</td><td><span class="tag t-gray">Not confirmed</span></td></tr>
-              <tr><td class="name">Team ratings from all competitions<span class="note">One rating per team across league, cup and European matches, so European results compare the leagues. Clearly better on the leagues used for tuning (−0.0012), but not on nine fresh leagues, written down before it ran</span></td><td class="num">−0.0003</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Goalkeeper quality<span class="note">The opposing keeper's save rate, and whether he's the usual keeper. Better in all nine tuning leagues (−0.0006), but too small to confirm on nine fresh leagues, written down before it ran</span></td><td class="num">−0.0002</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">New-manager adjustment<span class="note">Let a team's rating move separately after each new manager, learning only from matches under him. Worse in every setting on the tuning leagues, so never tested</span></td><td class="num">+0.0008</td><td><span class="tag t-red">Slightly worse</span></td></tr>
-              <tr><td class="name">Capping blowouts<span class="note">Count any score above 5 goals as 5 when rating teams. Worse on the tuning leagues, so never tested</span></td><td class="num">+0.0003</td><td><span class="tag t-red">Slightly worse</span></td></tr>
-              <tr><td class="name">Fatigue across all competitions<span class="note">Rest, fixture congestion and the XI's recent starts, counting European and cup matches. Nine sealed leagues, written down before it ran</span></td><td class="num">+0.0002</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Neural network with player-level inputs<span class="note">The network again, now with starting-XI player stats, on eight leagues, written down before it ran</span></td><td class="num">+0.0002</td><td><span class="tag t-gray">No better</span></td></tr>
+              <tr><td class="name">Calibration layer<span class="note">Sharpen or soften all probabilities, nudge draws</span></td><td class="num">+0.0001</td><td class="num">[0.0000, +0.0001]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Similar-player ratings<span class="note">Rate new players from statistically similar players</span></td><td class="num">+0.0002</td><td class="num">[−0.0011, +0.0015]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Team playing style<span class="note">Shot volume, shot quality, corners and fouls</span></td><td class="num">+0.0024</td><td class="num">[−0.0013, +0.0060]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Lineup changes by role<span class="note">Which positions were missing, not just how many players</span></td><td class="num">−0.0003</td><td class="num">[−0.0030, +0.0024]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Faster-moving league trends<span class="note">Recent league scoring and home advantage</span></td><td class="num">−0.0003</td><td class="num">[−0.0012, +0.0005]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Predict outcomes directly<span class="note">Model win/draw/loss instead of goals</span></td><td class="num">+0.0011</td><td class="num">[−0.0036, +0.0056]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Lineups guessed from history<span class="note">V2x with our own projected XI, no team news</span></td><td class="num">+0.0001</td><td class="num">[−0.0019, +0.0019]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Four more leagues<span class="note">Learn shared settings from La Liga, Serie A, Bundesliga, Ligue 1</span></td><td class="num">+0.0001</td><td class="num">[−0.0007, +0.0009]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Match stats<span class="note">Recent dribbles, duels, passing, tackles, key passes</span></td><td class="num">−0.0028</td><td class="num">[−0.0079, +0.0014]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Promoted-team ratings<span class="note">Start promoted sides from their Championship stats</span></td><td class="num">−0.0008</td><td class="num">[−0.0048, +0.0027]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Promoted teams, 13 seasons of history<span class="note">The same idea learned from every promotion since 2001, tested once on 2008-15</span></td><td class="num">−0.0031</td><td class="num">[−0.0203, +0.0124]*</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">New-signing ratings<span class="note">Rate arrivals from their previous league's output</span></td><td class="num">−0.0003</td><td class="num">[−0.00099, +0.0005]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Ratings that move every week<span class="note">Score-driven ratings with a summer reset</span></td><td class="num">+0.0009</td><td class="num">[−0.0052, +0.0066]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Shorter memory<span class="note">Team ratings with a 116-day half-life instead of 173</span></td><td class="num">+0.0056</td><td class="num">[+0.0029, +0.0089]</td><td><span class="tag t-red">Worse</span></td></tr>
+              <tr><td class="name">A neural network<span class="note">Replaces the lineup model's linear adjustment with a small neural net, same inputs, trained with early stopping</span></td><td class="num">+0.0034</td><td class="num">[−0.00095, +0.0074]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Re-tuning the lineup model<span class="note">27 combinations of how fast player form fades and how much to trust low-minute players</span></td><td class="num">0.0000</td><td class="num">[−0.00095, +0.0009]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Defensive lineup strength<span class="note">How good the starting XI is at winning the ball back and winning duels. Four other leagues, written down before it ran</span></td><td class="num">−0.0003</td><td class="num">[−0.0014, +0.0008]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Attacking lineup strength, other leagues<span class="note">The Premier League lineup idea, retested on four other leagues, written down before it ran</span></td><td class="num">−0.0007</td><td class="num">[−0.0024, +0.0010]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Team ratings from all competitions<span class="note">One rating per team across league, cup and European matches, so European results compare the leagues. Clearly better on the leagues used for tuning (−0.0012), but not on nine fresh leagues, written down before it ran</span></td><td class="num">−0.0003</td><td class="num">[−0.0008, +0.0003]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Goalkeeper quality<span class="note">The opposing keeper's save rate, and whether he's the usual keeper. Better in all nine tuning leagues (−0.0006), but too small to confirm on nine fresh leagues, written down before it ran</span></td><td class="num">−0.0002</td><td class="num">[−0.0006, +0.0002]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">New-manager adjustment<span class="note">Let a team's rating move separately after each new manager, learning only from matches under him. Worse in every setting on the tuning leagues, so never tested</span></td><td class="num">+0.0009</td><td class="num">[0.0000, +0.0018]†</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Capping blowouts<span class="note">Count any score above 5 goals as 5 when rating teams. Worse on the tuning leagues, so never tested</span></td><td class="num">+0.0003</td><td class="num">[−0.0001, +0.0006]†</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Fatigue across all competitions<span class="note">Rest, fixture congestion and the XI's recent starts, counting European and cup matches. Nine sealed leagues, written down before it ran</span></td><td class="num">+0.0002</td><td class="num">[−0.0002, +0.0006]</td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Neural network with player-level inputs<span class="note">The network again, now with starting-XI player stats, on eight leagues, written down before it ran</span></td><td class="num">+0.0002</td><td class="num">[−0.0025, +0.0029]</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
-      <p class="table-note">Changes are in log-loss against the model each idea extends, mostly on 2024-26. The weekly ratings and shorter memory were tested on 2018-21. The neural network's change is against V2x (before early stopping it was +0.0308). The 13-season promoted-team test is on early-season matches of promoted sides in 2008-15, and was written down before it ran. The defensive, attacking-lineup and neural-network rows were tested on the Eredivisie, Primeira Liga, Belgian Pro League and Scottish Premiership (2,624 and 3,109 matches), against the same model without the idea. The network ruled out any gain bigger than 0.0025.</p>
+      <p class="table-note">Changes are in log-loss against the model each idea extends, mostly on 2024-26; match stats were tested on 2024-25. The weekly ratings and shorter memory were tested on 2018-21. The neural network’s change is against V2x (before early stopping it was +0.0308). The 13-season promoted-team test is on early-season matches of promoted sides in 2008-15, and was written down before it ran. The defensive, attacking-lineup and neural-network rows were tested on the Eredivisie, Primeira Liga, Belgian Pro League and Scottish Premiership (2,624 and 3,109 matches), against the same model without the idea. Intervals are 95% block-bootstrap intervals (resampling 14-day blocks of matches). * The 13-season promoted-team test recorded a stricter 98.3% interval, shown here, because it ran three comparisons. † Development data only, never tested; the interval is ±1.96 standard errors, and the new-manager figure is for matches in a team’s first 10 under a new manager.</p>
+
+      <div class="callout">
+        <p><strong>Reading the verdicts.</strong> <b>Worse</b>: the whole interval is above 0. <b>Tiny at best</b>: even the most favourable end of the interval is a gain smaller than 0.001, about an eighth of our gap to the market, which we judged not worth another input that can overfit or break. <b>Inconclusive</b>: the interval is wide enough that the idea could be slightly better or slightly worse. We didn’t adopt these because, after 24 tests, some ideas look a little better by luck alone, and retesting needs fresh seasons we haven’t used. An inconclusive result can still turn out to work: weekly-moving ratings were inconclusive here, then clearly better when retested on more data (dynamic ratings, S2, now in the live shadow test).</p>
+        <p><strong>Why not more player stats?</strong> We tested them a lot: starting-XI strength (now live as pE), similar-player and new-signing ratings, match stats, defensive and attacking lineup strength, goalkeeper quality, and a neural network with player-level inputs. FPL’s defensive contribution is now in the live test too. All came out small, for three reasons. A team’s xG already reflects its players: good players create good chances. Most matches use a near-normal XI, so player detail matters in only a few games. And free sources give per-match totals, not detailed event data, so we’ve asked Stats Perform for academic access to Opta data.</p>
+      </div>
 
       <details class="acc">
         <summary><span class="lab">What the dropped ideas taught us</span><span class="chev" aria-hidden="true"></span></summary>
@@ -706,7 +712,7 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
   <section class="sec" id="alternatives">
     <div class="sec-head">
       <h2>Other models compared with ours</h2>
-      <p>Four approaches (six versions), each tested against our current team ratings (Dixon-Coles) on the same matches. The main test uses 1,140 matches from 2018-19 to 2020-21, seasons never used for any earlier decision. Negative numbers mean the new model was better.</p>
+      <p>Four approaches (six versions), each tested against our current team ratings (Dixon-Coles) on the same matches. The main test uses 1,140 matches from 2018-19 to 2020-21, seasons never used for any earlier decision. Negative numbers mean the new model was better. Each number has its 95% interval underneath.</p>
     </div>
     <div class="sec-body">
       <div class="panel">
@@ -714,22 +720,37 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
           <table>
             <thead><tr><th>Model</th><th class="num">2018-21</th><th class="num wide">2024-26</th><th>Verdict</th></tr></thead>
             <tbody>
-              <tr><td class="name">Bivariate Poisson goals<span class="note">Same ratings; lets the two teams' goal counts move together</span></td><td class="num">−0.0028</td><td class="num wide">+0.0009</td><td><span class="tag t-yellow">Passed, not repeated</span></td></tr>
-              <tr><td class="name">Negative binomial goals<span class="note">Same ratings; allows more lopsided scorelines</span></td><td class="num">−0.0001</td><td class="num wide">0.0000</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Elo blend<span class="note">Mix in a simple Elo rating</span></td><td class="num">−0.0009</td><td class="num wide">+0.0020</td><td><span class="tag t-gray">No effect</span></td></tr>
-              <tr><td class="name">Returning-team reset<span class="note">Clubs back after a season away start fresh</span></td><td class="num">+0.0008</td><td class="num wide">+0.0011</td><td><span class="tag t-red">Slightly worse</span></td></tr>
-              <tr><td class="name">Reset + promoted-team start<span class="note">Fresh start below average for promoted sides</span></td><td class="num">+0.0035</td><td class="num wide">−0.0018</td><td><span class="tag t-red">Worse</span></td></tr>
-              <tr><td class="name">Bayesian Dixon-Coles<span class="note">Tracks how sure we are of each rating</span></td><td class="num">+0.0063</td><td class="num wide">−0.0020</td><td><span class="tag t-red">Worse</span></td></tr>
-              <tr><td class="name">Gradient-boosted adjustment<span class="note">Decision trees instead of a straight-line adjustment, same inputs. Tested on La Liga, Serie A, Bundesliga and Ligue 1, 2018-21, written down before it ran</span></td><td class="num">n/a</td><td class="num wide">n/a</td><td><span class="tag t-gray">No better than linear</span></td></tr>
+              <tr><td class="name">Bivariate Poisson goals<span class="note">Same ratings; lets the two teams' goal counts move together</span></td><td class="num">−0.0028<span class="ci">[−0.0046, −0.0010]</span></td><td class="num wide">+0.0009<span class="ci">[−0.0017, +0.0036]</span></td><td><span class="tag t-yellow">Passed, not repeated</span></td></tr>
+              <tr><td class="name">Negative binomial goals<span class="note">Same ratings; allows more lopsided scorelines</span></td><td class="num">−0.0001<span class="ci">[−0.0002, +0.0001]</span></td><td class="num wide">0.0000<span class="ci">[0.0000, 0.0000]</span></td><td><span class="tag t-gray">Tiny at best</span></td></tr>
+              <tr><td class="name">Elo blend<span class="note">Mix in a simple Elo rating</span></td><td class="num">−0.0009<span class="ci">[−0.0030, +0.0009]</span></td><td class="num wide">+0.0020<span class="ci">[−0.0039, +0.0081]</span></td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
+              <tr><td class="name">Returning-team reset<span class="note">Clubs back after a season away start fresh</span></td><td class="num">+0.0008<span class="ci">[+0.00003, +0.0018]</span></td><td class="num wide">+0.0011<span class="ci">[−0.0004, +0.0032]</span></td><td><span class="tag t-red">Worse</span></td></tr>
+              <tr><td class="name">Reset + promoted-team start<span class="note">Fresh start below average for promoted sides</span></td><td class="num">+0.0035<span class="ci">[+0.0011, +0.0062]</span></td><td class="num wide">−0.0018<span class="ci">[−0.0051, +0.0020]</span></td><td><span class="tag t-red">Worse</span></td></tr>
+              <tr><td class="name">Bayesian Dixon-Coles<span class="note">Tracks how sure we are of each rating</span></td><td class="num">+0.0063<span class="ci">[+0.0016, +0.0110]</span></td><td class="num wide">−0.0020<span class="ci">[−0.0050, +0.0011]</span></td><td><span class="tag t-red">Worse</span></td></tr>
+              <tr><td class="name">Gradient-boosted adjustment<span class="note">Decision trees instead of a straight-line adjustment, same inputs. Tested on La Liga, Serie A, Bundesliga and Ligue 1, 2018-21, written down before it ran</span></td><td class="num">n/a</td><td class="num wide">n/a</td><td><span class="tag t-yellow">Inconclusive</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
-      <p class="table-note">The gradient-boosted adjustment was scored on 4,217 matches from four other leagues, not the Premier League: it was +0.0005 against a straight-line adjustment on the same inputs. The useful finding: both beat plain Dixon-Coles by about 0.003, so recent shots, rest days and games played add real information. Changes are in log-loss against our current team ratings. Five models were tested at once, so a model only counted as better if it cleared a stricter bar that allows for that. Only the bivariate Poisson model did. The Elo blend was tested earlier the same way.</p>
+      <p class="table-note">The gradient-boosted adjustment was scored on 4,217 matches from four other leagues, not the Premier League: it was +0.0005 [−0.0026, +0.0032] against a straight-line adjustment on the same inputs, so no better than linear. The useful finding: both beat plain Dixon-Coles by about 0.003, so recent shots, rest days and games played add real information. Changes are in log-loss against our current team ratings. Intervals are 95% block-bootstrap intervals (14-day blocks). Five models were tested at once, so a model only counted as better if its stricter 99% interval was below 0. Only the bivariate Poisson model did ([−0.0051, −0.0005]). Verdicts use the same labels as the table above, judged on 2018-21, the clean test. The Elo blend was tested earlier the same way.</p>
 
       <div class="callout">
         <p><strong>Nothing replaces the current model yet.</strong> The bivariate Poisson model was clearly better on 2018-21 but slightly worse on 2024-26, so we're treating it as a lead to confirm, not a win. It's also logged in the live test, but we found that in recent seasons its shared part is almost always zero, so live it mostly tests removing our low-score fix. It's now a minor check: we'd only switch if all the evidence combined pointed the same way. The fixes aimed at promoted teams made things worse on the clean seasons, even for promoted teams' early matches. Plugged into the lineup model (V2x), none of them changed 2024-26 by more than 0.002 either way.</p>
       </div>
+
+      <details class="acc">
+        <summary><span class="lab">Why we didn’t keep bivariate Poisson</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>It won once and then didn’t repeat, and the version that won was mostly a different change from the one we thought we were testing.</p>
+          <ul>
+            <li><strong>It passed one test.</strong> On 2018-21 it beat Dixon-Coles by −0.0028 [−0.0046, −0.0010], the only one of the five alternatives to clear the stricter 99% bar.</li>
+            <li><strong>It didn’t repeat on newer seasons.</strong> On 2024-26 it was +0.0009 [−0.0017, +0.0036], slightly worse on average.</li>
+            <li><strong>The confirmation test we wrote down in advance didn’t confirm it.</strong> On La Liga, Serie A, Bundesliga and Ligue 1 (2022-26, 5,562 matches) it was −0.0006 [−0.0017, +0.0004]: a lean the right way, but the interval crosses 0. Only Ligue 1 alone was clearly better.</li>
+            <li><strong>Its defining feature barely does anything now.</strong> The idea is a shared goal component that lets both teams’ goal counts rise and fall together. In recent seasons the fitted shared part is almost always zero, so in practice it’s Dixon-Coles without our low-score adjustment. The 2018-21 win may say more about that adjustment than about goals moving together.</li>
+            <li><strong>It doesn’t plug into the full model.</strong> It was tested on team ratings only, not inside the lineup model (V2x) that makes our forecasts.</li>
+          </ul>
+          <p>One strong result followed by two that don’t hold up is the usual pattern of a result that was partly luck, and adopting it would have meant replacing the core model. It isn’t gone: it’s logged in the live test as pBP next to every forecast, and we’d switch only if the live data and the backtests point the same way.</p>
+        </div>
+      </details>
 
       <details class="acc">
         <summary><span class="lab">How each alternative works</span><span class="chev" aria-hidden="true"></span></summary>
