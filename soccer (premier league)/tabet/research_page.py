@@ -28,6 +28,7 @@ OUTCOMES = {"H": 0, "D": 1, "A": 2}
 BACKTEST_SEASONS = ("2022-23", "2023-24", "2024-25", "2025-26")
 LIVE_FROM_GW = 11
 EARLY_N = 10
+PROMOTED_2022_23 = ("Fulham", "Bournemouth", "Nottingham Forest")
 
 # Each pre-registered test's primary contrast (log-loss; below 0 = the idea helped), from the brief section
 # named. status: "kept" (adopted or moved on to the shadow log), "live" (still being tested in the live log),
@@ -61,7 +62,7 @@ EXPERIMENTS = [
      "Slightly worse; the interval rules out any useful gain."),
     ("Ratings from all competitions", "§5.35", "all − league only, sealed leagues", -0.00026, -0.0008, 0.0003, None, "dropped",
      "Too small to matter; the interval rules out a useful gain."),
-    ("Goalkeeper quality", "§5.37", "with − without, sealed leagues", -0.00025, -0.0006, 0.0002, None, "dropped",
+    ("Goalkeeper quality", "§5.37", "with − without, sealed leagues", -0.000247, -0.0006, 0.0002, None, "dropped",
      "Too small to matter; the interval rules out a useful gain."),
     ("Per-team rating speeds", "§5.38", "per-team − one shared speed, 13 new leagues", 0.00009, 0.00002, 0.00017, 44352, "dropped",
      "Slightly worse, and the whole interval is above 0."),
@@ -69,7 +70,7 @@ EXPERIMENTS = [
      "Better: the whole interval is below 0."),
     ("Dynamic ratings (S2), untouched PL seasons", "§5.39", "S2 − Dixon-Coles, PL 1995-2000 and 2008-15", -0.0051, -0.0093, -0.0011, 4492, "kept",
      "Better: the whole interval is below 0. Now in the shadow log against the live model."),
-    ("Faster learning for new teams", "§5.40", "with − S2, 13 new leagues", 0.0, -0.00045, 0.00046, None, "dropped",
+    ("Teams new to a league", "§5.40", "with − S2, 13 new leagues", 0.0, -0.00045, 0.00046, None, "dropped",
      "Exactly 0; the interval rules out a useful gain."),
     ("Transfer value (squad cost)", "§5.41", "with − Dixon-Coles, PL 2008-15", -0.0014, -0.0034, 0.0007, None, "live",
      "Promising but the interval crosses 0; now tested in the shadow log."),
@@ -119,6 +120,8 @@ def _promoted_early(df: pd.DataFrame) -> pd.Series:
     teams = {s: set(g["home"]) | set(g["away"]) for s, g in df.groupby("season")}
     seasons = sorted(teams)
     promoted = {(t, cur) for prev, cur in zip(seasons, seasons[1:]) for t in teams[cur] - teams[prev]}
+    # the site data starts in 2022-23, so that season's promoted sides can't be found by comparison
+    promoted |= {(t, "2022-23") for t in PROMOTED_2022_23 if "2022-23" in teams}
     played = {}
     flag = []
     for r in df.itertuples():
