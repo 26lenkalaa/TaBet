@@ -159,8 +159,10 @@ def run_refresh() -> list[dict]:
     return results
 
 
-def none_if_missing(value: object) -> float | None:
-    return None if pd.isna(value) else float(value)
+def records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """The rows as dicts, with every missing value as None so the response models accept them."""
+    rows: list[dict[str, Any]] = frame.astype(object).where(frame.notna(), None).to_dict("records")
+    return rows
 
 
 def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = run_refresh,
@@ -184,14 +186,15 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
             cache[key] = build()
         return cache[key]
 
-    def upcoming_lines() -> list[LiveLine]:
-        """Games in live_odds.csv that have not started yet, soonest first. Empty if the file is missing."""
+    def live_odds() -> LatestOdds | None:
+        """live_odds.csv: when it was fetched, and its games not started yet. None if the file is missing."""
         if not Path(live_odds_file).exists():
-            return []
-        lines = fetch_live_odds.read_latest(live_odds_file)
-        lines = lines[pd.to_datetime(lines["commence_utc"], utc=True) > fetch_live_odds.now()]
-        rows = lines.astype(object).where(lines.notna(), None).to_dict("records")
-        return [LiveLine(**row) for row in rows]
+            return None
+        table = fetch_live_odds.read_latest(live_odds_file)
+        fetched = table["retrieved_utc"].dropna()
+        upcoming = table[pd.to_datetime(table["commence_utc"], utc=True) > fetch_live_odds.now()]
+        return LatestOdds(retrieved_utc=str(fetched.max()) if len(fetched) else None,
+                          games=[LiveLine(**row) for row in records(upcoming)])
 
     @app.get("/games", response_model=list[Game], summary="Games on a date, model against market")
     def games(date: datetime.date = Query(description="YYYY-MM-DD"), model: ModelName = "efficiency") -> list[Game]:
@@ -204,17 +207,16 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
         stored = db.read_predictions(connection, VERSIONS[model]).set_index("game_id")
 
         result = []
-        for game in played.to_dict("records"):
+        for game in records(played):
             prediction = None
             if game["game_id"] in stored.index:
                 row = stored.loc[game["game_id"]]
                 prediction = ModelPrediction(version=VERSIONS[model], home_win_prob=row["home_win_prob"],
                                              predicted_margin=row["predicted_margin"])
             line = MarketLine(
-                home_win_prob=none_if_missing(game["market_home_win_prob"]),
-                margin=none_if_missing(game["market_margin"]),
-                spread=none_if_missing(game["spread_close"]), total=none_if_missing(game["total_close"]),
-                home_ml=none_if_missing(game["home_ml"]), away_ml=none_if_missing(game["away_ml"]))
+                home_win_prob=game["market_home_win_prob"], margin=game["market_margin"],
+                spread=game["spread_close"], total=game["total_close"],
+                home_ml=game["home_ml"], away_ml=game["away_ml"])
             has_line = any(value is not None for value in line.model_dump().values())
             result.append(Game(
                 game_id=game["game_id"], date=game["date"], season=game["season"], game_type=game["game_type"],
@@ -236,6 +238,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
         except ValueError as error:
             unknown = str(error).startswith("Unknown team")
             raise HTTPException(status_code=404 if unknown else 400, detail=str(error)) from None
+        latest = live_odds()
         return MatchupPrediction(
             home=result.home, away=result.away, model=VERSIONS[model], neutral=neutral,
             home_win_prob=result.home_win_prob, away_win_prob=1 - result.home_win_prob,
@@ -243,7 +246,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
             predicted_home_pts=result.predicted_home_pts, predicted_away_pts=result.predicted_away_pts,
             home_rating=result.home_rating, away_rating=result.away_rating,
             ratings_through=result.last_game_date,
-            market=next((line for line in upcoming_lines()
+            market=next((line for line in (latest.games if latest else [])
                          if (line.home, line.away) == (result.home, result.away)), None))
 
     @app.get("/backtest/summary", response_model=BacktestSummary, summary="Model against market scores")
@@ -251,20 +254,18 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
         connection = engine()
         summary = cached("summary", model, lambda: backtest.summarize(backtest.build_table(
             db.read_games(connection, possessions=True), db.read_odds(connection), model)))
-        rows = summary.astype(object).where(summary.notna(), None).to_dict("records")
-        return BacktestSummary(model=VERSIONS[model], warmup_seasons=backtest.WARMUP_SEASONS, scores=rows)
+        return BacktestSummary(model=VERSIONS[model], warmup_seasons=backtest.WARMUP_SEASONS,
+                               scores=records(summary))
 
     @app.get("/odds/latest", response_model=LatestOdds, summary="The betting lines on offer now")
     def odds_latest(date: datetime.date | None = Query(default=None, description="YYYY-MM-DD (US Eastern)"),
                     ) -> LatestOdds:
-        if not Path(live_odds_file).exists():
+        latest = live_odds()
+        if latest is None:
             raise HTTPException(status_code=503, detail="No live odds yet. Run src/ingest/fetch_live_odds.py.")
-        lines = upcoming_lines()
         if date is not None:
-            lines = [line for line in lines if line.date == date.isoformat()]
-        fetched = fetch_live_odds.read_latest(live_odds_file)["retrieved_utc"].dropna()
-        retrieved = str(fetched.max()) if len(fetched) else None
-        return LatestOdds(retrieved_utc=retrieved, games=lines)
+            latest.games = [line for line in latest.games if line.date == date.isoformat()]
+        return latest
 
     @app.post("/admin/refresh", response_model=RefreshResult, summary="Re-fetch data (admin key needed)")
     def admin_refresh(x_admin_key: str | None = Header(default=None)) -> RefreshResult:
@@ -280,5 +281,6 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
                                            for step in steps])
 
     return app
+
 
 app = create_app()

@@ -41,7 +41,7 @@ from dotenv import load_dotenv
 BASKETBALL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
-from src import market, storage
+from src import market, storage  # noqa: E402
 
 API_URL = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds/"
 API_QUERY = {"regions": "us", "markets": "h2h,spreads,totals", "oddsFormat": "american", "dateFormat": "iso"}
@@ -67,8 +67,7 @@ def now() -> pd.Timestamp:
 
 
 def api_key() -> str | None:
-    """ODDS_API_KEY from the environment or basketball/.env. Never printed."""
-    load_dotenv(BASKETBALL_DIR / ".env")
+    """ODDS_API_KEY from the environment (main loads basketball/.env into it first). Never printed."""
     return os.environ.get("ODDS_API_KEY", "").strip() or None
 
 
@@ -87,8 +86,10 @@ def download(key: str) -> tuple[bytes, dict[str, str]]:
     except urllib.error.URLError as error:
         raise OSError(f"Could not reach The Odds API: {error.reason}") from None
 
+
 def median_or_none(values: list[float]) -> float | None:
     return float(statistics.median(values)) if values else None
+
 
 def median_moneyline(prices: list[float]) -> float | None:
     """The median American price, taken on probabilities so -110 and +105 average sensibly."""
@@ -96,6 +97,7 @@ def median_moneyline(prices: list[float]) -> float | None:
     if not probs:
         return None
     return round(market.prob_to_moneyline(statistics.median(probs)), 1)
+
 
 def summarize_event(event: dict[str, Any]) -> dict[str, Any]:
     """One event from the API -> one row: the median of each line over the bookmakers quoting it."""
@@ -170,10 +172,9 @@ def attach_game_ids(odds: pd.DataFrame, schedule: pd.DataFrame | None) -> pd.Dat
     return odds[COLUMNS]
 
 
-def fetch(key: str, retrieved: pd.Timestamp | None = None, download: Download = download,
+def fetch(key: str, retrieved: pd.Timestamp, download: Download = download,
           schedule: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict[str, str]]:
     """Download and summarize the current odds: (one row per upcoming game, credit headers)."""
-    retrieved = retrieved if retrieved is not None else now()
     body, headers = download(key)
     return attach_game_ids(parse(body, retrieved), schedule), headers
 
@@ -191,6 +192,43 @@ def upload(odds: pd.DataFrame, retrieved: pd.Timestamp, bucket: str = BUCKET) ->
             storage.put(bucket, f"snapshots/{retrieved.strftime('%Y-%m-%dT%H%MZ')}.csv", data)]
 
 
+def copy_from_bucket(output: Path) -> None:
+    """Copy the scheduled job's latest odds from the bucket to `output`, without calling the API."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(storage.get(BUCKET, LATEST_OBJECT))
+    latest = read_latest(output)
+    retrieved = latest["retrieved_utc"].iloc[0] if len(latest) else "unknown"
+    print(f"Copied odds for {len(latest)} games (retrieved {retrieved}) to {output}")
+
+
+def fetch_and_save(args: argparse.Namespace) -> None:
+    """Call the API once, write the latest odds and the history, and upload them if asked."""
+    key = api_key()
+    if not key:
+        raise ValueError("ODDS_API_KEY is not set. Add it to basketball/.env (see .env.example).")
+    schedule = pd.read_csv(args.schedule, dtype={"game_id": str}) if args.schedule.exists() else None
+    retrieved = now()
+    odds, headers = fetch(key, retrieved, download=download, schedule=schedule)
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    odds.to_csv(args.output, index=False)
+    if len(odds):
+        odds.to_csv(args.history, mode="a", header=not args.history.exists(), index=False)
+    print(f"Wrote odds for {len(odds)} upcoming games to {args.output}")
+    if headers.get("x-requests-remaining"):
+        print(f"Credits: {headers['x-requests-last'] or '?'} used by this call, "
+              f"{headers['x-requests-remaining']} left this month")
+    if args.upload:
+        for location in upload(odds, retrieved):
+            print(f"Saved {location}")
+    if len(odds):
+        shown = odds[["date", "away", "home", "spread", "total", "away_ml", "home_ml", "n_books"]]
+        print("\n" + shown.to_string(index=False))
+    if schedule is not None and odds["game_id"].isna().any():
+        print(f"\n{odds['game_id'].isna().sum()} games are not in {args.schedule.name}; "
+              "run fetch_schedule.py to refresh it.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Download the current NBA odds from The Odds API.")
     parser.add_argument("--output", type=Path, default=LIVE_ODDS_FILE, help="where to write the latest odds")
@@ -203,55 +241,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     load_dotenv(BASKETBALL_DIR / ".env")
 
-    if (args.upload or args.from_bucket) and not storage.configured():
-        print("Error: SUPABASE_URL and SUPABASE_SECRET_KEY must be set to use the bucket.", file=sys.stderr)
-        return 1
-    if args.from_bucket:
-        try:
-            data = storage.get(BUCKET, LATEST_OBJECT)
-        except OSError as error:
-            print(f"Error: {error}", file=sys.stderr)
-            return 1
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_bytes(data)
-        latest = read_latest(args.output)
-        retrieved = latest["retrieved_utc"].iloc[0] if len(latest) else "unknown"
-        print(f"Copied odds for {len(latest)} games (retrieved {retrieved}) to {args.output}")
-        return 0
-
-    key = api_key()
-    if not key:
-        print("Error: ODDS_API_KEY is not set. Add it to basketball/.env (see .env.example).", file=sys.stderr)
-        return 1
-    schedule = pd.read_csv(args.schedule, dtype={"game_id": str}) if args.schedule.exists() else None
-    retrieved = now()
     try:
-        odds, headers = fetch(key, retrieved, download=download, schedule=schedule)
+        if (args.upload or args.from_bucket) and not storage.configured():
+            raise ValueError("SUPABASE_URL and SUPABASE_SECRET_KEY must be set to use the bucket.")
+        if args.from_bucket:
+            copy_from_bucket(args.output)
+        else:
+            fetch_and_save(args)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    odds.to_csv(args.output, index=False)
-    if len(odds):
-        odds.to_csv(args.history, mode="a", header=not args.history.exists(), index=False)
-    print(f"Wrote odds for {len(odds)} upcoming games to {args.output}")
-    if headers.get("x-requests-remaining"):
-        print(f"Credits: {headers['x-requests-last'] or '?'} used by this call, "
-              f"{headers['x-requests-remaining']} left this month")
-    if args.upload:
-        try:
-            for location in upload(odds, retrieved):
-                print(f"Saved {location}")
-        except OSError as error:
-            print(f"Error: {error}", file=sys.stderr)
-            return 1
-    if len(odds):
-        shown = odds[["date", "away", "home", "spread", "total", "away_ml", "home_ml", "n_books"]]
-        print("\n" + shown.to_string(index=False))
-    if schedule is not None and odds["game_id"].isna().any():
-        print(f"\n{odds['game_id'].isna().sum()} games are not in {args.schedule.name}; "
-              "run fetch_schedule.py to refresh it.")
     return 0
 
 
