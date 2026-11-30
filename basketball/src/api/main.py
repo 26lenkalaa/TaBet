@@ -20,12 +20,13 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Any, Callable, Literal, TypeVar
 
 import pandas as pd
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel
+from sqlalchemy.engine import Engine
 
 BASKETBALL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASKETBALL_DIR))
@@ -33,6 +34,7 @@ sys.path.insert(0, str(BASKETBALL_DIR))
 from src import backtest, db, market, predict  # noqa: E402
 
 ModelName = Literal["efficiency", "elo"]
+T = TypeVar("T")
 VERSIONS = {name: version for name, (version, _) in backtest.MODELS.items()}
 
 # The scripts a refresh runs, in order. Odds are optional: the Kaggle files may not be on this machine.
@@ -130,22 +132,22 @@ def run_refresh() -> list[dict]:
     return results
 
 
-def none_if_missing(value):
+def none_if_missing(value: object) -> float | None:
     return None if pd.isna(value) else float(value)
 
 
 def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = run_refresh) -> FastAPI:
     load_dotenv(BASKETBALL_DIR / ".env")
     app = FastAPI(title="TaBet Basketball", description="NBA predictions against the betting market.")
-    cache: dict[tuple, object] = {}
+    cache: dict[tuple, Any] = {}
 
-    def engine():
+    def engine() -> Engine:
         try:
             return db.connect(db_file, must_exist=True)
         except FileNotFoundError as error:
             raise HTTPException(status_code=503, detail=str(error)) from None
 
-    def cached(name: str, model: str, build: Callable[[], object]):
+    def cached(name: str, model: str, build: Callable[[], T]) -> T:
         """Replaying every game takes a moment, so keep the result until the database file changes."""
         key = (name, model, Path(db_file).stat().st_mtime)
         if key not in cache:
@@ -155,7 +157,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
         return cache[key]
 
     @app.get("/games", response_model=list[Game], summary="Games on a date, model against market")
-    def games(date: datetime.date = Query(description="YYYY-MM-DD"), model: ModelName = "efficiency"):
+    def games(date: datetime.date = Query(description="YYYY-MM-DD"), model: ModelName = "efficiency") -> list[Game]:
         connection = engine()
         played = db.read_games(connection, date=date.isoformat())
         if played.empty:
@@ -186,7 +188,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
     @app.get("/predict", response_model=MatchupPrediction, summary="Predict one matchup")
     def predict_matchup(home: str = Query(description="home team abbreviation, e.g. BOS"),
                         away: str = Query(description="away team abbreviation, e.g. NYK"),
-                        neutral: bool = False, model: ModelName = "efficiency"):
+                        neutral: bool = False, model: ModelName = "efficiency") -> MatchupPrediction:
         connection = engine()
         played, fitted = cached("fit", model, lambda: (
             (frame := db.read_games(connection, possessions=True)), predict.fit(frame, model)))
@@ -206,7 +208,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
             ratings_through=result.last_game_date)
 
     @app.get("/backtest/summary", response_model=BacktestSummary, summary="Model against market scores")
-    def backtest_summary(model: ModelName = "efficiency"):
+    def backtest_summary(model: ModelName = "efficiency") -> BacktestSummary:
         connection = engine()
         summary = cached("summary", model, lambda: backtest.summarize(backtest.build_table(
             db.read_games(connection, possessions=True), db.read_odds(connection), model)))
@@ -214,7 +216,7 @@ def create_app(db_file: Path = db.DB_FILE, refresh: Callable[[], list[dict]] = r
         return BacktestSummary(model=VERSIONS[model], warmup_seasons=backtest.WARMUP_SEASONS, scores=rows)
 
     @app.post("/admin/refresh", response_model=RefreshResult, summary="Re-fetch data (admin key needed)")
-    def admin_refresh(x_admin_key: str | None = Header(default=None)):
+    def admin_refresh(x_admin_key: str | None = Header(default=None)) -> RefreshResult:
         admin_key = os.environ.get("ADMIN_KEY", "").strip()
         if not admin_key:
             raise HTTPException(status_code=503, detail="ADMIN_KEY is not set. Add it to basketball/.env.")
