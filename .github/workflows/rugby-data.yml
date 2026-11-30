@@ -2,21 +2,28 @@ name: Rugby data
 
 # International rugby data from API-Rugby (v1.rugby.api-sports.io), for the rugby predictor in rugby/.
 # Uses its own key (secret RUGBY_API_KEY), so it never shares a quota with the other sports.
-# Start it by hand: Actions > Rugby data > Run workflow.
 #
-# probe: about 15 requests. Shows the plan, the international competitions and their seasons, which
-#        seasons the free key can read, and whether odds come back for an upcoming game.
+# fetch (daily, or by hand): reads new and changed games and the coming week's odds (at most
+#        `budget` requests, always leaving 10 of the day's 100 unused), rebuilds the forecasts, and
+#        commits rugby/data/ and site/data/rugby.json to main.
+# probe (by hand): about 15 requests, commits nothing. Shows the plan, the international competitions
+#        and their seasons, which seasons the free key can read, and whether odds come back.
 on:
+  schedule:
+    - cron: "23 7 * * *"   # 07:23 UTC daily
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe (about 15 requests: what the free key can see)"
+        description: "fetch (download and rebuild) | probe (what the free key can see)"
         type: choice
-        options: [probe]
-        default: probe
+        options: [fetch, probe]
+        default: fetch
+      budget:
+        description: "Most requests this run may use (free plan: 100 a day)"
+        default: "60"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rugby-data
@@ -25,19 +32,35 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: rugby
     env:
       RUGBY_API_KEY: ${{ secrets.RUGBY_API_KEY }}
+      RUGBY_BUDGET: ${{ inputs.budget || '60' }}
+      MODE: ${{ inputs.mode || 'fetch' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Run
+      - name: Download
         run: |
           set -o pipefail   # a crash must fail the run, even through tee
-          python fetch.py "${{ inputs.mode }}" | tee result.json
+          python fetch.py "$MODE" | tee result.json
           { echo '```json'; cat result.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Rebuild forecasts
+        if: env.MODE == 'fetch'
+        run: |
+          python build.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: env.MODE == 'fetch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data ../site/data/rugby.json
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Rugby data: fetch at $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main
+          git push origin HEAD:main
