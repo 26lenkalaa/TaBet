@@ -5,6 +5,11 @@ variable, which the GitHub workflow fills from the repo secret of the same name.
 printed or written to a file.
 
     python fetch.py probe     # about 15 requests: plan, competitions, which seasons the key can read, odds
+    python fetch.py fetch     # at most BUDGET requests: new or changed games, plus odds for the coming week
+
+`fetch` keeps everything in data/ (committed by the workflow): games.json (every international game
+seen, one entry per game id), odds.jsonl (append-only: one line per game each time its odds are read)
+and state.json (which competition-seasons are finished or blocked by the plan, so they aren't re-read).
 
 The free plan allows 100 requests a day and 10 a minute, so calls are spaced 6.5 s apart and a run
 stops early if fewer than 10 requests would be left for the day.
@@ -14,6 +19,8 @@ import json
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,6 +28,10 @@ import urllib.request
 BASE = os.environ.get("RUGBY_API_BASE", "https://v1.rugby.api-sports.io")   # overridable for tests
 PAUSE = float(os.environ.get("RUGBY_API_PAUSE", "6.5"))   # seconds between calls (10 a minute)
 KEEP = 10   # requests always left unused for the day
+BUDGET = int(os.environ.get("RUGBY_BUDGET", "60"))   # most requests one `fetch` run may use
+DATA = Path(os.environ.get("RUGBY_DATA", Path(__file__).resolve().parent / "data"))
+ODDS_DAYS = 7    # read odds for games starting within this many days
+FINISHED = ("FT", "AET", "AP", "AW")   # final scores; AW = awarded
 
 # Men's international XV competitions, as API-Rugby names them. Matched case-insensitively; sevens,
 # women's and age-grade competitions are left out on purpose.
@@ -154,18 +165,156 @@ def probe(client: Client) -> dict:
     return report
 
 
+# ---------------------------------------------------------------- fetch ----------------------------------
+
+def unwrap(item: dict, key: str) -> dict:
+    """API-Sports v1 sends some records flat and documents them wrapped; accept both."""
+    return item.get(key) if isinstance(item.get(key), dict) else item
+
+
+def season_years(item: dict) -> list[int]:
+    return sorted({int(y) for y in (s.get("season", s.get("year")) for s in item.get("seasons") or [] if isinstance(s, dict)) if str(y).isdigit()})
+
+
+def game_record(g: dict, comp: dict) -> dict | None:
+    """One API game -> the fields the model uses. None if it isn't a usable game."""
+    teams = g.get("teams") or {}
+    home, away = (teams.get("home") or {}).get("name"), (teams.get("away") or {}).get("name")
+    if not g.get("id") or not home or not away:
+        return None
+    scores = g.get("scores") or {}
+    status = (g.get("status") or {}).get("short") or ""
+    hs, as_ = scores.get("home"), scores.get("away")
+    done = status in FINISHED and isinstance(hs, int) and isinstance(as_, int)
+    return {"id": g["id"], "date": g.get("date"), "status": status, "league": comp["name"], "league_id": comp["id"],
+            "season": comp.get("season"), "week": g.get("week"), "home": home, "away": away,
+            "home_score": hs if done else None, "away_score": as_ if done else None,
+            # World Cups are played at a host; everything else counts the home side as at home
+            "neutral": "world cup" in comp["name"].lower()}
+
+
+def market_from_odds(body: dict) -> dict:
+    """Bookmaker odds for one game -> {bookmaker: {"H": odd, "D": odd, "A": odd}} from the match-result bet."""
+    out = {}
+    for row in body.get("response") or []:
+        for bk in row.get("bookmakers") or []:
+            for bet in bk.get("bets") or []:
+                name = (bet.get("name") or "").lower()
+                if not ("3way" in name.replace(" ", "") or name in ("home/away", "match winner", "1x2")):
+                    continue
+                prices = {}
+                for v in bet.get("values") or []:
+                    k = {"home": "H", "1": "H", "draw": "D", "x": "D", "away": "A", "2": "A"}.get(str(v.get("value", "")).strip().lower())
+                    try:
+                        odd = float(v.get("odd"))
+                    except (TypeError, ValueError):
+                        continue
+                    if k and odd > 1:
+                        prices[k] = odd
+                if "H" in prices and "A" in prices:
+                    # prefer the three-way market when a bookmaker has both
+                    if bk.get("name") not in out or ("D" in prices and "D" not in out[bk.get("name")]):
+                        out[bk.get("name") or str(bk.get("id"))] = prices
+    return out
+
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def fetch(client: Client, now: datetime | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    DATA.mkdir(parents=True, exist_ok=True)
+    gpath, spath, opath = DATA / "games.json", DATA / "state.json", DATA / "odds.jsonl"
+    games = {str(g["id"]): g for g in load_json(gpath, {"games": []}).get("games", [])}
+    state = load_json(spath, {"done": [], "blocked": {}})
+    done, blocked = set(state.get("done", [])), dict(state.get("blocked", {}))
+    report = {"read": [], "skipped_blocked": 0, "new_or_changed": 0, "odds_games": 0, "problems": []}
+
+    def spend() -> bool:
+        return client.calls < BUDGET
+
+    leagues = client.get("leagues")
+    if errors_of(leagues):
+        report["problems"].append("leagues: " + errors_of(leagues))
+    comps = []
+    for item in leagues.get("response") or []:
+        lg = unwrap(item, "league")
+        if is_international(lg.get("name") or ""):
+            comps.append({"id": lg.get("id"), "name": lg.get("name"), "years": season_years(item)})
+
+    # newest seasons first, so the current season is always refreshed before older ones are filled in
+    todo = []
+    for c in comps:
+        for y in c["years"]:
+            key = f'{c["id"]}:{y}'
+            if key in done:
+                continue
+            if key in blocked and blocked[key] > (now - timedelta(days=30)).isoformat():
+                report["skipped_blocked"] += 1   # the plan refused it recently; try again in a month
+                continue
+            todo.append((y, c, key))
+    todo.sort(key=lambda t: -t[0])
+
+    for year, comp, key in todo:
+        if not spend():
+            break
+        body = client.get("games", league=comp["id"], season=year)
+        err = errors_of(body)
+        if err and not body.get("response"):
+            blocked[key] = now.isoformat()
+            report["read"].append({"competition": comp["name"], "season": year, "games": 0, "blocked": err})
+            continue
+        rows = [game_record(g, dict(comp, season=year)) for g in body.get("response") or []]
+        rows = [r for r in rows if r]
+        for r in rows:
+            old = games.get(str(r["id"]))
+            if old != r:
+                games[str(r["id"])] = r
+                report["new_or_changed"] += 1
+        report["read"].append({"competition": comp["name"], "season": year, "games": len(rows)})
+        # a season is finished once all its games are and it ended over a week ago
+        last = max((r["date"] or "" for r in rows), default="")
+        if rows and all(r["home_score"] is not None or r["status"] in ("CANC", "PST", "ABD") for r in rows) and last < (now - timedelta(days=7)).isoformat():
+            done.add(key)
+
+    # odds for games in the next week, one request each, soonest first
+    soon = sorted((g for g in games.values() if g["home_score"] is None and g["date"] and
+                   now.isoformat() <= g["date"] <= (now + timedelta(days=ODDS_DAYS)).isoformat()), key=lambda g: g["date"])
+    with opath.open("a") as fh:
+        for g in soon:
+            if not spend():
+                break
+            body = client.get("odds", game=g["id"])
+            books = market_from_odds(body)
+            if books:
+                fh.write(json.dumps({"game": g["id"], "read_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "bookmakers": books}, sort_keys=True) + "\n")
+                report["odds_games"] += 1
+
+    gpath.write_text(json.dumps({"fetched_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                 "games": sorted(games.values(), key=lambda g: (g["date"] or "", g["id"]))}, indent=1, sort_keys=True) + "\n")
+    spath.write_text(json.dumps({"done": sorted(done), "blocked": dict(sorted(blocked.items()))}, indent=1) + "\n")
+    report["games_stored"] = len(games)
+    report["requests_used_this_run"] = client.calls
+    report["requests_left_today"] = client.remaining
+    return report
+
+
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "probe"
     key = os.environ.get("RUGBY_API_KEY", "").strip()
     if not key:
         print("RUGBY_API_KEY is not set. Add it under Settings > Secrets and variables > Actions.")
         return 1
-    if mode != "probe":
-        print(f"Unknown mode {mode!r}. Only 'probe' exists so far.")
+    if mode not in ("probe", "fetch"):
+        print(f"Unknown mode {mode!r}. Use probe or fetch.")
         return 2
     client = Client(key)
     try:
-        report = probe(client)
+        report = probe(client) if mode == "probe" else fetch(client)
     except Budget as stop:
         report = {"stopped": str(stop), "requests_used_this_run": client.calls}
     except (RuntimeError, OSError, ValueError) as error:
