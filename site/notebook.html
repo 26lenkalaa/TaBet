@@ -738,6 +738,21 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
       </div>
 
       <details class="acc">
+        <summary><span class="lab">Why we didn’t keep bivariate Poisson</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>It won once and then didn’t repeat, and the version that won was mostly a different change from the one we thought we were testing.</p>
+          <ul>
+            <li><strong>It passed one test.</strong> On 2018-21 it beat Dixon-Coles by −0.0028 [−0.0046, −0.0010], the only one of the five alternatives to clear the stricter 99% bar.</li>
+            <li><strong>It didn’t repeat on newer seasons.</strong> On 2024-26 it was +0.0009 [−0.0017, +0.0036], slightly worse on average.</li>
+            <li><strong>The confirmation test we wrote down in advance didn’t confirm it.</strong> On La Liga, Serie A, Bundesliga and Ligue 1 (2022-26, 5,562 matches) it was −0.0006 [−0.0017, +0.0004]: a lean the right way, but the interval crosses 0. Only Ligue 1 alone was clearly better.</li>
+            <li><strong>Its defining feature barely does anything now.</strong> The idea is a shared goal component that lets both teams’ goal counts rise and fall together. In recent seasons the fitted shared part is almost always zero, so in practice it’s Dixon-Coles without our low-score adjustment. The 2018-21 win may say more about that adjustment than about goals moving together.</li>
+            <li><strong>It doesn’t plug into the full model.</strong> It was tested on team ratings only, not inside the lineup model (V2x) that makes our forecasts.</li>
+          </ul>
+          <p>One strong result followed by two that don’t hold up is the usual pattern of a result that was partly luck, and adopting it would have meant replacing the core model. It isn’t gone: it’s logged in the live test as pBP next to every forecast, and we’d switch only if the live data and the backtests point the same way.</p>
+        </div>
+      </details>
+
+      <details class="acc">
         <summary><span class="lab">How each alternative works</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="acc-body">
           <ul>
