@@ -203,13 +203,20 @@ def test_check_games_rejects_duplicates_and_ties(raw):
         clean.check_games(tied)
 
 
-def test_load_raw_reads_every_csv_and_keeps_game_ids_as_text(raw, tmp_path):
-    raw.iloc[:4].to_csv(tmp_path / "regular_2018-19.csv", index=False)
-    raw.iloc[4:].to_csv(tmp_path / "other.csv", index=False)
-    pd.DataFrame(columns=raw.columns).to_csv(tmp_path / "empty.csv", index=False)
+def test_load_raw_reads_every_game_log_and_keeps_game_ids_as_text(raw, tmp_path):
+    raw.iloc[:4].to_csv(tmp_path / "games_2018-19_regular.csv", index=False)
+    raw.iloc[4:].to_csv(tmp_path / "games_2018-19_playoffs.csv", index=False)
+    pd.DataFrame(columns=raw.columns).to_csv(tmp_path / "games_2019-20_playoffs.csv", index=False)
     loaded = clean.load_raw(tmp_path)
     assert len(loaded) == len(raw)
     assert set(loaded["GAME_ID"]) == set(raw["GAME_ID"])  # leading zeros survive
+
+
+def test_load_raw_skips_other_files_in_the_folder(raw, tmp_path):
+    raw.to_csv(tmp_path / "games_2018-19_regular.csv", index=False)
+    pd.DataFrame({"game_id": ["0022600301"], "date": ["2026-11-30"]}).to_csv(tmp_path / "schedule.csv", index=False)
+    pd.DataFrame({"event_id": ["e1"]}).to_csv(tmp_path / "live_odds.csv", index=False)
+    assert len(clean.load_raw(tmp_path)) == len(raw)
 
 
 def test_load_raw_explains_an_empty_folder(tmp_path):
@@ -218,15 +225,15 @@ def test_load_raw_explains_an_empty_folder(tmp_path):
 
 
 def test_load_raw_names_the_file_with_missing_columns(raw, tmp_path):
-    raw.drop(columns=["MATCHUP"]).to_csv(tmp_path / "broken.csv", index=False)
-    with pytest.raises(ValueError, match="broken.csv is missing columns: MATCHUP"):
+    raw.drop(columns=["MATCHUP"]).to_csv(tmp_path / "games_broken.csv", index=False)
+    with pytest.raises(ValueError, match="games_broken.csv is missing columns: MATCHUP"):
         clean.load_raw(tmp_path)
 
 
 def test_main_writes_games_csv(raw, tmp_path, capsys):
     raw_dir = tmp_path / "raw"
     raw_dir.mkdir()
-    raw.to_csv(raw_dir / "games.csv", index=False)
+    raw.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
     output = tmp_path / "processed" / "games.csv"
 
     assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0

@@ -20,6 +20,9 @@ import pandas as pd
 
 BASKETBALL_DIR = Path(__file__).resolve().parents[1]
 RAW_DIR = BASKETBALL_DIR / "data" / "raw"
+# fetch_games.py names its files games_<season>_<type>.csv. Other scripts keep files in the same folder
+# (schedule.csv, live_odds.csv, ...), so only these are read.
+RAW_PATTERN = "games_*.csv"
 PROCESSED_DIR = BASKETBALL_DIR / "data" / "processed"
 OUTPUT_FILE = PROCESSED_DIR / "games.csv"
 
@@ -45,10 +48,10 @@ KEPT_GAME_TYPES = ["regular", "play_in", "playoffs"]
 
 
 def load_raw(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Read every CSV in raw_dir into one table of team rows."""
-    files = sorted(Path(raw_dir).glob("*.csv"))
+    """Read every game log fetch_games.py saved in raw_dir into one table of team rows."""
+    files = sorted(Path(raw_dir).glob(RAW_PATTERN))
     if not files:
-        raise FileNotFoundError(f"No CSV files in {raw_dir}. Run fetch_games.py first.")
+        raise FileNotFoundError(f"No {RAW_PATTERN} files in {raw_dir}. Run fetch_games.py first.")
     frames = []
     for file in files:
         frame = pd.read_csv(file, dtype={"GAME_ID": str})
