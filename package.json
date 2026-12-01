@@ -4,5 +4,9 @@
   "description": "TaBet monorepo: npm workspace for the shared backend (Express API + Supabase sync). Python projects live in their sport folders.",
   "workspaces": [
     "backend"
-  ]
+  ],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "react-router-dom": "^7.18.7"
+  }
 }
