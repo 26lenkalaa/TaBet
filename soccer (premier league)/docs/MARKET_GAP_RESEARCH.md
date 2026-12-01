@@ -224,3 +224,33 @@ Committed as **amendment A15** in `docs/PROSPECTIVE_PROTOCOL.md` on 2026-12-01, 
 - **Safeguards:** shadow only. pE and pK stay as they are, the protocol's live record is untouched, and odds are a benchmark only.
 
 Implementation is about 20 lines in `tabet/shadow.py` plus a test. It changes nothing public. It waits for the addendum to be approved and committed.
+
+## 9. Lineup-prediction accuracy (LP, 2026-12-01): outcome-free, so it spends nothing from the live test
+
+Code: `prototypes/run_lineup_prediction.py` → `results/lineup_prediction/` and `prototypes/lineup_accuracy.py` →
+`results/lineup_accuracy/`. It compares predicted XIs with FPL's actual starters and never reads results.
+
+**Data:** gameweeks 10–13, 42 team-matches with a 24-hour record and the actual XI.
+
+| Rule (24 h) | Starters right, of 11 | vs RotoWire (fixture-clustered 95%) |
+|---|---|---|
+| Vote of RotoWire, FFS and FPL projection | 9.38 | +0.10 [−0.05, +0.26] |
+| Vote, dropping players FPL flags at ≤ 25% | 9.38 | +0.10 [−0.05, +0.26] |
+| FFS | 9.33 | +0.05 [−0.24, +0.36] |
+| RotoWire | 9.29 | — |
+| FPL's own projection | 8.36 | −0.93 [−1.24, −0.64] |
+| Our history-only projection | 7.79 | −1.50 [−1.86, −1.17] |
+
+**What goes wrong:**
+- Each scraped source gets about 1.7 starters per team wrong per match.
+- Only 3 to 5 of about 70 errors per source involve a player FPL had flagged. The sources already account for injury news.
+- 50 of each source's 70 wrong picks were **shared by the other source** (and by FPL's projection). The errors are manager choices that nobody predicted publicly, so combining sources can't fix them.
+
+**By lead time** (all saved snapshots): accuracy is flat from 4 days out to under 6 hours (FFS 9.4–9.5, RotoWire 9.3–9.5). It's lower only beyond 4 days (8.7–9.1). Waiting for a later prediction doesn't help; only the official team sheet does.
+
+**What it would be worth:**
+- The 24-hour XI-strength error is small: mean 0.025 against a spread of 0.054 in confirmed XIs, correlation 0.74–0.85.
+- Of 4 confirmed much-weaker XIs, each source missed 1.
+- pE sits on average 0.012 (max 0.026) from pK, the forecast with the confirmed XI. A perfect 24-hour lineup can move pE by about one percentage point on average.
+
+**Decision:** no change to how pE combines sources. The best rule's +0.1 starters is within noise, and it would need a protocol amendment. Lineup prediction is close to the ceiling of public sources. Even perfect XIs would change the forecast by about 1 point, so this is **not** where the market gap is. That supports section 2: the gap is in how disruption is valued (C1, A15), not in which XI we expect. Rerun the study at the end of 2026-27 with the larger sample.
