@@ -201,7 +201,7 @@ The coefficients flip sign between seasons. **Decision: DR1 as specified stops h
 |---|---|
 | Phase I | Done. The pattern holds under every check, but "late news" is **not** the supported explanation (section 0, point 2). |
 | LM1 | Done. Ledger and matched controls are published. Lineup disruption is the supported mechanism; 13% of big moves are unexplained. |
-| LM2 | **C1 goes forward** to a confirmatory test, the only lineup hypothesis that does. C2–C6 stop. |
+| LM2 | **C1 goes forward** as amendment A15, logged as pKN and pEN, the only lineup hypothesis that does. C2–C6 stop. |
 | LM3 | Deferred: no development signal beyond f_xi_position. |
 | DR1 | **Stops:** the conditional multiplier is worse walk-forward. The scoreline pattern goes to the existing pBP shadow test. |
 | LM4 | No historical source passes the before-kickoff test (section 6). Next step is prospective collection only, after a licence check. No model change. |
@@ -209,9 +209,11 @@ The coefficients flip sign between seasons. **Decision: DR1 as specified stops h
 | Holdouts | **None used.** SEALED2 can't test lineup ideas (no XIs). Every lineup-bearing historical league-season is spent (data ledger). C1 can only be confirmed **prospectively**. |
 | Equivalence with Pinnacle | Not claimed anywhere. "Level in quiet matches" means an interval that includes 0, not equivalence. Claiming equivalence would need a pre-specified margin and test. |
 
-## 8. Pre-registration draft (not yet committed as an addendum; needs sign-off)
+## 8. Pre-registration: now amendment A15
 
-**Addendum LM2-C1 (draft): nonlinear lineup penalty, prospective shadow test**
+Committed as **amendment A15** in `docs/PROSPECTIVE_PROTOCOL.md` on 2026-12-01, before any code for it existed. The draft below is kept for the record. A15 is what governs. It differs in one respect: it uses A12/A14's decision thresholds (adopt if the mean is ≤ −0.0005 with the whole interval below 0; reject if the lower bound is above −0.0015; otherwise extend once), so it matches the other kickoff-record tests. Code: `tabet/lineup_nl.py`, `kickoff.add_pkn` and `shadow.add_nl`.
+
+**Draft (superseded by A15): nonlinear lineup penalty, prospective shadow test**
 - **Candidate:** the live kickoff model pK, with min(f_xi_position, 0)², standardised on the training rows like the other features, added to the stage-2 design. Everything else stays frozen: L2 100, walk-forward refit, the same predicted-XI and confirmed-XI inputs. It is logged as shadow records:
   - **pKN**, beside pK, using the confirmed XI;
   - **pEN**, beside pE, using the predicted XI at 24 hours.
