@@ -6,6 +6,7 @@ first run that finds its kickoff 10-50 minutes ahead and RotoWire showing confir
     pK    V2x (the 24-hour pE model) with RotoWire's confirmed XIs, at this cutoff
     p0K   the lineup-free p0 at the same cutoff
     pKD   pK's stage plus the opponent's defensive XI, f_def_opp (amendment A14; failure -> def_error)
+    pKN   pK's stage plus min(f_xi_position, 0)^2, a nonlinear weaker-XI penalty (amendment A15; failure -> nl_error)
 
 The 24-hour log (log.jsonl), its candidates and the shadow log are never touched. Any failure is printed
 and the logger carries on.
@@ -114,6 +115,25 @@ def add_pkd(recs: list[dict], ctx: dict) -> None:
             r["def_error"] = f"{type(e).__name__}: {e}"
 
 
+def add_pkn(recs: list[dict], ctx: dict) -> None:
+    """A15: pKN on each record (pK's stage plus f_xi_neg2, confirmed XIs). Any failure is stored as nl_error."""
+    try:
+        from . import lineup_nl
+        st = lineup_nl.fit(ctx["rows"])
+    except Exception as e:  # noqa: BLE001 - never let A15 stop a kickoff record
+        for r in recs:
+            r["nl_error"] = f"{type(e).__name__}: {e}"[:300]
+        return
+    for r in recs:
+        try:
+            p, lam = lineup_nl.probs(r["components"], r["xi_features"], st)
+            r["candidates"]["pKN"] = p
+            r["xg"]["pKN"] = lam
+            r["nl_stage2"] = st
+        except Exception as e:  # noqa: BLE001
+            r["nl_error"] = f"{type(e).__name__}: {e}"[:300]
+
+
 def log_kickoff(now: pd.Timestamp, fixtures: pd.DataFrame, forecast_fn=None) -> list[dict]:
     """Append kickoff records for fixtures now due (A11). Returns what was written."""
     d = due(now, fixtures)
@@ -126,6 +146,7 @@ def log_kickoff(now: pd.Timestamp, fixtures: pd.DataFrame, forecast_fn=None) -> 
     if recs:
         from .forecast import LAST_CONTEXT
         add_pkd(recs, LAST_CONTEXT)
+        add_pkn(recs, LAST_CONTEXT)
     stamp = fc["lineup_sources"]["retrieved_utc"]
     page = ROOT / "data" / "raw" / "lineups" / SOURCE / f"{stamp}.html"
     if recs and page.exists():                          # keep the page the XIs came from

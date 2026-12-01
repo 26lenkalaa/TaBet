@@ -844,3 +844,53 @@ test set shared by S2SH, SC, S2C and F8 (quota 4). No 2027-28 data exists, so no
   current player list; a placeholder for an unresolved name is left out of the block. pKD is added in
   `tabet/kickoff.py` (`add_pkd`), pED and the per-source `*D` candidates in `tabet/shadow.py` (`add_def`),
   each in its own handler (`def_error`). No backfill.
+
+## Amendment A15 (2026-12-01, written before any code for it exists and before any 2026-27 value of the candidate is computed): a nonlinear penalty for a much weaker XI (LM2-C1)
+
+Source: `docs/MARKET_GAP_RESEARCH.md` §4. The market gap is concentrated in matches with heavy lineup
+disruption, where the lineup stage barely moves the forecast. Six lineup-disruption features were added one at a
+time to V2x on PL 2022-26. Those seasons are already spent, so this was development only (ledger family MG).
+Only C1 improved in both periods: dev 2022-24 −0.0023 [−0.0043, −0.0004], 2024-26 −0.0012 [−0.0040, +0.0017].
+Its gain sat in the most-weakened-XI quartile (about −0.008 in both). No unspent historical PL season with
+lineups exists, and SEALED2 has no XIs, so the test is prospective. **Nothing about the live record, A10–A14 or
+their decisions changes.**
+
+### Feature (fixed now)
+
+- `f_xi_neg2` = min(`f_xi_position`, 0)², for the scoring team. `f_xi_position` is the existing XI-strength term:
+  log of the XI's summed attacking rating over the usual XI's. The new term is zero when the XI is at least as
+  strong as usual and grows quadratically as it weakens. It adds an extra penalty that the linear term cannot
+  give.
+- It is computed from the same `f_xi_position` the live record already stores, so it needs no new data.
+
+### Logged candidates (from the first record after the code is merged; no backfill)
+
+- **pKN** (in `kickoff.jsonl`): pK's stage (V2x: adjusted xG + XI features, L2 = 100, on the live D0 base) plus
+  `f_xi_neg2`, refitted at each run on the same training rows, with the confirmed XIs.
+- **pEN** (in `shadow.jsonl`, secondary): pE's stage plus `f_xi_neg2` from each source's predicted XI, with the
+  same sources and averaging as pE. Per-source candidates are stored as `<source>N`.
+- Each is computed after the earlier candidates in its own error handler. A failure is stored as `nl_error`, and
+  pK, pKD and every shadow candidate stand. Each record stores the stage coefficients. Kickoff records also store
+  the training-row 25th percentile of `f_xi_position`, for the subgroup below.
+
+### Decision
+
+- **Primary: pKN − pK**, log-loss, one kickoff record per fixture, 14-day calendar blocks, 2,000 resamples,
+  seed 0, from the first record with pKN through the end of 2027-28. The end of 2026-27 is reported
+  descriptively only.
+- **Rule** (A12/A14's thresholds): **adopt** if the mean is ≤ −0.0005 and the upper bound is below 0. **Reject**
+  if not adopted and the lower bound is above −0.0015. **Otherwise extend once** through 2028-29 and apply the
+  same two rules. If still neither, C1 is not adopted.
+- **Coverage, reported:** as in A14.
+- **Power, stated in advance:** the development per-match SD of C1 − V2x is about 0.028. About 700 kickoff
+  records give an SE of about 0.001, enough to see the development-sized gain (about 0.002), not 0.0005.
+- **Adopt** means `f_xi_neg2` joins the lineup stage (pE and V2x) from the next season, on whichever base A10
+  and A13 have chosen, through an amendment written before that season.
+- **Secondary, never decisive:**
+  - pEN − pE (24-hour shadow);
+  - pKN − pK where either team's `f_xi_position` is below the stored training 25th percentile;
+  - the first 10 matches of each season.
+- **Ledger:** family C1. Development: E0 2022-23 → 2025-26 (family MG, already recorded). Test: the 2026-27
+  records are part of the live test (family `live`). 2027-28 and the possible 2028-29 extension join the closed
+  prospective test set, now shared by S2SH, SC, S2C, F8 and C1, with quota 5. They all score different
+  candidates in the same prospective records. No 2027-28 data exists, so no decision is affected.
