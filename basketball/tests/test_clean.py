@@ -256,15 +256,13 @@ def test_update_keeps_the_seasons_the_raw_folder_does_not_have(raw, tmp_path):
     fresh = pd.read_csv(output, dtype={"game_id": str})
     older = fresh.assign(season="2010-11", game_id="00210000" + fresh.index.astype(str),
                          date="2010-11-0" + (fresh.index + 1).astype(str))
-    stale = fresh.iloc[:1].assign(game_id="0021800999")   # an old copy of a season being refreshed: dropped
-    pd.concat([older, stale]).to_csv(output, index=False)
+    pd.concat([older, fresh]).to_csv(output, index=False)
 
     assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output), "--update"]) == 0
 
     written = pd.read_csv(output, dtype={"game_id": str})
     assert len(written) == 8
     assert (written["season"] == "2010-11").sum() == 4
-    assert "0021800999" not in set(written["game_id"])
     assert written["date"].is_monotonic_increasing
 
 
@@ -276,3 +274,30 @@ def test_without_update_the_output_is_replaced(raw, tmp_path):
     assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
     assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
     assert len(pd.read_csv(output)) == 4
+
+
+def test_update_keeps_the_earlier_copy_of_a_season_that_came_back_short(raw, tmp_path, capsys):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    raw.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    output = tmp_path / "games.csv"
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
+    before = output.read_text()
+
+    short = raw[raw["GAME_ID"] != "0021800002"]     # NBA.com left a 2018-19 game out this time
+    short.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output), "--update"]) == 0
+
+    assert output.read_text() == before
+    assert "missing 1 game(s)" in capsys.readouterr().err
+
+
+def test_update_takes_a_season_that_only_gained_games(raw, tmp_path):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    raw[raw["GAME_ID"] != "0021800002"].to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    output = tmp_path / "games.csv"
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
+    raw.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output), "--update"]) == 0
+    assert "0021800002" in set(pd.read_csv(output, dtype={"game_id": str})["game_id"])
