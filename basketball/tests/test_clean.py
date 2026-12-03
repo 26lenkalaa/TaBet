@@ -245,3 +245,34 @@ def test_main_writes_games_csv(raw, tmp_path, capsys):
         "home_team_id", "home", "away_team_id", "away", "home_pts", "away_pts",
     ]
     assert "Wrote 4 games" in capsys.readouterr().out
+
+
+def test_update_keeps_the_seasons_the_raw_folder_does_not_have(raw, tmp_path):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    raw.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    output = tmp_path / "games.csv"
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
+    fresh = pd.read_csv(output, dtype={"game_id": str})
+    older = fresh.assign(season="2010-11", game_id="00210000" + fresh.index.astype(str),
+                         date="2010-11-0" + (fresh.index + 1).astype(str))
+    stale = fresh.iloc[:1].assign(game_id="0021800999")   # an old copy of a season being refreshed: dropped
+    pd.concat([older, stale]).to_csv(output, index=False)
+
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output), "--update"]) == 0
+
+    written = pd.read_csv(output, dtype={"game_id": str})
+    assert len(written) == 8
+    assert (written["season"] == "2010-11").sum() == 4
+    assert "0021800999" not in set(written["game_id"])
+    assert written["date"].is_monotonic_increasing
+
+
+def test_without_update_the_output_is_replaced(raw, tmp_path):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    raw.to_csv(raw_dir / "games_2018-19_regular.csv", index=False)
+    output = tmp_path / "games.csv"
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
+    assert clean.main(["--raw-dir", str(raw_dir), "--output", str(output)]) == 0
+    assert len(pd.read_csv(output)) == 4

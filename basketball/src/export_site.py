@@ -5,12 +5,17 @@ which the NBA page (basketball.html) reads. It holds:
 
   * reports: for each exported season, every game with the model's pregame
     forecast, the final score and the market's closing line, plus a summary;
-  * upcoming: forecasts for the scheduled games of the next few days.
+  * upcoming: forecasts for the scheduled games of the next few days;
+  * an over/under pick for every game with a market total (over_under.py). Only the pick is written,
+    never the line: The Odds API's lines must not be published.
 
 Run from the repo root, after db.py (and fetch_schedule.py for upcoming games):
 
     python3 basketball/src/export_site.py
     python3 basketball/src/export_site.py --seasons 2024-25 2025-26 --days 7
+    python3 basketball/src/export_site.py --sync-picks   # share the pick ledger with the daily job
+
+Upcoming picks need the live odds: run basketball/src/ingest/fetch_live_odds.py --from-bucket first.
 
 Commit the regenerated JSON to update the site on its next deployment.
 """
@@ -29,7 +34,8 @@ from scipy.stats import norm
 BASKETBALL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
-from src import backtest, db, predict  # noqa: E402
+from src import backtest, db, over_under, predict, storage  # noqa: E402
+from src.ingest import fetch_live_odds  # noqa: E402
 from src.ingest.fetch_schedule import SCHEDULE_FILE  # noqa: E402
 from src.models import situational  # noqa: E402
 
@@ -46,9 +52,34 @@ def number(value, digits: int):
     return round(float(value), digits) if digits else int(round(float(value)))
 
 
-def season_report(table: pd.DataFrame, season: str) -> dict:
+def over_under_calls(games: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
+    """Each game's pick and whether it hit, as columns ou and ou_hit.
+
+    Against the closing total where the historical odds have one; otherwise the pick the site showed
+    before the game, graded against the line it was made from (the ledger).
+    """
+    saved = ledger.drop_duplicates("game_id").set_index("game_id")
+    picks, hits = [], []
+    for game in games.itertuples(index=False):
+        if not over_under.missing(game.total_close):
+            line = game.total_close
+            choice = over_under.pick(game.predicted_home_pts + game.predicted_away_pts, line)
+        elif game.game_id in saved.index:
+            line, choice = saved.at[game.game_id, "total"], saved.at[game.game_id, "pick"]
+        else:
+            line, choice = None, None
+        picks.append(choice)
+        hits.append(over_under.hit(choice, line, game.home_pts + game.away_pts))
+    # object columns keep None as None (a string column would turn it into NaN, which JSON cannot hold)
+    return games.assign(ou=pd.Series(picks, index=games.index, dtype=object),
+                        ou_hit=pd.Series(hits, index=games.index, dtype=object))
+
+
+def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None = None) -> dict:
     """One season's games and scores. `table` is backtest.build_table()'s result."""
     games = table[table["season"] == season].sort_values(["date", "game_id"])
+    games = over_under_calls(games, over_under.empty_ledger() if ledger is None else ledger)
+    graded = [result for result in games["ou_hit"] if result is not None]
     priced = games.dropna(subset=["market_home_win_prob"])
     summary = {
         "season": season,
@@ -60,6 +91,8 @@ def season_report(table: pd.DataFrame, season: str) -> dict:
         "market_brier": number(backtest.brier_score(priced["market_home_win_prob"], priced["home_won"]), 4)
         if len(priced) else None,
         "model_brier_all": number(backtest.brier_score(games["home_win_prob"], games["home_won"]), 4),
+        "ou_picks": len(graded),                          # over/under picks graded (pushes left out)
+        "ou_hits": int(sum(graded)),
     }
     rows = [{
         "game_id": game.game_id, "game_date": game.date, "game_type": game.game_type,
@@ -67,12 +100,16 @@ def season_report(table: pd.DataFrame, season: str) -> dict:
         "home_score": int(game.home_pts), "away_score": int(game.away_pts),
         "p_home": number(game.home_win_prob, 4), "margin": number(game.predicted_margin, 1),
         "market_p_home": number(game.market_home_win_prob, 4), "spread": number(game.spread_close, 1),
+        "ou": game.ou, "ou_hit": game.ou_hit,
     } for game in games.itertuples(index=False)]
     return {"summary": summary, "games": rows}
 
 
-def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, days: int) -> list[dict]:
+def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, days: int,
+                   lines: dict | None = None) -> list[dict]:
     """Forecasts for scheduled games from `as_of` through the next `days` days.
+
+    `lines` is over_under.lines_by_game()'s result: a game with a market total gets an over/under pick.
 
     Ratings are the ones after the last game played. Rest and travel follow the schedule, so a team's
     second upcoming game counts its first upcoming game as its previous one.
@@ -95,18 +132,25 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
         adjustment = fitted.adjustment(game.back_to_back, game.long_rest, game.travel_1000km)
         margin = fitted.base.predict(home_id, away_id)[1] + adjustment
         home_pts, away_pts = fitted.base.predict_score(home_id, away_id)
+        line = (lines or {}).get((game.date, game.home, game.away), (None, None))[0]
         result.append({
             "game_id": game.game_id, "game_date": game.date, "home_team": game.home, "away_team": game.away,
             "p_home": number(norm.cdf(margin / fitted.base.margin_sd), 4), "margin": number(margin, 1),
             "home_pts": number(home_pts + adjustment / 2, 0), "away_pts": number(away_pts - adjustment / 2, 0),
             "home_rest_days": number(game.home_rest_days, 0), "away_rest_days": number(game.away_rest_days, 0),
+            "ou": over_under.pick(home_pts + away_pts, line),   # rest and travel shift the margin, not the total
         })
     return result
 
 
 def build_payload(games: pd.DataFrame, odds: pd.DataFrame, schedule: pd.DataFrame | None, as_of: date,
-                  seasons: list[str] | None = None, days: int = UPCOMING_DAYS) -> dict:
-    """Everything the NBA page shows. Only games before `as_of` count as played."""
+                  seasons: list[str] | None = None, days: int = UPCOMING_DAYS,
+                  live_odds: pd.DataFrame | None = None, ledger: pd.DataFrame | None = None) -> dict:
+    """Everything the NBA page shows. Only games before `as_of` count as played.
+
+    `live_odds` (fetch_live_odds.py's latest file) gives the upcoming games their over/under picks;
+    `ledger` (over_under.py) grades the picks of played games the historical odds do not cover.
+    """
     games = games[games["date"] < as_of.isoformat()]
     if games.empty:
         raise ValueError(f"No games before {as_of.isoformat()} in the database.")
@@ -122,8 +166,9 @@ def build_payload(games: pd.DataFrame, odds: pd.DataFrame, schedule: pd.DataFram
         "as_of": as_of.isoformat(),
         "model": backtest.MODELS[MODEL][0],
         "results_through": str(games["date"].max()),
-        "reports": [season_report(table, season) for season in sorted(set(seasons), reverse=True)],
-        "upcoming": [] if schedule is None else upcoming_games(games, schedule, as_of, days),
+        "reports": [season_report(table, season, ledger) for season in sorted(set(seasons), reverse=True)],
+        "upcoming": [] if schedule is None else upcoming_games(games, schedule, as_of, days,
+                                                               over_under.lines_by_game(live_odds)),
         "has_schedule": schedule is not None,
     }
 
@@ -139,24 +184,48 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", type=Path, default=db.DB_FILE, help="database file built by db.py")
     parser.add_argument("--schedule", type=Path, default=SCHEDULE_FILE, help="schedule from fetch_schedule.py")
     parser.add_argument("--output", type=Path, default=SITE_DATA, help="where to write the JSON")
+    parser.add_argument("--live-odds", type=Path, default=fetch_live_odds.LIVE_ODDS_FILE,
+                        help="latest odds from fetch_live_odds.py, for the upcoming over/under picks")
+    parser.add_argument("--ledger", type=Path, default=over_under.LEDGER_FILE,
+                        help="saved over/under picks and their lines (kept private, never published)")
+    parser.add_argument("--sync-picks", action="store_true",
+                        help="read the pick ledger from the private Supabase bucket and save it back "
+                             "(what the daily job does; needs SUPABASE_URL and SUPABASE_SECRET_KEY)")
     args = parser.parse_args(argv)
 
     try:
+        if args.sync_picks:
+            fetch_live_odds.load_dotenv(BASKETBALL_DIR / ".env")
+            if not storage.configured():
+                raise ValueError("SUPABASE_URL and SUPABASE_SECRET_KEY must be set to use --sync-picks.")
+            ledger = over_under.download_ledger()
+        else:
+            ledger = over_under.read_ledger(args.ledger)
         engine = db.connect(args.db, must_exist=True)
         schedule = pd.read_csv(args.schedule, dtype={"game_id": str}) if args.schedule.exists() else None
+        live_odds = fetch_live_odds.read_latest(args.live_odds) if args.live_odds.exists() else None
         payload = build_payload(db.read_games(engine, possessions=True), db.read_odds(engine), schedule,
-                                args.as_of, args.seasons, args.days)
-    except (FileNotFoundError, ValueError) as error:
+                                args.as_of, args.seasons, args.days, live_odds, ledger)
+        ledger = over_under.update_ledger(ledger, payload["upcoming"], over_under.lines_by_game(live_odds))
+        args.ledger.parent.mkdir(parents=True, exist_ok=True)
+        ledger.to_csv(args.ledger, index=False)
+        if args.sync_picks:
+            over_under.upload_ledger(ledger)
+    except (OSError, ValueError) as error:   # FileNotFoundError is an OSError
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     seasons = ", ".join(f"{report['summary']['season']} ({report['summary']['games']} games)"
                         for report in payload["reports"])
     print(f"Wrote {args.output}")
     print(f"  seasons: {seasons}")
-    print(f"  upcoming games: {len(payload['upcoming'])}")
+    print(f"  upcoming games: {len(payload['upcoming'])} "
+          f"({sum(game['ou'] is not None for game in payload['upcoming'])} with an over/under pick)")
+    if live_odds is None:
+        print(f"  {args.live_odds} not found, so upcoming games have no over/under pick. "
+              "Run basketball/src/ingest/fetch_live_odds.py --from-bucket first.")
     if schedule is None:
         print(f"  {args.schedule} not found, so there are no upcoming games. "
               "Run basketball/src/ingest/fetch_schedule.py first to include them.")

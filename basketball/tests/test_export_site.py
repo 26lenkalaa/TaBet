@@ -189,3 +189,37 @@ def test_main_works_without_a_schedule_and_says_so(games, odds, tmp_path, capsys
 def test_main_explains_a_missing_database(tmp_path, capsys):
     assert export_site.main(["--db", str(tmp_path / "missing.db"), "--output", str(tmp_path / "x.json")]) == 1
     assert "db.py" in capsys.readouterr().err
+
+
+def test_past_games_get_an_over_under_pick_graded_against_the_closing_total(games, odds):
+    payload = export_site.build_payload(games, odds, None, AS_OF)
+    table = backtest.build_table(games, odds, "situational").set_index("game_id")
+    season = payload["reports"][1]
+    for game in season["games"]:
+        row = table.loc[game["game_id"]]
+        expected = "over" if row["predicted_home_pts"] + row["predicted_away_pts"] > 215.5 else "under"
+        assert game["ou"] == expected
+        assert game["ou_hit"] == ((game["home_score"] + game["away_score"] > 215.5) == (expected == "over"))
+    summary = season["summary"]
+    assert summary["ou_picks"] == 3
+    assert summary["ou_hits"] == sum(game["ou_hit"] for game in season["games"])
+
+
+def test_games_without_a_closing_total_are_graded_from_the_ledger(games, odds):
+    ledger = pd.DataFrame([{"game_id": "0020000006", "date": "2020-12-22", "home": "GSW", "away": "NYK",
+                            "total": 230.5, "pick": "under", "line_utc": "2020-12-22T22:41:00Z"}])
+    season = export_site.build_payload(games, odds, None, AS_OF, ledger=ledger)["reports"][0]
+    first, second = season["games"]
+    assert (first["ou"], first["ou_hit"]) == ("under", True)      # 125 + 100 = 225, under 230.5
+    assert (second["ou"], second["ou_hit"]) == (None, None)
+    assert (season["summary"]["ou_picks"], season["summary"]["ou_hits"]) == (1, 1)
+    json.dumps(season, allow_nan=False)   # plain Python values only: NaN would break the page
+
+
+def test_upcoming_games_with_a_live_total_get_a_pick_but_not_the_line(games, odds, schedule):
+    live = pd.DataFrame([{"date": "2020-12-24", "home": "NYK", "away": "BOS", "total": 150.5,
+                          "retrieved_utc": "2020-12-24T15:41:00Z"}])
+    upcoming = export_site.build_payload(games, odds, schedule, AS_OF, live_odds=live)["upcoming"]
+    assert upcoming[0]["ou"] == "over"
+    assert upcoming[1]["ou"] is None
+    assert "150.5" not in json.dumps(upcoming)
