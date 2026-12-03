@@ -2,7 +2,8 @@
    model's track record against the market, and every game as a card (upcoming, or a past season).
    The page sets window.TABET_SPORT = "nfl" or "nba" before loading this file.
    NFL data: data/football.json (Elo, ties left out). NBA data: data/basketball.json (ratings with
-   rest and travel, predicted score and margin). Market odds are a benchmark only. */
+   rest and travel, predicted score, and an over/under pick that replaces the margin on the cards; only the
+   pick is in the data, never the sportsbook line). Market odds are a benchmark only. */
 (function () {
   "use strict";
   var SPORT = window.TABET_SPORT === "nba" ? "nba" : "nfl";
@@ -19,7 +20,8 @@
   function today() { return new Date().toISOString().slice(0, 10); }
   function badge(t, size) { return '<span class="badge' + (size ? " " + size : "") + '" style="background:' + t.bg + ";color:" + t.fg + ";--ring:" + t.ring + '">' + esc(t.code) + "</span>"; }
 
-  /* one shape for both sports: {id, date, home, away, neutral, pH, margin, pred, rest, score, mkt, spread, type} */
+  /* one shape for both sports: {id, date, home, away, neutral, pH, margin, pred, rest, score, mkt, spread, type}
+     NBA only: ou ("over" or "under") and ouHit (true, false, or null for a push or an ungraded game) */
   function norm(g, upcoming) {
     var pH = g.outcome_probabilities ? g.outcome_probabilities.home : g.p_home;
     var o = { id: g.game_id, date: g.game_date, home: g.home_team, away: g.away_team, neutral: !!g.neutral, pH: pH, type: g.game_type || null };
@@ -29,8 +31,10 @@
     if (!upcoming && g.home_score != null) o.score = [g.home_score, g.away_score];
     if (g.market_p_home != null && isFinite(g.market_p_home)) o.mkt = g.market_p_home;
     if (g.spread != null) o.spread = g.spread;
+    if (SPORT === "nba" && g.ou) { o.ou = g.ou; o.ouHit = g.ou_hit == null ? null : g.ou_hit; }
     return o;
   }
+  function ouLabel(g) { return g.ou === "over" ? "Over" : "Under"; }
   function rest(d) { return d == null ? "fresh" : d === 1 ? "back-to-back" : (d - 1) + (d === 2 ? " day off" : " days off"); }
 
   /* ---------- the next game on its surface ---------- */
@@ -65,6 +69,7 @@
       '<span>' + (g.neutral ? "Neutral site" : "Home v away") + '</span><span class="score">VS</span><span>Ties left out</span>';
     var note = [];
     if (g.rest) note.push("Rest: " + h.short + " " + rest(g.rest[0]) + ", " + a.short + " " + rest(g.rest[1]) + ".");
+    if (g.ou) note.push("Total points: we pick the " + ouLabel(g).toLowerCase() + ".");
     note.push(SPORT === "nfl" ? "Elo ratings from every result so far; win chances assume no tie." : "Ratings for offense, defense and pace, adjusted for rest and travel.");
     el.innerHTML = '<div class="kicker"><span class="dot" aria-hidden="true"></span><span class="px">' + (pick === 0 ? "NEXT UP" : "COMING UP") + '</span><span class="sub">' + CFG.league + (g.type ? ", " + esc(g.type.replace("_", "-")) : "") + "</span>" +
         (nav ? '<span class="count" aria-live="polite">Game ' + (pick + 1) + " of " + UP.length + "</span>" : "") + "</div>" +
@@ -84,8 +89,9 @@
 
   /* ---------- track record: the latest season with market odds ---------- */
   function record(games) {
-    var s = { n: 0, right: 0, model: 0, market: 0, closer: 0, withMkt: 0 };
+    var s = { n: 0, right: 0, model: 0, market: 0, closer: 0, withMkt: 0, ou: 0, ouHits: 0 };
     games.forEach(function (g) {
+      if (g.ouHit != null) { s.ou++; s.ouHits += g.ouHit ? 1 : 0; }
       if (!g.score || g.score[0] === g.score[1]) return;
       var y = g.score[0] > g.score[1] ? 1 : 0;
       s.n++; s.right += (g.pH >= 0.5) === (y === 1);
@@ -103,7 +109,9 @@
       '<div class="tile"><span class="k">We picked the winner</span><span class="v">' + r100(r2.right / r2.n) + '<small>%</small></span><span class="s">The side we gave over 50%</span></div>' +
       '<div class="tile"><span class="k">Closer than the market</span><span class="v">' + r2.closer + "<small> of " + r2.withMkt + '</small></span><span class="s">Games where our chance was nearer the result</span></div>' +
       '<div class="tile"><span class="k">Brier score</span><span class="v2">TaBet <span class="px">' + (r2.model / r2.withMkt).toFixed(3) + '</span>, market <span class="px">' + (r2.market / r2.withMkt).toFixed(3) + "</span></span>" +
-        '<span class="s">' + (r2.model <= r2.market ? "We beat the market this season." : "The market is still ahead, by " + ((r2.model - r2.market) / r2.withMkt).toFixed(3) + ".") + "</span></div></div>";
+        '<span class="s">' + (r2.model <= r2.market ? "We beat the market this season." : "The market is still ahead, by " + ((r2.model - r2.market) / r2.withMkt).toFixed(3) + ".") + "</span></div>" +
+      (r2.ou ? '<div class="tile"><span class="k">Over/under picks right</span><span class="v">' + (r2.ouHits / r2.ou * 100).toFixed(1) + '<small>%</small></span><span class="s">' + r2.ouHits + " of " + r2.ou + " (pushes left out). Betting needs about 52.4% to break even.</span></div>" : "") +
+      "</div>";
   }
 
   /* ---------- every game, as cards ---------- */
@@ -122,7 +130,8 @@
     var sub = [];
     if (g.score) sub.push("We gave " + esc(h.code) + " <b>" + r100(g.pH) + "%</b>" + (g.mkt != null ? ", market " + r100(g.mkt) + "%" : ""));
     if (g.pred && !g.score) sub.push("Predicted <b>" + g.pred[0] + "–" + g.pred[1] + "</b>");
-    if (g.margin != null) sub.push("Margin " + esc((g.margin >= 0 ? h.code : a.code) + " by " + Math.abs(g.margin).toFixed(1)));
+    if (g.ou) sub.push("Total <b>" + ouLabel(g) + "</b>" + (g.score ? (g.ouHit == null ? ", push" : g.ouHit ? " ✓" : " ✗") : ""));
+    else if (g.margin != null) sub.push("Margin " + esc((g.margin >= 0 ? h.code : a.code) + " by " + Math.abs(g.margin).toFixed(1)));
     if (g.spread != null && g.score) sub.push("Spread " + (g.spread === 0 ? "pick’em" : esc((g.spread < 0 ? h.code : a.code) + " −" + Math.abs(g.spread).toFixed(1))));
     if (g.rest && !g.score) sub.push("Rest " + esc(h.code) + " " + rest(g.rest[0]) + ", " + esc(a.code) + " " + rest(g.rest[1]));
     return '<div class="gcard">' + top + '<div class="when"><span>' + esc(dayShort(g.date)) + (g.neutral ? " · neutral site" : "") + "</span>" + tag + "</div>" + lines +
