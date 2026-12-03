@@ -64,3 +64,4 @@ retrieved_utc,status,credits_remaining,credits_used,last_cost,n_events,n_upcomin
 2026-12-02T18:31:08+00:00,ok,482,18,2,19,19,0,130,supabase:odds-archive/oddsapi/raw/20261202T183108Z.json.gz,
 2026-12-02T19:01:02+00:00,ok,480,20,2,19,19,0,124;126;127;128,supabase:odds-archive/oddsapi/raw/20261202T190102Z.json.gz,
 2026-12-02T19:31:03+00:00,ok,478,22,2,19,15,0,121;122;123;129,supabase:odds-archive/oddsapi/raw/20261202T193103Z.json.gz,
+2026-12-03T00:01:13+00:00,ok,476,24,2,21,21,0,,supabase:odds-archive/oddsapi/raw/20261203T000113Z.json.gz,
