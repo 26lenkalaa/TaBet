@@ -3,6 +3,7 @@
 // The data layer is passed in as `repo`, so tests can use an in-memory fake.
 import express from "express";
 import { cacheSeconds, LiveError } from "./live.js";
+import { CACHE_SECONDS as NBA_CACHE_SECONDS, NbaLiveError } from "./nba-live.js";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SEASON = /^\d{4}-\d{2}$/;
@@ -65,7 +66,7 @@ export function toMatch(row, lineup) {
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 
-export function createApp({ repo, live = null, log = console }) {
+export function createApp({ repo, live = null, nbaLive = null, log = console }) {
   const app = express();
   app.disable("x-powered-by");
   app.set("etag", "strong");
@@ -96,6 +97,7 @@ export function createApp({ repo, live = null, log = console }) {
         "GET /api/competitions/:competition/seasons/:season/lineups",
         "GET /api/matches/:id",
         "GET /api/live/premier-league",
+        "GET /api/live/nba",
         "POST /api/newsletter {email}",
       ],
     });
@@ -154,6 +156,22 @@ export function createApp({ repo, live = null, log = console }) {
     const rows = await repo.lineups(competition, season);
     cached(res, 300);
     res.json({ competition, season, count: rows.length, data: rows });
+  }));
+
+  // The NBA's latest official injury report, for the basketball page's game panel (display only).
+  api.get("/live/nba", wrap(async (req, res) => {
+    if (!nbaLive) throw new HttpError(503, "unavailable", "the NBA injury report is not configured");
+    let data;
+    try {
+      data = await nbaLive();
+    } catch (e) {
+      if (!(e instanceof NbaLiveError)) throw e;
+      const err = new HttpError(502, "upstream", `The injury report is unavailable right now: ${e.message}`);
+      err.expose = true;
+      throw err;
+    }
+    res.set("Cache-Control", `public, max-age=0, s-maxage=${NBA_CACHE_SECONDS}, stale-while-revalidate=${NBA_CACHE_SECONDS}`);
+    res.json(data);
   }));
 
   // Live scores for the current gameweek (Fantasy Premier League; display only, never a model input).

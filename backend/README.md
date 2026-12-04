@@ -25,6 +25,7 @@ All endpoints are `GET` and return JSON. Data responses are cached at Vercel's e
 | `/api/competitions/:competition/seasons/:season/matches?gameweek=&status=` | matches, with forecasts and odds |
 | `/api/competitions/:competition/seasons/:season/lineups` | every starting XI for the season (cached 5 min) |
 | `/api/matches/:id` | one match plus its lineup; ids look like `premier-league:2026-27:arsenal-v-chelsea` |
+| `/api/live/nba` | the NBA's latest official injury report, per game and team (read from the league's PDF; cached 5 min; display only, for the NBA page's game panel) |
 
 Errors look like `{"error": {"code": "bad_request", "message": "..."}}`, with status 400, 404, 405, 502 or 503.
 
