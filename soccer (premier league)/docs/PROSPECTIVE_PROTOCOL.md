@@ -200,7 +200,9 @@ amendment `results/prospective/log.jsonl` was empty.
   (engineering only; no model, feature or rule change): a finished FPL fixture that kicked off within the
   last 4 days and is not yet in the results file is skipped with a warning, so the run treats it as not yet
   played, as the results-based stages already do. Older mismatches and the archive seasons still stop the
-  run (`tabet.fpl.RESULT_LAG`).
+  run (`tabet.fpl.RESULT_LAG`). The same 4-day allowance covers a just-corrected score (the results file is
+  kept), postponed fixtures without a gameweek are no longer forecast, and the alert now fires on the first
+  failed run while a fixture's 24 h window is open. Edge cases: `tests/test_logger_edge_cases.py`.
 
 ## Amendment A3 (2026-11-05, before any record was logged)
 
