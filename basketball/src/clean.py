@@ -167,12 +167,26 @@ def season_summary(games: pd.DataFrame) -> pd.DataFrame:
 
 
 def keep_other_seasons(games: pd.DataFrame, previous: Path) -> pd.DataFrame:
-    """`games` plus the seasons of `previous` (an earlier games.csv) that `games` does not have."""
+    """`games` plus the seasons of `previous` (an earlier games.csv) that `games` does not have.
+
+    A season in `games` replaces the earlier copy only if it still has every game that copy had. A download
+    that came back short (NBA.com cut it off, say) passes every other check, so here the earlier copy is
+    kept instead, with a warning, rather than losing games from the site until the next good run.
+    """
     if not previous.exists():
         return games
-    old = pd.read_csv(previous, dtype={"game_id": str, "date": str})
+    old = pd.read_csv(previous, dtype={"game_id": str, "date": str})[games.columns]
+    keep_old = []
+    for season, new_season in games.groupby("season"):
+        missing = set(old.loc[old["season"] == season, "game_id"]) - set(new_season["game_id"])
+        if missing:
+            print(f"Warning: the download for {season} is missing {len(missing)} game(s) already in "
+                  f"{previous.name} (e.g. {sorted(missing)[0]}), so the earlier copy of {season} is kept.",
+                  file=sys.stderr)
+            keep_old.append(season)
+    games = games[~games["season"].isin(keep_old)]
     old = old[~old["season"].isin(set(games["season"]))]
-    combined = pd.concat([old[games.columns], games], ignore_index=True)
+    combined = pd.concat([old, games], ignore_index=True)
     return combined.sort_values(["date", "game_id"]).reset_index(drop=True)
 
 

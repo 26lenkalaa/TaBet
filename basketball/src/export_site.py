@@ -6,6 +6,9 @@ which the NBA page (basketball.html) reads. It holds:
   * reports: for each exported season, every game with the model's pregame
     forecast, the final score and the market's closing line, plus a summary;
   * upcoming: forecasts for the scheduled games of the next few days;
+  * teams: each team's current offense, defense and pace ratings with league ranks, and league: the
+    averages and effects they are measured against (the game detail panel explains forecasts with them);
+  * box scores (shooting, rebounds, assists, turnovers) for played games, from games.csv;
   * an over/under pick for every game with a market total (over_under.py). Only the pick is written,
     never the line: The Odds API's lines must not be published.
 
@@ -43,6 +46,8 @@ SITE_DATA = BASKETBALL_DIR.parent / "site" / "data" / "basketball.json"
 MODEL = "situational"
 SEASONS_EXPORTED = 2    # the newest seasons in the database
 UPCOMING_DAYS = 14
+# Box-score columns per team, in this order, as [home, away] lists on each played game.
+BOX_COLUMNS = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov"]
 
 
 def number(value, digits: int):
@@ -75,7 +80,47 @@ def over_under_calls(games: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
                         ou_hit=pd.Series(hits, index=games.index, dtype=object))
 
 
-def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None = None) -> dict:
+def box_scores(box: pd.DataFrame | None) -> dict[str, list[list[int]]]:
+    """{game_id: [home BOX_COLUMNS, away BOX_COLUMNS]} from games.csv; games missing a number are left out."""
+    if box is None:
+        return {}
+    columns = [f"{side}_{name}" for side in ("home", "away") for name in BOX_COLUMNS]
+    if any(column not in box.columns for column in columns):
+        return {}
+    complete = box.dropna(subset=columns)
+    half = len(BOX_COLUMNS)
+    return {row[0]: [list(map(int, row[1:half + 1])), list(map(int, row[half + 1:]))]
+            for row in complete[["game_id", *columns]].itertuples(index=False)}
+
+
+def team_ratings(fitted, games: pd.DataFrame) -> tuple[dict, dict]:
+    """(teams, league): the ratings after the last game, for the teams of the newest season.
+
+    off: points per 100 possessions above an average offense; def: points per 100 fewer than an average
+    defense allows (both higher is better); pace: possessions per game above average. Ranks are 1-30, 1 best
+    (for pace: fastest).
+    """
+    base = fitted.base
+    newest = games[games["season"] == games["season"].max()].sort_values("date")
+    codes = {}
+    for side in ("home", "away"):
+        codes.update(zip(newest[f"{side}_team_id"].astype(int), newest[side]))
+    rows = pd.DataFrame([{"code": code, "off": base.offense.get(team, 0.0), "def": -base.defense.get(team, 0.0),
+                          "pace": base.pace.get(team, 0.0)} for team, code in codes.items()])
+    rows["net"] = rows["off"] + rows["def"]
+    for column in ("off", "def", "pace", "net"):
+        rows[f"{column}_rank"] = rows[column].rank(ascending=False, method="min").astype(int)
+    teams = {row["code"]: {key: (number(value, 1) if isinstance(value, float) else int(value))
+                           for key, value in row.items() if key != "code"}
+             for row in rows.sort_values("code").to_dict("records")}
+    league = {"efficiency": number(base.league_efficiency, 1), "pace": number(base.league_pace, 1),
+              "home_edge": number(base.home_edge, 2),
+              "effects": {name: number(value, 2) for name, value in fitted.effects.items()}}
+    return teams, league
+
+
+def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None = None,
+                  box: dict | None = None) -> dict:
     """One season's games and scores. `table` is backtest.build_table()'s result."""
     games = table[table["season"] == season].sort_values(["date", "game_id"])
     games = over_under_calls(games, over_under.empty_ledger() if ledger is None else ledger)
@@ -100,7 +145,7 @@ def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None 
         "home_score": int(game.home_pts), "away_score": int(game.away_pts),
         "p_home": number(game.home_win_prob, 4), "margin": number(game.predicted_margin, 1),
         "market_p_home": number(game.market_home_win_prob, 4), "spread": number(game.spread_close, 1),
-        "ou": game.ou, "ou_hit": game.ou_hit,
+        "ou": game.ou, "ou_hit": game.ou_hit, "box": (box or {}).get(game.game_id),
     } for game in games.itertuples(index=False)]
     return {"summary": summary, "games": rows}
 
@@ -130,7 +175,9 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
     for game in timeline.itertuples(index=False):
         home_id, away_id = int(game.home_team_id), int(game.away_team_id)
         adjustment = fitted.adjustment(game.back_to_back, game.long_rest, game.travel_1000km)
-        margin = fitted.base.predict(home_id, away_id)[1] + adjustment
+        rated_margin = fitted.base.predict(home_id, away_id)[1]
+        margin = rated_margin + adjustment
+        home_court = rated_margin - fitted.base.predict(home_id, away_id, neutral=True)[1]
         home_pts, away_pts = fitted.base.predict_score(home_id, away_id)
         line = (lines or {}).get((game.date, game.home, game.away), (None, None))[0]
         result.append({
@@ -139,17 +186,23 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
             "home_pts": number(home_pts + adjustment / 2, 0), "away_pts": number(away_pts - adjustment / 2, 0),
             "home_rest_days": number(game.home_rest_days, 0), "away_rest_days": number(game.away_rest_days, 0),
             "ou": over_under.pick(home_pts + away_pts, line),   # rest and travel shift the margin, not the total
+            # the margin, in three parts that add up to it: team ratings on a neutral court, home court,
+            # and rest and travel
+            "why": {"ratings": number(rated_margin - home_court, 1), "home_court": number(home_court, 1),
+                    "rest_travel": number(adjustment, 1)},
         })
     return result
 
 
 def build_payload(games: pd.DataFrame, odds: pd.DataFrame, schedule: pd.DataFrame | None, as_of: date,
                   seasons: list[str] | None = None, days: int = UPCOMING_DAYS,
-                  live_odds: pd.DataFrame | None = None, ledger: pd.DataFrame | None = None) -> dict:
+                  live_odds: pd.DataFrame | None = None, ledger: pd.DataFrame | None = None,
+                  box: pd.DataFrame | None = None) -> dict:
     """Everything the NBA page shows. Only games before `as_of` count as played.
 
     `live_odds` (fetch_live_odds.py's latest file) gives the upcoming games their over/under picks;
     `ledger` (over_under.py) grades the picks of played games the historical odds do not cover.
+    `box` (games.csv from clean.py) adds each played game's box score.
     """
     games = games[games["date"] < as_of.isoformat()]
     if games.empty:
@@ -162,14 +215,19 @@ def build_payload(games: pd.DataFrame, odds: pd.DataFrame, schedule: pd.DataFram
     if unknown:
         raise ValueError(f"No games for season {', '.join(unknown)}. Seasons available: {', '.join(known)}")
 
+    boxes = box_scores(box)
+    teams, league = team_ratings(table.attrs["fitted"], games)
     return {
         "as_of": as_of.isoformat(),
         "model": backtest.MODELS[MODEL][0],
         "results_through": str(games["date"].max()),
-        "reports": [season_report(table, season, ledger) for season in sorted(set(seasons), reverse=True)],
+        "reports": [season_report(table, season, ledger, boxes) for season in sorted(set(seasons), reverse=True)],
         "upcoming": [] if schedule is None else upcoming_games(games, schedule, as_of, days,
                                                                over_under.lines_by_game(live_odds)),
         "has_schedule": schedule is not None,
+        "teams": teams,
+        "league": league,
+        "box_columns": BOX_COLUMNS,
     }
 
 
@@ -184,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", type=Path, default=db.DB_FILE, help="database file built by db.py")
     parser.add_argument("--schedule", type=Path, default=SCHEDULE_FILE, help="schedule from fetch_schedule.py")
     parser.add_argument("--output", type=Path, default=SITE_DATA, help="where to write the JSON")
+    parser.add_argument("--box-scores", type=Path, default=db.GAMES_FILE,
+                        help="games.csv from clean.py, for the box scores of played games")
     parser.add_argument("--live-odds", type=Path, default=fetch_live_odds.LIVE_ODDS_FILE,
                         help="latest odds from fetch_live_odds.py, for the upcoming over/under picks")
     parser.add_argument("--ledger", type=Path, default=over_under.LEDGER_FILE,
@@ -204,8 +264,9 @@ def main(argv: list[str] | None = None) -> int:
         engine = db.connect(args.db, must_exist=True)
         schedule = pd.read_csv(args.schedule, dtype={"game_id": str}) if args.schedule.exists() else None
         live_odds = fetch_live_odds.read_latest(args.live_odds) if args.live_odds.exists() else None
+        box = pd.read_csv(args.box_scores, dtype={"game_id": str}) if args.box_scores.exists() else None
         payload = build_payload(db.read_games(engine, possessions=True), db.read_odds(engine), schedule,
-                                args.as_of, args.seasons, args.days, live_odds, ledger)
+                                args.as_of, args.seasons, args.days, live_odds, ledger, box)
         ledger = over_under.update_ledger(ledger, payload["upcoming"], over_under.lines_by_game(live_odds))
         args.ledger.parent.mkdir(parents=True, exist_ok=True)
         ledger.to_csv(args.ledger, index=False)

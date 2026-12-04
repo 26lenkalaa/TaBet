@@ -170,7 +170,8 @@ def test_main_writes_compact_json_the_page_can_read(games, odds, schedule, tmp_p
                              "--as-of", "2020-12-24"]) == 0
 
     payload = json.loads(output.read_text())
-    assert set(payload) == {"as_of", "model", "results_through", "reports", "upcoming", "has_schedule"}
+    assert set(payload) == {"as_of", "model", "results_through", "reports", "upcoming", "has_schedule",
+                            "teams", "league", "box_columns"}
     assert len(payload["upcoming"]) == 2
     assert "NaN" not in output.read_text()
     assert "upcoming games: 2" in capsys.readouterr().out
@@ -223,3 +224,35 @@ def test_upcoming_games_with_a_live_total_get_a_pick_but_not_the_line(games, odd
     assert upcoming[0]["ou"] == "over"
     assert upcoming[1]["ou"] is None
     assert "150.5" not in json.dumps(upcoming)
+
+
+def test_teams_carry_current_ratings_and_ranks(games, odds):
+    payload = export_site.build_payload(games, odds, None, AS_OF)
+    teams = payload["teams"]
+    assert set(teams) == {"GSW", "NYK", "BOS", "LAL"}      # the teams of the newest season
+    fitted = backtest.build_table(games, odds, "situational").attrs["fitted"]
+    assert teams["GSW"]["off"] == pytest.approx(fitted.base.offense[GSW], abs=0.05)
+    assert teams["GSW"]["def"] == pytest.approx(-fitted.base.defense[GSW], abs=0.05)
+    assert sorted(team["net_rank"] for team in teams.values()) == [1, 2, 3, 4]
+    best = min(teams, key=lambda code: teams[code]["net_rank"])
+    assert teams[best]["net"] == max(team["net"] for team in teams.values())
+    assert set(payload["league"]) == {"efficiency", "pace", "home_edge", "effects"}
+
+
+def test_upcoming_margin_splits_into_ratings_home_court_and_rest(games, odds, schedule):
+    for game in export_site.build_payload(games, odds, schedule, AS_OF)["upcoming"]:
+        why = game["why"]
+        assert why["ratings"] + why["home_court"] + why["rest_travel"] == pytest.approx(game["margin"], abs=0.15)
+        assert why["home_court"] > 0
+
+
+def test_played_games_get_their_box_score(games, odds):
+    box = games[["game_id"]].assign(**{f"{side}_{name}": value for side in ("home", "away")
+                                       for value, name in enumerate(export_site.BOX_COLUMNS, start=1)})
+    box.loc[box.index[-1], "away_tov"] = None                # incomplete: left out
+    payload = export_site.build_payload(games, odds, None, AS_OF, box=box)
+    newest = payload["reports"][0]["games"]
+    assert newest[0]["box"] == [list(range(1, 10)), list(range(1, 10))]
+    assert newest[-1]["box"] is None
+    assert payload["box_columns"] == export_site.BOX_COLUMNS
+    assert export_site.build_payload(games, odds, None, AS_OF)["reports"][0]["games"][0]["box"] is None

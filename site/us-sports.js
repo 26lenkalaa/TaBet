@@ -3,7 +3,8 @@
    The page sets window.TABET_SPORT = "nfl" or "nba" before loading this file.
    NFL data: data/football.json (Elo, ties left out). NBA data: data/basketball.json (ratings with
    rest and travel, predicted score, and an over/under pick that replaces the margin on the cards; only the
-   pick is in the data, never the sportsbook line). Market odds are a benchmark only. */
+   pick is in the data, never the sportsbook line). Market odds are a benchmark only.
+   NBA only: clicking a game opens its detail panel (nba-game.js, loaded by basketball.html). */
 (function () {
   "use strict";
   var SPORT = window.TABET_SPORT === "nba" ? "nba" : "nfl";
@@ -17,7 +18,8 @@
   function r100(x) { return Math.round(x * 100); }
   function day(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
   function dayShort(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }); }
-  function today() { return new Date().toISOString().slice(0, 10); }
+  /* NBA dates are US Eastern (NBA.com's): in UTC, tonight's games would turn into yesterday's at 7 pm ET */
+  function today() { return SPORT === "nba" ? new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) : new Date().toISOString().slice(0, 10); }
   function badge(t, size) { return '<span class="badge' + (size ? " " + size : "") + '" style="background:' + t.bg + ";color:" + t.fg + ";--ring:" + t.ring + '">' + esc(t.code) + "</span>"; }
 
   /* one shape for both sports: {id, date, home, away, neutral, pH, margin, pred, rest, score, mkt, spread, type}
@@ -32,6 +34,7 @@
     if (g.market_p_home != null && isFinite(g.market_p_home)) o.mkt = g.market_p_home;
     if (g.spread != null) o.spread = g.spread;
     if (SPORT === "nba" && g.ou) { o.ou = g.ou; o.ouHit = g.ou_hit == null ? null : g.ou_hit; }
+    if (SPORT === "nba") o.raw = g;   /* the detail panel reads the rest (why, box) from here */
     return o;
   }
   function ouLabel(g) { return g.ou === "over" ? "Over" : "Under"; }
@@ -80,7 +83,9 @@
           '<div class="mid">' + centre + "</div>" +
           '<div class="side away"><div class="nm"><span class="team">' + esc(a.short) + '</span><span class="pct">' + r100(pA) + "%</span></div>" + badge(a, "lg") + "</div></div>" +
         '<div class="pbar big" aria-hidden="true"><span style="width:' + g.pH * 100 + "%;background:" + cols[0] + '"></span><span style="width:' + pA * 100 + "%;background:" + cols[1] + '"></span></div>' +
-        '<p class="foot">' + esc(note.join(" ")) + "</p></div></div>";
+        '<p class="foot">' + esc(note.join(" ")) + "</p>" + (PANEL ? '<button class="details" type="button">Game details ›</button>' : "") + "</div></div>";
+    var db = el.querySelector(".feat .details");
+    if (db) db.addEventListener("click", function () { PANEL.open(g); });
     var pb = el.querySelector(".navbtn.prev"), nb = el.querySelector(".navbtn.next");
     if (pb) pb.addEventListener("click", function () { go(pick - 1); });
     if (nb) nb.addEventListener("click", function () { go(pick + 1); });
@@ -116,6 +121,7 @@
 
   /* ---------- every game, as cards ---------- */
   var DATA = null, shown = PAGE;
+  var PANEL = SPORT === "nba" && window.TaBetNBAGame ? window.TaBetNBAGame : null, BY_ID = {};
   function card(g) {
     var h = CFG.team(g.home), a = CFG.team(g.away), cols = window.TaBetTeams.barColours(h, a, false), pA = 1 - g.pH, favH = g.pH >= 0.5;
     var top = '<span class="strip" aria-hidden="true"><span style="background:' + h.bg + '"></span><span style="background:' + a.bg + '"></span></span>';
@@ -134,7 +140,9 @@
     else if (g.margin != null) sub.push("Margin " + esc((g.margin >= 0 ? h.code : a.code) + " by " + Math.abs(g.margin).toFixed(1)));
     if (g.spread != null && g.score) sub.push("Spread " + (g.spread === 0 ? "pick’em" : esc((g.spread < 0 ? h.code : a.code) + " −" + Math.abs(g.spread).toFixed(1))));
     if (g.rest && !g.score) sub.push("Rest " + esc(h.code) + " " + rest(g.rest[0]) + ", " + esc(a.code) + " " + rest(g.rest[1]));
-    return '<div class="gcard">' + top + '<div class="when"><span>' + esc(dayShort(g.date)) + (g.neutral ? " · neutral site" : "") + "</span>" + tag + "</div>" + lines +
+    if (PANEL) sub.push('<span class="more">Details ›</span>');
+    var opening = PANEL ? '<div class="gcard click" data-id="' + esc(g.id) + '" role="button" tabindex="0" aria-label="' + esc(h.short + " v " + a.short + ", " + dayShort(g.date) + ": open game details") + '">' : '<div class="gcard">';
+    return opening + top + '<div class="when"><span>' + esc(dayShort(g.date)) + (g.neutral ? " · neutral site" : "") + "</span>" + tag + "</div>" + lines +
       '<div><div class="pbar" aria-hidden="true"><span style="width:' + g.pH * 100 + "%;background:" + cols[0] + '"></span><span style="width:' + pA * 100 + "%;background:" + cols[1] + '"></span></div>' +
       '<div class="sub" style="margin-top:8px">' + sub.map(function (s) { return "<span>" + s + "</span>"; }).join("") + "</div></div></div>";
   }
@@ -159,6 +167,14 @@
     DATA = { upcoming: (d.upcoming || []).map(function (g) { return norm(g, true); }).filter(function (g) { return g.date >= t; }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }),
              seasons: (d.reports || []).map(function (r) { return { season: r.summary.season, summary: r.summary, games: r.games.map(function (g) { return norm(g, false); }) }; }) };
     UP = DATA.upcoming.slice(0, 40);
+    if (PANEL) {
+      var all = DATA.upcoming.concat.apply(DATA.upcoming, DATA.seasons.map(function (s) { return s.games; }));
+      all.forEach(function (g) { BY_ID[g.id] = g; });
+      PANEL.init({ raw: d, games: all, team: CFG.team, badge: badge, rest: rest, day: day, dayShort: dayShort, today: today });
+      var openCard = function (e) { var c = e.target.closest(".gcard.click"); if (c && BY_ID[c.getAttribute("data-id")]) PANEL.open(BY_ID[c.getAttribute("data-id")]); };
+      $("cards").addEventListener("click", openCard);
+      $("cards").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { if (e.target.closest(".gcard.click")) { e.preventDefault(); openCard(e); } } });
+    }
     renderNext(); renderTiles(DATA.seasons);
     $("view").innerHTML = (DATA.upcoming.length ? '<option value="upcoming">Upcoming games</option>' : "") +
       DATA.seasons.map(function (s) { return '<option value="' + esc(s.season) + '">' + esc(s.season) + " results</option>"; }).join("");

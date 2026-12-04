@@ -60,7 +60,9 @@ jobs:
       - name: Rebuild the games table and the database
         run: |
           if ls basketball/data/raw/games_*.csv > /dev/null 2>&1; then
-            python3 basketball/src/clean.py --update
+            python3 basketball/src/clean.py --update 2> warnings.txt || { cat warnings.txt >&2; exit 1; }
+            cat warnings.txt >&2
+            cat warnings.txt >> "$GITHUB_STEP_SUMMARY"   # e.g. a season that came back short and was kept as it was
           fi
           python3 basketball/src/db.py
 
