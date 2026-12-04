@@ -113,6 +113,10 @@ def cmd_log_forecasts(args: argparse.Namespace) -> int:
         t = now or pd.Timestamp.now(tz="UTC")
         _archive_odds(t)
         _archive_odds_api(t)
+        from .multileague import log_multileague   # amendment A16: own handler and time limit; never fatal
+        n = log_multileague(t)
+        if n:
+            print(f"multileague: {len(n)} record(s)")
     return 0
 
 
