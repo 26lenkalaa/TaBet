@@ -398,6 +398,10 @@ blockquote { border-left-color: var(--accent); }
     <p>From gameweek 12, every logged forecast places an imaginary bet: 10% of the bankroll on the result TaBet thinks is most likely, at Pinnacle's real price from the same moment, bookmaker's cut included. The bankroll starts at $100. Each stake is 10% of what the bankroll was when that forecast was logged, so a full gameweek puts about the whole bankroll on the line. This is an experiment to watch, not a strategy: no real money, and nothing here changes a forecast.</p>
     <div id="paper-bets" class="tracker" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
 
+    <h3 id="kelly-title">Second tracker: bet more only when we see more value (quarter Kelly)</h3>
+    <p>Backing our favourite every match puts 10% on near coin-flips too. From gameweek 15, a second $100 bankroll bets only when our chance times Pinnacle's price is above 1, meaning the bet should profit by our own numbers. It takes the result with the biggest edge, and stakes a quarter of what the Kelly formula says: 0.25 × edge ÷ (price − 1) of the bankroll. A small edge gets a small stake, and no edge means no bet. It uses the same forecasts, prices and settling as the tracker above. We chose it after replaying eight staking rules on 2022-26. All eight lost money, and this one lost least (2.2 cents per dollar on the lineup model), so its backtest is flattered by being the best of the bunch. Only the live record counts.</p>
+    <div id="paper-bets-kelly" class="tracker" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
+
     <details class="acc">
       <summary><span class="lab">The same rules on past seasons <span class="sub">Every strategy would have lost money</span></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="acc-body">
@@ -925,45 +929,56 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
 </script>
 
 <script>
-/* Paper betting: read site/data/paper-bets.json (built by tabet/paper_bets.py with the site data). */
+/* Paper betting: read site/data/paper-bets.json and paper-bets-kelly.json (built by tabet/paper_bets.py). */
 (function () {
-  var el = document.getElementById("paper-bets");
-  if (!el) return;
   function money(x) { return x == null ? "–" : (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(2); }
   function signedMoney(x) { return x == null ? "–" : (x > 0 ? "+" : "") + money(x); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  fetch("data/paper-bets.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-    var bets = (d.bets || []).slice().sort(function (a, b) { return a.kickoff < b.kickoff ? -1 : a.kickoff > b.kickoff ? 1 : 0; });
-    if (!bets.length) {
-      el.innerHTML = '<p class="tk-note">No bets yet. The first ones are placed when the gameweek-12 forecasts are logged, about a day before each kickoff.</p>';
-      return;
-    }
-    var profit = d.bankroll - d.start;
-    var stats = [
-      [money(d.bankroll), "Bankroll (started at " + money(d.start) + ")"],
-      [signedMoney(profit), "Profit so far"],
-      [d.n_won + " of " + d.n_settled, "Bets won"],
-      [d.roi == null ? "–" : (d.roi > 0 ? "+" : d.roi < 0 ? "−" : "") + Math.abs(100 * d.roi).toFixed(1) + "%", "Return per $ staked"]
-    ];
-    function pickName(b) { return b.pick === "H" ? b.home : b.pick === "A" ? b.away : "Draw"; }
-    function outcome(b) {
-      if (b.status === "won") return '<span class="tag t-green">Won</span>';
-      if (b.status === "lost") return '<span class="tag t-red">Lost</span>';
-      if (b.status === "no price") return '<span class="tag t-gray">No price, no bet</span>';
-      return '<span class="tag t-yellow">Pending</span>';
-    }
-    var rows = bets.map(function (b) {
-      var o = b.odds ? b.odds[["H", "D", "A"].indexOf(b.pick)] : null;
-      return "<tr><td>GW " + b.gameweek + '</td><td class="name">' + esc(b.home) + " v " + esc(b.away) +
-        '</td><td>' + esc(pickName(b)) + ' <span class="muted small">(' + Math.round(100 * b.p_pick) + '%)</span></td><td class="num">' + (o ? o.toFixed(2) : "–") +
-        '</td><td class="num">' + money(b.stake) + '</td><td>' + outcome(b) + '</td><td class="num">' + signedMoney(b.pnl) + "</td></tr>";
-    }).join("");
-    el.innerHTML =
-      '<div class="tk-stats">' + stats.map(function (s) { return '<div class="tk-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("") + "</div>" +
-      '<div class="panel"><div class="scroll"><table><thead><tr><th>Week</th><th>Match</th><th>Our pick (our chance)</th><th class="num">Odds</th><th class="num">Stake</th><th>Result</th><th class="num">Profit</th></tr></thead><tbody>' +
-      rows + "</tbody></table></div></div>" +
-      '<p class="tk-note">Odds are Pinnacle\'s decimal prices in the snapshot saved with our forecast: a winning $10 bet at 2.50 returns $25, so $15 profit. A bet waits as pending until its result is in, and a later stake waits for any earlier result it depends on. Backing the favourite at bookmaker prices usually loses a little over time, because the price already includes the bookmaker\'s cut. To make money, the forecast has to be better than the market on the matches it picks.</p>';
-  }).catch(function () { el.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; });
+  function render(id, file, firstGw, kelly) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var empty = '<p class="tk-note">No bets yet. The first ones are placed when the gameweek-' + firstGw + ' forecasts are logged, about a day before each kickoff.</p>';
+    fetch(file, { cache: "no-cache" }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      var bets = ((d && d.bets) || []).slice().sort(function (a, b) { return a.kickoff < b.kickoff ? -1 : a.kickoff > b.kickoff ? 1 : 0; });
+      if (!bets.length) { el.innerHTML = empty; return; }
+      var profit = d.bankroll - d.start;
+      var stats = [
+        [money(d.bankroll), "Bankroll (started at " + money(d.start) + ")"],
+        [signedMoney(profit), "Profit so far"],
+        [d.n_won + " of " + d.n_settled, "Bets won"],
+        [d.roi == null ? "–" : (d.roi > 0 ? "+" : d.roi < 0 ? "−" : "") + Math.abs(100 * d.roi).toFixed(1) + "%", "Return per $ staked"]
+      ];
+      function pickName(b) { return b.pick == null ? "No bet" : b.pick === "H" ? b.home : b.pick === "A" ? b.away : "Draw"; }
+      function outcome(b) {
+        if (b.status === "won") return '<span class="tag t-green">Won</span>';
+        if (b.status === "lost") return '<span class="tag t-red">Lost</span>';
+        if (b.status === "no price") return '<span class="tag t-gray">No price, no bet</span>';
+        if (b.status === "no edge") return '<span class="tag t-gray">No edge, no bet</span>';
+        return '<span class="tag t-yellow">Pending</span>';
+      }
+      function chance(b) {
+        if (b.p_pick == null) return "";
+        var t = Math.round(100 * b.p_pick) + "%";
+        if (kelly && b.edge != null && b.edge > 0) t += ", edge " + (100 * b.edge).toFixed(1) + "%";
+        return ' <span class="muted small">(' + t + ')</span>';
+      }
+      var rows = bets.map(function (b) {
+        var o = b.odds && b.pick ? b.odds[["H", "D", "A"].indexOf(b.pick)] : null;
+        return "<tr><td>GW " + b.gameweek + '</td><td class="name">' + esc(b.home) + " v " + esc(b.away) +
+          '</td><td>' + esc(pickName(b)) + chance(b) + '</td><td class="num">' + (o ? o.toFixed(2) : "–") +
+          '</td><td class="num">' + money(b.stake) + '</td><td>' + outcome(b) + '</td><td class="num">' + signedMoney(b.pnl) + "</td></tr>";
+      }).join("");
+      var note = kelly
+        ? '<p class="tk-note">Edge is our chance times the price, minus 1: how much each dollar should return by our numbers. The stake grows with the edge, so most bets are small. Matches with no positive edge get no bet. If our forecasts were no better than the market, this tracker should lose slowly rather than quickly.</p>'
+        : '<p class="tk-note">Odds are Pinnacle\'s decimal prices in the snapshot saved with our forecast: a winning $10 bet at 2.50 returns $25, so $15 profit. A bet waits as pending until its result is in, and a later stake waits for any earlier result it depends on. Backing the favourite at bookmaker prices usually loses a little over time, because the price already includes the bookmaker\'s cut. To make money, the forecast has to be better than the market on the matches it picks.</p>';
+      el.innerHTML =
+        '<div class="tk-stats">' + stats.map(function (s) { return '<div class="tk-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("") + "</div>" +
+        '<div class="panel"><div class="scroll"><table><thead><tr><th>Week</th><th>Match</th><th>' + (kelly ? "Our bet (our chance, edge)" : "Our pick (our chance)") + '</th><th class="num">Odds</th><th class="num">Stake</th><th>Result</th><th class="num">Profit</th></tr></thead><tbody>' +
+        rows + "</tbody></table></div></div>" + note;
+    }).catch(function () { el.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; });
+  }
+  render("paper-bets", "data/paper-bets.json", 12, false);
+  render("paper-bets-kelly", "data/paper-bets-kelly.json", 15, true);
 })();
 </script>
 

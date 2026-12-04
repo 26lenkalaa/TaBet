@@ -1,9 +1,8 @@
-# TaBet: ML Model Edition
+# TaBet: Premier League forecasts
 
-TaBet is a student software-engineering project (SWEF Fall 2026, TAMID at Northeastern) that
-forecasts English Premier League matches. For every match it gives three probabilities, **home win /
-draw / away win**, records them before kickoff, and scores them against what happened and against the
-betting market.
+This folder is TaBet's Premier League project. For every match it gives three probabilities, **home
+win / draw / away win**, records them before kickoff, and scores them against what happened and against
+the betting market.
 
 **Live site:** https://ta-bet-ml-model-edition.vercel.app
 - **Home page:** a short arcade-style intro plays each time the site is opened (skip it with any key;
@@ -39,7 +38,6 @@ betting market.
 10. [Limitations](#10-limitations)
 11. [FAQ](#11-faq)
 12. [Glossary](#12-glossary)
-13. [Who built what](#13-who-built-what)
 
 ---
 
@@ -150,6 +148,8 @@ replaces Dixon-Coles only if that test passes at the end of 2027-28.
 |---|---|
 | Dixon-Coles + adjusted xG (p0), + predicted lineups (pE) | **Deployed:** the logged forecasts and the site |
 | The same on S2 (p0S2, pES2) | **Experimental:** shadow records only, never shown as TaBet's forecast |
+| Extra penalty for a much weaker XI (pKN, pEN; amendment A15) | **Experimental:** kickoff and shadow records only |
+| S2 under the xG step in 11 other divisions (amendment A16) | **Experimental:** a separate log, never a Premier League input |
 | Everything in "Ideas tested and dropped" | Not used |
 
 ## 4. The live experiment (2026-27 season)
@@ -181,6 +181,18 @@ happened yet:
 - **S2 shadow log (amendment A10, from gameweek 12):** after each logged record, the same forecasts
   rebuilt on S2 go to a separate file, `results/prospective/shadow.jsonl`, using the same inputs. The
   live record is never changed. Decision at the end of 2027-28: does the S2-based pE match or beat pE?
+- **Kickoff records (amendments A11, A14, A15):** 10–50 minutes before kickoff, once RotoWire shows both
+  confirmed XIs, `results/prospective/kickoff.jsonl` gets pK (the lineup model with the real XIs), p0K,
+  pKD (plus the opponent's defensive XI) and pKN (plus a penalty for a much weaker XI). pKN − pK is
+  A15's main test, decided at the end of 2027-28.
+- **Multi-league S2 log (amendment A16, from 2026-12-04):** asks whether S2 still matches Dixon-Coles
+  once the xG step is added, on many more matches than the Premier League gives. Every fixture in 11
+  other football-data divisions gets one record 2–48 hours before kickoff in
+  `results/prospective/multileague.jsonl` (results and team xG only; no lineups, no odds). The main test
+  uses 7 divisions (Championship, League One, League Two, Scottish Premiership, Eredivisie, Belgian Pro
+  League, Primeira Liga) and is read once, on 2027-05-31. The Bundesliga, Serie A, La Liga and Ligue 1
+  are logged as a secondary set, because an earlier study already used their early 2026-27 matches.
+  It is reported beside A10 and can't change the Premier League model on its own.
 - **Rules:** `docs/PROSPECTIVE_PROTOCOL.md` holds the rules, a dated amendment for every change
   (all made before the records they affect), and an operations log of anything that went wrong.
 
@@ -201,15 +213,23 @@ A GitHub Action (`.github/workflows/prospective.yml`) runs every 30 minutes. cro
      of the free plan's 500 a month are used.
 4. **Rebuilds the website's data** (`../site/data/`: `index.json` plus one file per season) at least daily. Vercel redeploys the
    site from `main`.
-5. **Writes a heartbeat** to the run summary: the next fixture, when its logging window opens, the
+5. **Logs the multi-league S2 records** (amendment A16), with its own 300-second limit. A failure there
+   writes one error line and never stops or alerts the logger.
+6. **Writes a heartbeat** to the run summary: the next fixture, when its logging window opens, the
    results file's freshness and odds coverage.
-6. **Raises alerts** by opening a GitHub issue titled "Prospective logger alert" when:
+7. **Raises alerts** by opening a GitHub issue titled "Prospective logger alert" when:
    - a match passes its window with no forecast
+   - a run fails while a match is inside its 24-hour window (alerts at once, so records can still be saved)
    - no run has succeeded for 3 hours while a window is open
    - the results file is behind for 2 days
    - a match within 24 hours has no odds snapshot
 
 The bot commits to `main`, so **pull before you start work**.
+
+The logger is built to survive short-lived data disagreements: a match that FPL has marked finished but
+football-data hasn't published yet, or a score one source is still correcting, is skipped with a warning
+for up to 4 days instead of stopping the run (on 2026-12-04 it stopped seven runs). Anything older still
+stops the run, so real data problems aren't hidden. Edge cases: `tests/test_logger_edge_cases.py`.
 
 ## 6. Reading the website
 
@@ -224,7 +244,7 @@ The bot commits to `main`, so **pull before you start work**.
 | **Closing odds** | The market at kickoff, with the margin removed |
 | **Log-loss** (played matches) | How each forecast scored on that match; lower is better |
 
-The site is plain HTML, CSS and JavaScript with no build step, in `site/` at the repository root (shared with the NFL and basketball pages). Only `site/data/` is
+The site is plain HTML, CSS and JavaScript with no build step, in `site/` at the repository root (shared with the other sports; see the [repository README](../README.md)). Only `site/data/` is
 generated, by `python -m tabet site-data`: `index.json` plus `matches-<season>.json` and
 `lineups-<season>.json` for each season.
 
@@ -344,6 +364,18 @@ In gameweek 10, GitHub ran the scheduled logger only every 4–8 hours, so 9 of 
 record. Those gaps are never backfilled. The external 30-minute trigger (amendment A4) fixed it
 from gameweek 11.
 
+**Could you make money betting on TaBet's forecasts?**
+No, and the site's paper-betting table shows it. Replaying three betting rules on past seasons (each
+season starts at $100 and stakes 10% of the bankroll per bet, at Pinnacle's price), every rule lost money
+over 2022-26: −2.6% to −7.2% per dollar staked with flat $1 bets. Simply backing the bookmakers' favourite
+lost the least of all (−2.3%). The bookmaker's margin is about 2–3%, and a model
+needs an edge larger than that to profit. TaBet's forecasts are about 0.015–0.02 log-loss behind the
+closing market, so it doesn't have one. The live paper bets from gameweek 12 are an experiment to watch,
+not a strategy. A second live tracker from gameweek 15 bets only when our chance times the price is above 1,
+staking a quarter of the Kelly amount (bigger edge, bigger stake; no edge, no bet). It lost least of eight staking
+rules replayed on 2022-26 (−2.2% per dollar on the lineup model), a number flattered by picking the best;
+the live record is the real test.
+
 **Is the data free?**
 Mostly. **The live model uses only free sources:** football-data.co.uk, the Fantasy Premier League API,
 Fantasy Football Scout, RotoWire, and The Odds API's free plan (a benchmark, never an input). The
@@ -371,25 +403,3 @@ other leagues. That data is stored privately and never published. Each source's 
   with weight α.
 - **Pre-registration:** committing a test's design to the repo before running it.
 - **Backtest:** forecasting past matches with only the data available at the time.
-
----
-
-## 13. Who built what
-
-From the git history (`git log --format='%an' -- <path>`). Commits by "github-actions[bot]" are the
-automated logger.
-
-- **Abhinav Lenkala:** the Premier League forecasting project end to end:
-  - the model (`tabet/`: Dixon-Coles, opponent-adjusted xG, the lineup layer, the score-driven S2
-    and its shadow log), the data pipeline and its point-in-time cutoffs;
-  - every experiment, pre-registration and data ledger in `docs/`;
-  - the prospective logger and its GitHub Action, the odds archive and the weekly digest;
-  - the backend (`backend/`, `api/`: Express API, Supabase schema and migrations, live scores,
-    newsletter);
-  - the soccer pages of the shared site (`site/index.html` after the 16 Nov redesign, `matches.html`,
-    `notebook.html`, `common.js`, `teams.js`).
-- **Sebastian:** the home-page redesign of 16 Nov 2026 (sport tabs, search, team colours) that the
-  current home page builds on.
-- **Adarsh:** the NFL module (`Football/`) and its site page, and the shared site header and theme.
-- **Breno:** the basketball module (`basketball/`) and its site page.
-
