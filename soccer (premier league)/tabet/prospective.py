@@ -376,6 +376,9 @@ def heartbeat(now: pd.Timestamp, fixtures: pd.DataFrame | None = None, logged: s
            "missed": [int(i) for i in fx.loc[~fx["any"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "fallback_only": [int(i) for i in fx.loc[fx["any"] & ~fx["primary"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "next": None}
+    # fixtures inside their 24-26 h window right now with no primary record yet (a failing run here costs records)
+    in_primary = (fx["primary_opens"] <= now) & (fx["closes"] > now) & ~fx["primary"]
+    out["primary_open_now"] = [int(i) for i in fx.loc[in_primary, "fpl_fixture"]]
     if len(pending):
         n = pending.iloc[0]
         out["next"] = {"fpl_fixture": int(n["fpl_fixture"]), "match": f"{n['home_id']} v {n['away_id']}",
