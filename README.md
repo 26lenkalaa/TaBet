@@ -78,13 +78,28 @@ the market where odds exist. Tuned on 2022-23 and checked on 2024, which it neve
 tests. The site's rugby page has a match predictor for any two nations, team rankings, the backtest and
 calibration, refreshed daily.
 
-**Premier League** (`soccer (premier league)/`). A Dixon-Coles team-strength model plus a second stage
-that adds opponent-adjusted xG and the starting XI. On 2024-26 the version with confirmed lineups trails
-closing odds by about 0.008 log-loss, roughly half the gap of a results-only model. Since gameweek 10 of
-2026-27, forecasts are logged before kickoff and never changed, and every new idea is pre-registered
-before it is tested. Score-driven dynamic ratings ("S2") passed two backtests and are being tested live
-in a shadow log and across 11 other divisions. The live model stays on Dixon-Coles until those tests
-decide, at the end of 2027-28. Details are in its [README](<soccer (premier league)/README.md>).
+**Premier League** (`soccer (premier league)/`). Home/draw/away forecasts for every match, built in layers:
+- **The model:** a Dixon-Coles team-strength model, plus opponent-adjusted xG, plus the starting XI.
+  - The XI comes from two predicted-lineup sources the day before (Fantasy Football Scout and RotoWire), and the confirmed XI just before kickoff.
+  - On 2024-26, the confirmed-lineup version trails Pinnacle's closing odds by about 0.008 log-loss, half the gap of a results-only model. The closing odds are the hardest benchmark in sport forecasting.
+- **A live, tamper-proof record:**
+  - Since gameweek 10 of 2026-27, a logger on GitHub Actions saves forecasts every 30 minutes: 24 hours before each kickoff, and again with confirmed lineups minutes before it. Records are never edited.
+  - It archives the market's odds at the same moment, and alerts by GitHub issue on any failure.
+  - Edge-case tests cover late or corrected results and outages.
+- **Research run like a study:**
+  - Every idea is pre-registered (design committed before the test). Over 20 tests so far, most honestly reported as failures.
+  - A data ledger stops any test season being reused.
+  - Score-driven dynamic ratings ("S2") passed two separate tests and are now being tested live as the model's base, in the Premier League and across 11 other European divisions.
+  - A market-gap study traced where the model loses to the bookmakers: matches where the market's price moves a lot, usually around absences and squad rotation.
+- **On the site:**
+  - a home page with live scores;
+  - a match explorer covering every match since 2022-23, with forecasts, odds, predicted vs actual lineups and goal timelines;
+  - a plain-language notebook, and a research page with every test and its 95% interval;
+  - two paper-betting trackers;
+  - a weekly email digest.
+- **Under the hood:** about 290 automated tests, and a shared Express and Supabase backend that serves the season data.
+
+Details are in its [README](<soccer (premier league)/README.md>).
 
 ## Working on it
 
