@@ -8,6 +8,10 @@ home and away teams, scores, box-score columns and is_playoffs.
 Run it from the repo root:
 
     python basketball/src/clean.py
+    python basketball/src/clean.py --update   # raw folder has only some seasons: keep the others
+
+--update is for the daily site job, which downloads only the current season: the seasons it did not
+download are kept from the games.csv already in the repository.
 """
 
 from __future__ import annotations
@@ -162,13 +166,27 @@ def season_summary(games: pd.DataFrame) -> pd.DataFrame:
     return counts.reindex(columns=[column for column in KEPT_GAME_TYPES if column in counts.columns])
 
 
+def keep_other_seasons(games: pd.DataFrame, previous: Path) -> pd.DataFrame:
+    """`games` plus the seasons of `previous` (an earlier games.csv) that `games` does not have."""
+    if not previous.exists():
+        return games
+    old = pd.read_csv(previous, dtype={"game_id": str, "date": str})
+    old = old[~old["season"].isin(set(games["season"]))]
+    combined = pd.concat([old[games.columns], games], ignore_index=True)
+    return combined.sort_values(["date", "game_id"]).reset_index(drop=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Combine raw NBA team game logs into one row per game.")
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="folder with the raw CSVs")
     parser.add_argument("--output", type=Path, default=OUTPUT_FILE, help="where to write games.csv")
+    parser.add_argument("--update", action="store_true",
+                        help="keep the seasons already in --output that the raw folder does not have")
     args = parser.parse_args(argv)
 
     games, dropped = clean_games(load_raw(args.raw_dir))
+    if args.update:
+        games = keep_other_seasons(games, args.output)
     check_games(games)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
