@@ -1,9 +1,8 @@
-# TaBet: ML Model Edition
+# TaBet: Premier League forecasts
 
-TaBet is a student software-engineering project (SWEF Fall 2026, TAMID at Northeastern) that
-forecasts English Premier League matches. For every match it gives three probabilities, **home win /
-draw / away win**, records them before kickoff, and scores them against what happened and against the
-betting market.
+This folder is TaBet's Premier League project. For every match it gives three probabilities, **home
+win / draw / away win**, records them before kickoff, and scores them against what happened and against
+the betting market.
 
 **Live site:** https://ta-bet-ml-model-edition.vercel.app
 - **Home page:** a short arcade-style intro plays each time the site is opened (skip it with any key;
@@ -39,7 +38,6 @@ betting market.
 10. [Limitations](#10-limitations)
 11. [FAQ](#11-faq)
 12. [Glossary](#12-glossary)
-13. [Who built what](#13-who-built-what)
 
 ---
 
@@ -246,7 +244,7 @@ stops the run, so real data problems aren't hidden. Edge cases: `tests/test_logg
 | **Closing odds** | The market at kickoff, with the margin removed |
 | **Log-loss** (played matches) | How each forecast scored on that match; lower is better |
 
-The site is plain HTML, CSS and JavaScript with no build step, in `site/` at the repository root (shared with the NFL and basketball pages). Only `site/data/` is
+The site is plain HTML, CSS and JavaScript with no build step, in `site/` at the repository root (shared with the other sports; see the [repository README](../README.md)). Only `site/data/` is
 generated, by `python -m tabet site-data`: `index.json` plus `matches-<season>.json` and
 `lineups-<season>.json` for each season.
 
@@ -405,25 +403,3 @@ other leagues. That data is stored privately and never published. Each source's 
   with weight α.
 - **Pre-registration:** committing a test's design to the repo before running it.
 - **Backtest:** forecasting past matches with only the data available at the time.
-
----
-
-## 13. Who built what
-
-From the git history (`git log --format='%an' -- <path>`). Commits by "github-actions[bot]" are the
-automated logger.
-
-- **Abhinav Lenkala:** the Premier League forecasting project end to end:
-  - the model (`tabet/`: Dixon-Coles, opponent-adjusted xG, the lineup layer, the score-driven S2
-    and its shadow log), the data pipeline and its point-in-time cutoffs;
-  - every experiment, pre-registration and data ledger in `docs/`;
-  - the prospective logger and its GitHub Action, the odds archive and the weekly digest;
-  - the backend (`backend/`, `api/`: Express API, Supabase schema and migrations, live scores,
-    newsletter);
-  - the soccer pages of the shared site (`site/index.html` after the 16 Nov redesign, `matches.html`,
-    `notebook.html`, `common.js`, `teams.js`).
-- **Sebastian:** the home-page redesign of 16 Nov 2026 (sport tabs, search, team colours) that the
-  current home page builds on.
-- **Adarsh:** the NFL module (`Football/`) and its site page, and the shared site header and theme.
-- **Breno:** the basketball module (`basketball/`) and its site page.
-
