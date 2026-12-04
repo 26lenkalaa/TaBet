@@ -907,7 +907,7 @@ their decisions changes.**
   prospective test set, now shared by S2SH, SC, S2C, F8 and C1, with quota 5. They all score different
   candidates in the same prospective records. No 2027-28 data exists, so no decision is affected.
 
-## Amendment A16 (2026-12-01, written before any code for it exists and before any 2026-27 non-PL data is analysed): S2 under the xG stage in eleven other divisions (multi-league shadow)
+## Amendment A16 (2026-12-01, written before any code for it exists and before any 2026-27 non-PL data is analysed; primary set fixed 2026-12-04 before the first record): S2 under the xG stage in eleven other divisions (multi-league shadow)
 
 A10 asks whether the full model built on S2 is at least as good as the live model built on D0. The
 Premier League gives about 640 fixtures by the end of 2027-28, an SE of about 0.0045. S2's results-only edge
@@ -923,6 +923,12 @@ E1, E2, E3, SC0, D1, I1, SP1, F1, N1, B1, P1: the eleven football-data divisions
 - appear in football-data's `fixtures.csv`;
 - carry `HxG`/`AxG` in their 2026-27 file (checked from file headers only on 2026-12-01; no rows read);
 - have no cell reserved in `docs/data_ledger.csv`.
+
+**Primary set (decided 2026-12-04, before the first record): E1, E2, E3, SC0, N1, B1, P1.** Building the code
+showed that D1, I1, SP1 and F1 have 2026-27 marked *used* in the ledger: family B's pooling study trained on their
+first 2026-27 matches. A16 only scores matches played after its first record, which no earlier study could have
+seen, but the ledger works by season and is not bent here. These four are logged and reported as a **secondary**
+set (each record carries `primary_set`) and never enter the primary contrast.
 
 D2, I2, SP2, F2, T1 and G1 also carry xG but are left out: their 2020-21 → 2025-26 cells are still reserved
 under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
@@ -954,8 +960,10 @@ under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
   - the fixture, the kickoff and the cutoff;
   - `results_through` (the division file's last result date);
   - all four candidates' probabilities and rates, the xG features, the stage-2 coefficients and S2's static parameters;
+  - `eligible` (with the reasons when not) and `primary_set`.
   - the git commit.
-- **Data access:** `fixtures.csv` is already fetched hourly (A6). Each division's 2026-27 file is downloaded at most
+- **Data access:** A16 fetches `fixtures.csv` itself, at most hourly, and reads and keeps only its Div, Date,
+  Time and team columns (the odds archive is never read). Each division's 2026-27 file is downloaded at most
   once every 6 hours. History comes from the private football-data cache (`tabet/fd_cache.py`). No odds are stored
   or used.
 - **Isolation:** a separate step after the live, shadow and kickoff steps, inside its own error handler, with a
@@ -970,12 +978,13 @@ under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
 
 ### Decision (a single look)
 
-- **Primary: m0S2 − m0**, mean log-loss over all eligible records pooled across divisions. 14-day calendar blocks
+- **Primary: m0S2 − m0**, mean log-loss over all eligible records of the seven primary divisions, pooled. 14-day calendar blocks
   shared by all divisions, 2,000 resamples, seed 0, 95% interval.
 - **Period:** from the first record through **2027-05-31**. 2027-03-31 is reported descriptively only.
-- **Power, stated in advance:** A10's per-fixture SD of about 0.115 is a conservative stand-in. About 3,000
-  eligible records by 2027-05-31 (eleven divisions, winter breaks allowed for) give an SE of about 0.0021. That is
-  enough to rule out a harm as large as A10's +0.005 margin, not to detect a gain of 0.001.
+- **Power, stated in advance:** A10's per-fixture SD of about 0.115 is a conservative stand-in. About 1,600
+  eligible primary records by 2027-05-31 (seven divisions, winter breaks allowed for) give an SE of about 0.0029.
+  That is enough to rule out a harm as large as A10's +0.005 margin only if the paired SD is well below the stand-in.
+  Not enough to detect a gain of 0.001; an inconclusive result is a likely outcome and is reported as such.
 - **Rule:**
   - **S2 not worse under the xG stage** if the upper bound is below +0.003;
   - **S2 worse** if the lower bound is above 0;
@@ -987,10 +996,10 @@ under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
   own amendment, written before the season it would apply to.
 - **Secondary, never decisive:**
   - S2 − D0 (a live replication of TS and S2PL);
-  - each division;
+  - each division, and the secondary set (D1, I1, SP1, F1) on its own and pooled with the primary set;
   - English against continental divisions;
   - records where both teams' latest match is in `results_through`;
   - the first 56 days after A16's first record.
 - **Ledger:** family S2ML.
-  - Test: the eleven divisions' 2026-27 records from the first record to 2027-05-31, reserved, quota 1.
+  - Test: the seven primary divisions' 2026-27 records from the first record to 2027-05-31, reserved, quota 1.
   - Training: each division's 2015-16 → 2025-26 history, and its 2026-27 matches before the first record.
