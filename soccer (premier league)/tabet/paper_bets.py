@@ -9,6 +9,15 @@ The rule, fixed before gameweek 12 (user's choice, 2026-11-22):
   * the stake is 10% of the bankroll at the moment the record was logged, counting only bets settled by
     then (kickoff + 2 h). The bankroll starts at $100. Bets logged before any of them settle share the
     same base, so a full gameweek stakes about 10 x 10%.
+A second tracker, quarter Kelly (user's choice, 2026-12-04, written before any gameweek-15 record):
+  * from gameweek 15, same records, same Pinnacle price, same settling and the same $100 start, in its own
+    bankroll (site/data/paper-bets-kelly.json);
+  * for each result, edge = (our chance x price) - 1, from pE (p0 if no pE). Bet only on the result with the
+    largest edge, and only if that edge is above 0; otherwise no bet;
+  * the stake is a quarter of the Kelly fraction, 0.25 x edge / (price - 1), of the bankroll at the moment the
+    record was logged (settled bets only), as in the first tracker.
+  Chosen after a backtest of eight staking rules on 2022-26 (all lost money; quarter Kelly on the lineup
+  model lost 2.2% per dollar staked), so its backtest number is flattered; the live record is the test.
 Pinnacle's own prices live in the private odds bucket (amendment A8); this file publishes only the one
 price each bet was struck at, by the user's decision of 2026-11-22.
 """
@@ -22,8 +31,10 @@ from pathlib import Path
 import pandas as pd
 
 START, FRACTION, FIRST_GW = 100.0, 0.10, 12
+KELLY, KELLY_FIRST_GW = 0.25, 15
 SETTLE = pd.Timedelta(hours=2)
 OUT = Path(__file__).resolve().parent.parent.parent / "site" / "data" / "paper-bets.json"
+KELLY_OUT_NAME = "paper-bets-kelly.json"
 PICK = ("H", "D", "A")
 
 
@@ -92,11 +103,28 @@ def build(logged: dict, odds_log: pd.DataFrame, results: dict, names: dict, get=
         bets.append({"fixture": int(fx), "gameweek": int(r["gameweek"]), "kickoff": r["kickoff_utc"],
                      "logged": r["logged_utc"], "home": names.get(r["home_id"], r["home_id"]),
                      "away": names.get(r["away_id"], r["away_id"]), "forecast": key, "pick": PICK[i],
-                     "p_pick": round(p[i], 4), "odds": odds, "result": results.get(int(fx))})
+                     "p_pick": round(p[i], 4), "p": [round(x, 4) for x in p], "odds": odds,
+                     "result": results.get(int(fx))})
+    kelly = [kelly_bet(dict(b)) for b in bets if b["gameweek"] >= KELLY_FIRST_GW]
     data = {"first_gameweek": FIRST_GW, **settle(bets)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    kd = {"first_gameweek": KELLY_FIRST_GW, "rule": "quarter Kelly", **settle(kelly), "fraction": KELLY}
+    (out.parent / KELLY_OUT_NAME).write_text(json.dumps(kd, separators=(",", ":")) + "\n")
     return data
+
+
+def kelly_bet(b: dict, k: float = KELLY) -> dict:
+    """Quarter-Kelly version of a tracker bet: the result with the largest positive edge, staked at
+    k x edge / (price - 1) of the bankroll; no positive edge -> no bet (pick None)."""
+    if b["odds"] is None:
+        return b
+    edge = [b["p"][j] * b["odds"][j] - 1 for j in range(3)]
+    j = max(range(3), key=lambda x: edge[x])
+    if edge[j] <= 0:
+        return {**b, "pick": None, "p_pick": None, "edge": round(edge[j], 4), "stake_fraction": 0.0}
+    return {**b, "pick": PICK[j], "p_pick": b["p"][j], "edge": round(edge[j], 4),
+            "stake_fraction": round(k * edge[j] / (b["odds"][j] - 1), 5)}
 
 
 def settle(bets: list[dict], start: float = START, fraction: float = FRACTION) -> dict:
@@ -111,12 +139,15 @@ def settle(bets: list[dict], start: float = START, fraction: float = FRACTION) -
         if b["odds"] is None:
             b.update(status="no price", stake=None, pnl=None)
             continue
+        if b.get("pick") is None:          # quarter Kelly: no result with a positive edge
+            b.update(status="no edge", stake=None, pnl=None)
+            continue
         due = [x for j, x in enumerate(bets[:k]) if x["status"] in ("won", "lost", "pending") and due_at[j] <= placed[k]]
         if blocked or any(x["status"] == "pending" for x in due):
             b.update(status="pending", stake=None, pnl=None)
             blocked = True
             continue
-        stake = round(fraction * (start + sum(x["pnl"] for x in due)), 2)
+        stake = round(b.get("stake_fraction", fraction) * (start + sum(x["pnl"] for x in due)), 2)
         b["stake"] = stake
         if b["result"] is None:
             b.update(status="pending", pnl=None)
