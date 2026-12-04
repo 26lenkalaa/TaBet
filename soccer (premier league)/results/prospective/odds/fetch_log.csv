@@ -504,3 +504,4 @@ retrieved_utc,status,sha256,changed,raw_file,n_rows,n_e0,n_e0_upcoming,n_unmatch
 2026-12-04T09:30:50+00:00,ok,93a9b185e464fbb4d9decdf008f850285eb73aa7c9c95c8df73317505fea067b,False,,43,10,0,0,"Tue, 01 Dec 2026 10:38:29 GMT",
 2026-12-04T13:03:02+00:00,ok,93a9b185e464fbb4d9decdf008f850285eb73aa7c9c95c8df73317505fea067b,False,,43,10,0,0,"Tue, 01 Dec 2026 10:38:29 GMT",
 2026-12-04T14:00:51+00:00,ok,93a9b185e464fbb4d9decdf008f850285eb73aa7c9c95c8df73317505fea067b,False,,43,10,0,0,"Tue, 01 Dec 2026 10:38:29 GMT",
+2026-12-04T15:00:51+00:00,ok,1b7ac354ded247bdbdd955cd8e94749faaa1fdc9e94975df0871c97d680dbf11,True,results/prospective/odds/raw/20261204T150051Z_fixtures.csv.gz,164,10,10,0,"Fri, 04 Dec 2026 14:39:27 GMT",
