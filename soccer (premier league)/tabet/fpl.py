@@ -120,6 +120,15 @@ def _join_matches(fx: pd.DataFrame, matches: pd.DataFrame, season: str) -> pd.Da
         raise FplError(f"{season}: {unmatched.sum()} finished FPL fixtures not in match table")
     j = j[j["finished"] & j["match_id"].notna()]
     bad = (j["team_h_score"] != j["home_goals"]) | (j["team_a_score"] != j["away_goals"])
+    if bad.any() and "kickoff_time" in j:
+        # A just-played match whose score one source is still correcting: the results file stays the
+        # record of the score (FPL is only used for who played), so warn and carry on. Older ones still stop.
+        age = pd.Timestamp.now(tz="UTC") - pd.to_datetime(j["kickoff_time"], utc=True, format="ISO8601", errors="coerce")
+        lag = bad & (age <= RESULT_LAG)
+        if lag.any():
+            print(f"fpl: {season}: FPL score differs from the results file for recent match(es) "
+                  f"{list(j.loc[lag, 'match_id'])}; results file kept", file=sys.stderr)
+            bad &= ~lag
     if bad.any():
         raise FplError(f"{season}: FPL score disagrees for {list(j.loc[bad, 'match_id'][:5])}")
     return j
