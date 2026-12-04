@@ -155,7 +155,3 @@ Commits by "github-actions[bot]" are the automated jobs.
     logger with its odds archive, the paper-betting trackers and the weekly digest.
   - The shared backend (`backend/`, `api/`) and its Supabase database.
   - The soccer pages' data and content.
-
-AI coding assistants were used across the repository, and the git history shows them: commits co-authored
-by Claude Code in the Premier League project, and commits by Codex in the NFL project. The designs, decisions
-and reviews were the team's.
