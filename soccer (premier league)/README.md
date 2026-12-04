@@ -22,10 +22,38 @@ the betting market.
 > **Not a betting tool.** TaBet measures how far a transparent statistical model is from the market.
 > It doesn't recommend bets, and so far it doesn't beat the market.
 
+
+## What we found
+
+**TaBet's lineup model gets within 0.008 log-loss of Pinnacle's closing odds**, measured on 760 matches
+from 2024-26. Pinnacle is the sharpest market in sport, and the 0.008 is half the gap of a standard
+results-only model. On the half of matches where the market's price barely moves before kickoff, TaBet is
+**level with the closing odds** (+0.003, 95% interval −0.010 to +0.015; 675 of 1,350 matches, 2022-26). Almost all of the
+remaining gap sits in matches the market re-prices sharply, around absences, star players missing and
+squad rotation: the top 10% of those matches alone hold 37% of it.
+
+Along the way we built and tested **15 model designs and more than 15 feature ideas**:
+- Every idea was pre-registered, and each test season was protected by a data ledger.
+- **What worked:**
+  - opponent-adjusted xG, which helps in every season;
+  - the starting XI;
+  - score-driven dynamic ratings ("S2"), which beat Dixon-Coles in two separate pre-registered tests:
+    13 leagues (44,352 matches) and untouched Premier League seasons.
+- **What didn't:**
+  - neural networks, gradient boosting, Bayesian and bivariate-Poisson variants;
+  - goalkeepers, fatigue, manager changes and a dozen more. All were reported with their numbers, not
+    buried.
+- **Still running:** since gameweek 10 of 2026-27, every forecast has been logged live before kickoff
+  and never changed. That record now carries three open tests:
+  - S2 as the model's base;
+  - a penalty for much weaker line-ups;
+  - S2 across 11 more European divisions.
+
 ---
 
 ## Contents
 
+0. [What we found](#what-we-found)
 1. [The idea in plain words](#1-the-idea-in-plain-words)
 2. [How a forecast is made](#2-how-a-forecast-is-made)
 3. [Results so far](#3-results-so-far)
@@ -106,6 +134,30 @@ over hundreds of matches.
 ## 3. Results so far
 
 All numbers are out-of-sample: each forecast was made with only earlier data.
+
+**Every model we built (15 designs)**, each scored out-of-sample against the model it extends:
+
+| # | Model | What it is | Verdict |
+|---|---|---|---|
+| 1 | **Dixon-Coles (V0)** | team attack/defence ratings fitted on scores, with time decay | **Deployed** as the base |
+| 2 | **Adjusted xG (V1x, p0)** | a second stage adding opponent-adjusted xG strength | **Deployed:** better in every season |
+| 3 | **Lineup model (V2x, pE, pK)** | adds the strength of the starting XI (predicted the day before, confirmed at kickoff) | **Deployed:** the live forecast |
+| 4 | **Score-driven ratings (S2)** | ratings nudged after every result instead of refitted | **Passed two pre-registered tests;** live trial as the base |
+| 5 | **Weaker-XI penalty (pKN, pEN)** | extra cost when a side fields a much weaker XI | **Live trial** (A15) |
+| 6 | **Defensive XI (pKD)** | the opponent's defensive line-up strength | Not confirmed (−0.0003); logged live for description |
+| 7 | **Bivariate Poisson (pBP)** | correlated goal counts for more realistic draws | No gain; logged live as a secondary check |
+| 8 | Bayesian Dixon-Coles | the base model with full uncertainty | No gain |
+| 9 | Elo blend | Elo ratings mixed into the base | No gain |
+| 10 | Neural-network stage 2 | a neural network in place of the linear stage | Closed (+0.0002) |
+| 11 | Gradient-boosted stage 2 | boosted trees in place of the linear stage | Closed |
+| 12 | Direct outcome model | predicting home/draw/away directly instead of goals | No gain |
+| 13 | Calibration layer | re-mapping the final probabilities | No gain |
+| 14 | Team-specific rating speeds | each team's ratings move at their own pace | No gain |
+| 15 | All-competition ratings | ratings that also learn from cup and European games | Promising on development data; not confirmed on the sealed test (−0.0003) |
+
+The feature ideas tested on top of these (goalkeepers, fatigue, manager changes, promoted-team priors,
+new signings, playing style, match statistics, table stakes and more) are listed below under "Ideas
+tested and dropped".
 
 **Models, 2024-25 and 2025-26 (760 matches):**
 
