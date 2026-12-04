@@ -191,6 +191,16 @@ amendment `results/prospective/log.jsonl` was empty.
   file updates about once a round, so on its own it can't give a market snapshot at our forecast time.
   The key was added as a repository secret the same day. The first A6 run (20:13 UTC) worked: the
   results file reached 100 matches and the first fixtures.csv copy was saved.
+- **2026-12-04: seven logger runs failed (10:00–12:30 UTC); Chelsea v Liverpool has no primary record.**
+  FPL marked Tottenham v Fulham (fixture 130, played 2026-12-03 20:00 UTC) finished at about 10:00, before
+  football-data published its result. The FPL loader stopped every run with "1 finished FPL fixtures not in
+  match table" until the result appeared; runs succeeded again from 13:00. The external trigger fired
+  throughout. Fixture 134 (Chelsea v Liverpool, kickoff 2026-12-05 12:30) missed its 24–26 h window
+  (10:30–12:30); its 26 h fallback record (logged 05:00) is scored under A4's rule. Not backfilled. Fix
+  (engineering only; no model, feature or rule change): a finished FPL fixture that kicked off within the
+  last 4 days and is not yet in the results file is skipped with a warning, so the run treats it as not yet
+  played, as the results-based stages already do. Older mismatches and the archive seasons still stop the
+  run (`tabet.fpl.RESULT_LAG`).
 
 ## Amendment A3 (2026-11-05, before any record was logged)
 

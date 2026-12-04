@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import ssl
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -95,12 +96,26 @@ def fetch_live_season(season: str, raw_dir: Path = RAW_DIR, refresh: bool = True
     return d
 
 
+RESULT_LAG = pd.Timedelta(days=4)   # how long a finished FPL fixture may wait for football-data's result
+
+
 def _join_matches(fx: pd.DataFrame, matches: pd.DataFrame, season: str) -> pd.DataFrame:
     """fx has fpl fixture id + team_h/team_a canonical ids -> add match_id."""
     ours = matches.loc[matches["season"] == season,
                        ["match_id", "home_id", "away_id", "kickoff_utc", "home_goals", "away_goals"]]
     j = fx.merge(ours, on=["home_id", "away_id"], how="left", validate="one_to_one")
     unmatched = j["match_id"].isna() & j["finished"]
+    if unmatched.any() and "kickoff_time" in j:
+        # Live season only: FPL can mark a match finished hours before football-data publishes its result
+        # (2026-12-04, Tottenham v Fulham, 7 failed logger runs). A recent match not yet in the results file is
+        # treated as not yet played, exactly as the results-based models already treat it; anything older
+        # still stops the run.
+        age = pd.Timestamp.now(tz="UTC") - pd.to_datetime(j["kickoff_time"], utc=True, format="ISO8601", errors="coerce")
+        lag = unmatched & (age <= RESULT_LAG)
+        if lag.any():
+            print(f"fpl: {season}: {int(lag.sum())} finished FPL fixture(s) not yet in the results file, skipped: "
+                  f"{sorted(int(x) for x in j.loc[lag, 'fixture'])}", file=sys.stderr)
+            unmatched &= ~lag
     if unmatched.any():
         raise FplError(f"{season}: {unmatched.sum()} finished FPL fixtures not in match table")
     j = j[j["finished"] & j["match_id"].notna()]
