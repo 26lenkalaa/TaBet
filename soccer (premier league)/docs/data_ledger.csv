@@ -340,25 +340,3 @@ E0,2028-29,2028-29,F8,test,reserved,5,PROSPECTIVE_PROTOCOL amendment A14,opponen
 E0,2022-23,2025-26,MG,development,spent,1,docs/MARKET_GAP_RESEARCH.md,market-gap diagnostics and LM2/DR1 development (descriptive; seasons already spent; odds used only to group matches)
 E0,2027-28,2027-28,C1,test,reserved,5,PROSPECTIVE_PROTOCOL amendment A15,nonlinear weaker-XI penalty in the kickoff records: pKN - pK decided at the end of this season; closed set shared by S2SH SC S2C F8 C1 (quota 5; A15)
 E0,2028-29,2028-29,C1,test,reserved,5,PROSPECTIVE_PROTOCOL amendment A15,nonlinear weaker-XI penalty: the one pre-set extension; closed set shared by S2SH SC S2C F8 C1 (quota 5; A15)
-E1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-E2,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-E3,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-SC0,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-D1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-I1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-SP1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-F1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-N1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-B1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-P1,2026-27,2026-27,S2ML,test,reserved,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: m0S2 - m0 on records logged from the first A16 record to 2027-05-31; scored once
-E1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-E2,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-E3,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-SC0,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-D1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-I1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-SP1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-F1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-N1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-B1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
-P1,2015-16,2025-26,S2ML,training,spent,1,PROSPECTIVE_PROTOCOL amendment A16,multi-league shadow: S2 static fit and D0/xG history (training only; never scored)
