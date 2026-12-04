@@ -53,7 +53,8 @@ Along the way we built and tested **15 model designs and more than 15 feature id
 
 ## Contents
 
-0. [What we found](#what-we-found)
+Start with [What we found](#what-we-found), then:
+
 1. [The idea in plain words](#1-the-idea-in-plain-words)
 2. [How a forecast is made](#2-how-a-forecast-is-made)
 3. [Results so far](#3-results-so-far)

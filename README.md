@@ -51,55 +51,65 @@ Also at the top level: `api/index.mjs` (the Vercel entry point for the backend's
 ## The four projects
 
 Each sport is its own project, with its own model, data and tests, sharing one website and one backend.
-They follow the same ground rules: forecasts use only information available before kickoff, the betting
-market is a benchmark and never a model input, and each model is scored with a walk-forward backtest.
+They follow the same ground rules:
+- forecasts use only information available before the game;
+- the betting market is a benchmark, never a model input;
+- each model is scored on games it hadn't seen.
 
-**NFL** (`Football/`). Forecasts regular-season winners with a results-only Elo model and home advantage,
-from nflverse game data. A backtest replays each season and compares the model with historical moneylines
-on the same games. The site's NFL page lets you browse upcoming forecasts and past backtests, filter by
-team and compare with the market. Pure Python, no third-party packages.
+None of the four beats the market yet, and each says so on its page.
 
-**NBA** (`basketball/`). Three models built in stages:
-- Elo (v1);
-- efficiency ratings (v2);
-- a situational model (v3) that adds rest, back-to-backs and travel, now the default.
+**NFL** (`Football/`):
+- **Model:** forecasts regular-season winners with Elo ratings and a home-field adjustment, from nflverse
+  game data. It uses fixed starter settings, not tuned ones.
+- **Backtest:** each date is predicted before any of its results are used, so nothing leaks.
+- **Result:** on the 2025 regular season (271 games), Elo scored a Brier score of 0.2295 against the moneylines' 0.2121
+  (lower is better). One season, so no claim of an edge.
+- **Site:** the NFL page shows upcoming forecasts and each season's track record against the market,
+  filterable by team.
+- **Code:** pure Python with no third-party packages, plus unit tests.
 
-Each is graded against the betting market in a backtest. The rest of the project:
-- a SQLite database of teams, games, odds and predictions, and a FastAPI app (`/games`, `/predict`,
-  `/backtest/summary`, `/odds/latest`);
-- live lines from The Odds API, saved four times a day;
-- over/under picks;
-- a daily site refresh;
-- a game detail panel showing the NBA's official injury report.
+**NBA** (`basketball/`):
+- **Models,** built in stages and each graded against the betting market in a backtest:
+  - Elo (v1);
+  - efficiency ratings (v2);
+  - a situational model (v3, the default) that adds rest, back-to-backs and travel.
+- **Result:** on 2025-26 (1,316 games), the model scored a Brier score of 0.2076 against the market's 0.1999. Its over/under picks hit
+  660 of 1,306 (50.5%).
+- **Engineering:**
+  - fetchers for games, schedules and odds, and data cleaning with tests;
+  - a SQLite database, and a FastAPI app (`/games`, `/predict`, `/backtest/summary`, `/odds/latest`);
+  - live lines from The Odds API saved four times a day, and a daily site refresh.
+- **Site:** the NBA page shows forecasts next to the market, over/under picks, and a game panel with the
+  NBA's official injury report.
 
-**Rugby** (`rugby/`). Men's international rugby union from API-Rugby. Each nation gets a points rating
-that moves after every test. That gives win, draw and loss chances and a predicted score, compared with
-the market where odds exist. Tuned on 2022-23 and checked on 2024, which it never saw: it picked the winner in 75% of
-tests. The site's rugby page has a match predictor for any two nations, team rankings, the backtest and
-calibration, refreshed daily.
+**Rugby** (`rugby/`):
+- **Model:** men's international rugby union from API-Rugby. Each nation has a points rating that moves after
+  every test. That gives win, draw and loss chances and a predicted score.
+- **Tuning:** settings were tuned on 2022-23 and checked on 2024, which they never saw (75% of 2024 winners right).
+- **Result:** across the 303 scored tests from 2022-24, it picked the winner 72% of the time (log-loss 0.605),
+  with an average error of 15 points on the margin. The market comparison has no games with odds yet.
+- **Site:** the rugby page has a match predictor for any two nations, rankings, the backtest and a
+  calibration chart, refreshed daily by its own workflow.
 
-**Premier League** (`soccer (premier league)/`). Home/draw/away forecasts for every match, built in layers:
-- **The model:** a Dixon-Coles team-strength model, plus opponent-adjusted xG, plus the starting XI.
-  - The XI comes from two predicted-lineup sources the day before (Fantasy Football Scout and RotoWire), and the confirmed XI just before kickoff.
-  - On 2024-26, the confirmed-lineup version trails Pinnacle's closing odds by about 0.008 log-loss, half the gap of a results-only model. The closing odds are the hardest benchmark in sport forecasting.
-- **A live, tamper-proof record:**
-  - Since gameweek 10 of 2026-27, a logger on GitHub Actions saves forecasts every 30 minutes: 24 hours before each kickoff, and again with confirmed lineups minutes before it. Records are never edited.
-  - It archives the market's odds at the same moment, and alerts by GitHub issue on any failure.
-  - Edge-case tests cover late or corrected results and outages.
-- **Research run like a study:**
-  - Every idea is pre-registered (design committed before the test). Over 20 tests so far, most honestly reported as failures.
-  - A data ledger stops any test season being reused.
-  - Score-driven dynamic ratings ("S2") passed two separate tests and are now being tested live as the model's base, in the Premier League and across 11 other European divisions.
-  - A market-gap study traced where the model loses to the bookmakers: matches where the market's price moves a lot, usually around absences and squad rotation.
-- **On the site:**
-  - a home page with live scores;
-  - a match explorer covering every match since 2022-23, with forecasts, odds, predicted vs actual lineups and goal timelines;
-  - a plain-language notebook, and a research page with every test and its 95% interval;
-  - two paper-betting trackers;
-  - a weekly email digest.
-- **Under the hood:** about 290 automated tests, and a shared Express and Supabase backend that serves the season data.
-
-Details are in its [README](<soccer (premier league)/README.md>).
+**Premier League** (`soccer (premier league)/`):
+- **Model:** Dixon-Coles team ratings, plus opponent-adjusted xG, plus the starting XI. The XI comes from
+  Fantasy Football Scout and RotoWire the day before, and the confirmed XI just before kickoff.
+- **Result:** on 2024-26 (760 matches), the lineup version trails Pinnacle's closing odds by 0.008 log-loss,
+  about half the gap of a results-only model. On the half of matches where the price barely moves, it is
+  level with the closing odds (2022-26).
+- **Research:**
+  - 15 model designs and more than 15 feature ideas were tested, each pre-registered, with a data ledger
+    so test seasons aren't reused.
+  - Most ideas failed and are reported with their numbers.
+  - One model, score-driven ratings ("S2"), passed two tests and is on live trial.
+- **Live record:** since gameweek 10 of 2026-27, a GitHub Actions logger runs every 30 minutes.
+  - It saves forecasts 24 hours before kickoff and again with confirmed lineups, into append-only logs.
+  - It archives the market's odds at the same moment, and opens an issue if a run fails or a match is missed.
+  - It also logs S2 across 11 other European divisions.
+- **Site:** live scores on the home page, a plain-language notebook, a research page with every test and
+  its 95% interval, two paper-betting trackers and a weekly email digest.
+- **Engineering:** about 290 tests, and the shared backend (Express and Supabase) that serves the season data.
+- More detail is in its [README](<soccer (premier league)/README.md>).
 
 ## Working on it
 
@@ -121,20 +131,31 @@ Who built what, from the git history (`git log --format='%an' -- <folder>`) and 
 Commits by "github-actions[bot]" are the automated jobs.
 
 - **Adarsh Yhenishetty: NFL.**
-  - The NFL project: data loading and validation, the Elo model, the moneyline backtest and the command-line tool.
-  - The site's NFL page and its data export.
-  - Unified the shared site header and theme across the sports pages.
-- **Breno Moraes: NBA.**
-  - The basketball project end to end: the game, schedule and odds fetchers, data cleaning and the SQLite database.
-  - Three models (Elo, efficiency ratings, situational) and the market backtest.
-  - The FastAPI app.
-  - Live odds from The Odds API on a schedule, over/under picks, the daily site-data refresh, and the game panel with the NBA's injury report.
+  - The NFL project: data loading and validation, the Elo model, the leak-free moneyline backtest and the
+    command-line tool.
+  - The NFL page's first version and its data export.
+  - The first shared site header and theme.
+- **Breno Moraes: NBA.** The basketball project end to end, built over three weeks:
+  - fetchers for games, schedules and odds, and data cleaning;
+  - the SQLite database;
+  - three models (Elo, efficiency ratings, situational) and their market backtest;
+  - the FastAPI app;
+  - scheduled live odds, over/under picks, the daily site-data refresh, and the injury-report game panel.
 - **Sebastian: rugby and site design.**
-  - The rugby project: the API-Rugby data probe and download, the ratings model, the backtest, the daily workflow and the rugby page with its match predictor.
-  - The home-page redesign (sport tabs, search, team colours).
-  - The new Matches page and shared header.
-  - The redesign of the Research, How it works, NFL and NBA pages.
+  - **Rugby:** the API-Rugby data probe and download, the ratings model with its tuning and held-out check,
+    the backtest, the daily workflow, and the rugby page with its match predictor.
+  - **Shared design:** the redesigned home page (sport tabs, search, team colours) and the shared
+    design system used by every page (`site.css`, `shell.js`).
+  - **Matches page redesign:** a finder by season, team and gameweek, and views that switch from upcoming to
+    live to full time.
+  - **Page rebuilds and restyling:** rebuilt the NFL and NBA pages (team-coloured game cards, upcoming
+    games, track record against the market), and restyled the Research and How it works pages.
 - **Abhinav Lenkala: Premier League and shared infrastructure.**
-  - The Premier League project: the model, the data pipeline, the pre-registered experiments, and the live forecast logger with its odds archive and weekly digest.
+  - The Premier League project: the models, the data pipeline, the pre-registered experiments, the live
+    logger with its odds archive, the paper-betting trackers and the weekly digest.
   - The shared backend (`backend/`, `api/`) and its Supabase database.
-  - The soccer pages of the site.
+  - The soccer pages' data and content.
+
+AI coding assistants were used across the repository, and the git history shows them: commits co-authored
+by Claude Code in the Premier League project, and commits by Codex in the NFL project. The designs, decisions
+and reviews were the team's.
