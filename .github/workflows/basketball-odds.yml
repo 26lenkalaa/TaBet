@@ -1,0 +1,59 @@
+name: Basketball live odds
+
+# Saves the NBA lines on offer (The Odds API: moneylines, spreads, totals from US bookmakers) four times
+# a day, so basketball/src/api can show the market next to the model and lines can be followed as they
+# move toward tip-off.
+#
+#     Copy the latest to your machine, for free, with:
+#     python3 basketball/src/ingest/fetch_live_odds.py --from-bucket
+#
+# Secrets: BASKETBALL_ODDS_API_KEY (its own key, so this job never uses up the credits the soccer
+# forecast log relies on), plus the SUPABASE_URL and SUPABASE_SECRET_KEY the soccer jobs already use.
+# Without BASKETBALL_ODDS_API_KEY the run does nothing and says so.
+on:
+  schedule:
+    - cron: "41 15,19,22 * * *"   # 15:41, 19:41, 22:41 UTC: morning, afternoon, just before the first tip-offs
+    - cron: "11 0 * * *"          # 00:11 UTC: before the late (West Coast) games
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: basketball-odds
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ODDS_API_KEY: ${{ secrets.BASKETBALL_ODDS_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - name: Check the key is set
+        id: key
+        run: |
+          if [ -z "$ODDS_API_KEY" ]; then
+            echo "BASKETBALL_ODDS_API_KEY is not set, so there is nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "set=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "set=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.set == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.set == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: basketball/requirements.txt
+      - if: steps.key.outputs.set == 'true'
+        run: pip install -r basketball/requirements.txt
+      - name: Fetch and save the odds
+        if: steps.key.outputs.set == 'true'
+        run: |
+          set -o pipefail   # a failed fetch must fail the run, even through tee
+          python3 basketball/src/ingest/fetch_live_odds.py --upload | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,77 @@
+/* NBA page only: the game panel (nba-game.js) and the clickable game cards. Loaded after sport.css. */
+.gcard.click { cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.gcard.click:hover { border-color: #C2531B; box-shadow: 0 8px 22px rgba(0,0,0,.08); transform: translateY(-1px); }
+.gcard.click:focus-visible { outline: 3px solid #C2531B; outline-offset: 2px; }
+.gcard .more { font-size: 13px; font-weight: 600; color: var(--ink); }
+.feat .details { align-self: flex-start; border: 0; border-radius: 999px; padding: 10px 16px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.feat .details:hover { background: #FFE27A; }
+
+dialog.nbag { width: min(920px, calc(100% - 24px)); max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--bg, #F6F4EF); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: auto; }
+dialog.nbag::backdrop { background: rgba(10, 14, 20, .6); }
+.nbag-top { position: sticky; top: 0; z-index: 1; display: flex; flex-direction: column; gap: 18px; padding: 22px 26px 24px; background: var(--dark); color: #fff;
+  border-top: 6px solid; border-image: linear-gradient(90deg, var(--hc) 50%, var(--ac) 50%) 1; }
+.nbag-top .row1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; color: var(--dark-muted); }
+.nbag-top .row1 h2 { margin: 0; font-size: 18px; color: #fff; }
+.nbag-top .row1 span { flex: 1; }
+.nbag-close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; }
+.nbag-close:hover, .nbag-close:focus-visible { background: rgba(255,255,255,.25); }
+.nbag-top .side .team { font-size: 20px; }
+.nbag-top .side .pct { font-size: 22px; }
+.nbag-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 26px; }
+.nbag-sec { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.nbag-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.nbag-h h3 { margin: 0; font-size: 17px; }
+.nbag-sec h4 { margin: 4px 0 0; font-size: 14px; }
+.nbag-sec .note, .nbag-h .note { font-size: 13px; color: var(--muted); font-weight: 400; }
+.nbag-sec p { margin: 0; }
+.nbag-verdict { font-size: 15px; font-weight: 600; }
+.nbag-verdict.won { color: #1F7A45; }
+.nbag-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
+.nbag-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg, #F6F4EF); }
+.nbag-tile .k { font-size: 12px; color: var(--muted); }
+.nbag-tile .v { font-size: 17px; font-weight: 700; }
+.nbag-tile .s { font-size: 12px; color: var(--muted); }
+
+.nbag-why { display: flex; flex-direction: column; gap: 10px; }
+.nbag-why .row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 76px; align-items: center; gap: 12px; }
+.nbag-why .lbl { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+.nbag-why .lbl span { font-size: 12px; color: var(--muted); }
+.nbag-why .bar { position: relative; height: 12px; border-radius: 6px; background: var(--bg, #F6F4EF); }
+.nbag-why .bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--line); }
+.nbag-why .bar span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.nbag-why .val { font-family: var(--px); font-size: 12px; text-align: right; white-space: nowrap; }
+.nbag-why .total { padding-top: 10px; border-top: 1px solid var(--line); }
+
+.nbag-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nbag-table caption { text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 6px; }
+.nbag-table th, .nbag-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.nbag-table th:first-child { text-align: left; white-space: normal; }
+.nbag-table thead th { font-size: 13px; }
+.nbag-table thead th .badge { margin-right: 6px; vertical-align: middle; }
+.nbag-table tbody th { font-weight: 600; }
+.nbag-table tbody th span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.nbag-table td small { color: var(--muted); }
+.nbag-table td.best { font-weight: 700; }
+
+.nbag-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.nbag-form > b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.nbag-form ol, .nbag-h2h, .nbag-inj { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.nbag-form li, .nbag-h2h li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 64px; align-items: center; gap: 8px; }
+.nbag-h2h li { grid-template-columns: 90px minmax(0, 1fr) auto auto; }
+.nbag-form .sc, .nbag-h2h .sc { font-family: var(--px); font-size: 11px; }
+.nbag-form li .note { text-align: right; }
+.wl { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; }
+.wl.w { background: #2EA062; } .wl.l { background: #B33A3A; }
+.nbag-inj li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.nbag-inj .note { flex-basis: 100%; padding-left: 2px; }
+.nbag-inj .st { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg, #F6F4EF); color: var(--muted); }
+.nbag-inj .st.out { background: #B33A3A; color: #fff; }
+.nbag-inj .st.doubtful { background: #D9792B; color: #fff; }
+.nbag-inj .st.questionable { background: #F2C94C; color: #3A2E00; }
+.nbag-inj .st.probable { background: #CDEBD8; color: #1F5A35; }
+@media (max-width: 640px) {
+  .nbag-top { padding: 18px 16px 20px; }
+  .nbag-body { padding: 14px 12px 20px; }
+  .nbag-why .row { grid-template-columns: minmax(0, 1fr) 70px; }
+  .nbag-why .bar { grid-column: 1 / -1; grid-row: 2; }
+}
