@@ -5,43 +5,52 @@
 # schedule have to be downloaded from a home connection. The "Basketball site data" workflow then uses
 # what this script commits to refresh the odds and over/under picks before tip-off.
 #
-# It works in its own copy of main (a git worktree next to this repository, ../TaBet-site-data by
-# default), so whatever branch or unfinished work you have open here is never touched.
+# Everything lives in ~/.tabet-nba (set TABET_HOME to move it), outside Documents: macOS does not let
+# scheduled background jobs into Documents, Desktop or Downloads. install_daily_refresh.sh sets it up:
 #
-#   basketball/scripts/refresh_site.sh             # download, rebuild, commit and push to main
-#   basketball/scripts/refresh_site.sh --no-push   # everything except the commit and push (a dry run)
-#   basketball/scripts/install_daily_refresh.sh    # run it every day automatically (see that file)
+#   ~/.tabet-nba/TaBet/          its own clone of the repository, reset to the latest main on every run
+#   ~/.tabet-nba/venv/           its own Python with basketball/requirements.txt
+#   ~/.tabet-nba/.env            a copy of basketball/.env (SUPABASE_URL, SUPABASE_SECRET_KEY), readable by you only
+#   ~/.tabet-nba/refresh_site.sh this script
 #
-# Needs basketball/.env in this repository (SUPABASE_URL, SUPABASE_SECRET_KEY: the odds and pick ledger
-# bucket) and push access to main. Set PYTHON to choose the Python (default: ../.venv/bin/python3 if it
-# exists, else python3) and TABET_DATA_DIR to move the worktree.
+# Your own clone of the repository, its branches and unfinished work are never touched.
+#
+#   ~/.tabet-nba/refresh_site.sh             # download, rebuild, commit and push to main
+#   ~/.tabet-nba/refresh_site.sh --no-push   # everything except the commit and push (a dry run)
 set -euo pipefail
 
 PUSH=1
 [[ "${1:-}" == "--no-push" ]] && PUSH=0
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DATA="${TABET_DATA_DIR:-$(dirname "$REPO")/TaBet-site-data}"
-if [[ -z "${PYTHON:-}" ]]; then
-  if [[ -x "$(dirname "$REPO")/.venv/bin/python3" ]]; then PYTHON="$(dirname "$REPO")/.venv/bin/python3"; else PYTHON=python3; fi
-fi
+HOME_DIR="${TABET_HOME:-$HOME/.tabet-nba}"
+CLONE="$HOME_DIR/TaBet"
+PYTHON="$HOME_DIR/venv/bin/python3"
+REPO_URL="${TABET_REPO_URL:-https://github.com/26lenkalaa/TaBet.git}"
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 
-if [[ ! -f "$REPO/basketball/.env" ]]; then
-  echo "Missing $REPO/basketball/.env (copy basketball/.env.example and fill in the Supabase values)." >&2
-  exit 1
-fi
+for need in "$HOME_DIR/.env" "$PYTHON"; do
+  if [[ ! -e "$need" ]]; then
+    echo "Missing $need: run basketball/scripts/install_daily_refresh.sh from the repository first." >&2
+    exit 1
+  fi
+done
 
-# 1. A clean copy of the latest main, kept only for this job.
-git -C "$REPO" fetch --quiet origin main
-if [[ ! -d "$DATA/.git" && ! -f "$DATA/.git" ]]; then
-  log "Creating the data worktree at $DATA"
-  git -C "$REPO" worktree add --detach "$DATA" origin/main
+# 1. Its own clone, at the latest main.
+if [[ ! -d "$CLONE/.git" ]]; then
+  log "Cloning $REPO_URL into $CLONE"
+  git clone --quiet "$REPO_URL" "$CLONE"
 fi
-cd "$DATA"
+cd "$CLONE"
+git fetch --quiet origin main
 git checkout --quiet --detach origin/main
-git reset --quiet --hard origin/main          # this worktree belongs to the script: start from main every day
-ln -sf "$REPO/basketball/.env" basketball/.env
+git reset --quiet --hard origin/main          # this clone belongs to the script: start from main every run
+ln -sf "$HOME_DIR/.env" basketball/.env
+# Keep the Python packages in step with main's requirements.
+if ! cmp -s basketball/requirements.txt "$HOME_DIR/requirements.installed"; then
+  log "Installing the Python packages"
+  "$PYTHON" -m pip install --quiet -r basketball/requirements.txt
+  cp basketball/requirements.txt "$HOME_DIR/requirements.installed"
+fi
 
 # 2. Download from NBA.com, rebuild, export.
 season="$(cd basketball && "$PYTHON" -c 'from src.ingest.fetch_games import current_season; print(current_season())')"
