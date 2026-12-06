@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | [Notebook](https://ta-bet-ml-model-edition.vercel.app/notebook.html) | How the Premier League model works, in plain words, plus paper betting (imaginary money): click through eight betting methods, from backing our favourite to quarter Kelly, on this season and earlier ones |
 | [Research](https://ta-bet-ml-model-edition.vercel.app/research.html) | The gap to the market over time and by season, calibration, promoted teams, the live test, and every pre-registered experiment with its 95% interval |
 | [NFL](https://ta-bet-ml-model-edition.vercel.app/football.html) | NFL match explorer |
-| [NBA](https://ta-bet-ml-model-edition.vercel.app/basketball.html) | NBA pregame forecasts next to the market, over/under picks, and a game panel with the NBA's official injury report |
+| [NBA](https://ta-bet-ml-model-edition.vercel.app/basketball.html) | NBA forecasts adjusted for rest, travel and injuries, next to the market; over/under picks; a rotating "Next up" card for the next 3 days with a tip-off countdown; and a game panel with the NBA's official injury report and box scores |
 | [Rugby](https://ta-bet-ml-model-edition.vercel.app/rugby) | International rugby: a match predictor for any two nations (chances and a predicted score), team rankings, the backtest, calibration and insights |
 
 ## Folders
@@ -24,7 +24,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | --- | --- |
 | [`soccer (premier league)/`](<soccer (premier league)/>) | Premier League home/draw/away forecasts: the model (`tabet/`), data, results, the live forecast log, tests and docs. Start with its [README](<soccer (premier league)/README.md>). |
 | [`Football/`](Football/) | NFL pregame Elo forecasts and moneyline backtests. Start with its [README](Football/README.md). |
-| [`basketball/`](basketball/) | NBA pregame forecasts, over/under picks, the odds pipeline and the site's NBA data (`src/`). |
+| [`basketball/`](basketball/) | NBA pregame forecasts (four models; the default accounts for injuries), over/under picks, the data and odds pipelines and the site's NBA data (`src/`), and the daily refresh scripts (`scripts/`). |
 | [`rugby/`](rugby/) | International rugby: margin-based team ratings, a walk-forward backtest and the site's rugby data, from API-Rugby. Start with its [README](rugby/README.md). |
 | [`backend/`](backend/) | The API (Express on Vercel, `/api/*`) and its Supabase database, shared by every sport. See its [README](backend/README.md). |
 | [`site/`](site/) | The shared website (above). |
@@ -39,9 +39,13 @@ Also at the top level: `api/index.mjs` (the Vercel entry point for the backend's
 | `api-football.yml` | 06:17 and 22:47 UTC | Collects multi-league match data from API-Football into the private database (training only), and the Premier League match events shown on the Matches page. |
 | `ci.yml` | every push and pull request | Tests for each project. |
 | `basketball-odds.yml` | 15:41, 19:41, 22:41 and 00:11 UTC | NBA: saves the lines on offer (The Odds API) to the private bucket, for display next to the model. |
-| `basketball-site.yml` | 23:17 UTC daily | NBA: refreshes this season's games, forecasts and over/under picks into `site/data/basketball.json` and commits it. |
+| `basketball-site.yml` | 23:17 UTC daily | NBA: rebuilds the forecasts from the committed games with the latest odds and injury report, saves the over/under picks to a private ledger, and commits `site/data/basketball.json`. |
 | `rugby-data.yml` | 07:23 UTC daily | Rugby: reads new games (API-Rugby, free plan), rebuilds `site/data/rugby.json` and commits it. |
 | `delete-my-merged-branches.yml` | when a pull request merges | Deletes the merged branch, only for the repo owner's own branches. |
+
+NBA.com doesn't answer GitHub's servers, so the NBA's game results, schedule and player game logs are downloaded
+on a Mac instead: `basketball/scripts/refresh_site.sh` runs daily at 10:00 (launchd, set up by
+`basketball/scripts/install_daily_refresh.sh`) and commits them to `main` along with the site data.
 
 ## Where data lives
 
@@ -71,16 +75,28 @@ None of the four beats the market yet, and each says so on its page.
 **NBA** (`basketball/`):
 - **Models,** built in stages and each graded against the betting market in a backtest:
   - Elo (v1);
-  - efficiency ratings (v2);
-  - a situational model (v3, the default) that adds rest, back-to-backs and travel.
-- **Result:** on 2025-26 (1,316 games), the model scored a Brier score of 0.2076 against the market's 0.1999. Its over/under picks hit
-  660 of 1,306 (50.5%).
+  - efficiency ratings (v2): offense, defense and pace per 100 possessions;
+  - a situational model (v3) that adds rest, back-to-backs and travel;
+  - an availability model (v4, the default) that adds who is missing. Each player's value comes from his
+    recent box scores (Game Score, split into offense and defense, measured against a bench player). How many
+    points a missing player costs is learned from earlier seasons only. For upcoming games, the NBA's
+    official injury report says who is out.
+- **v4 against v3** (9,226 games since 2019-20): Brier score 0.2181 → 0.2151 and margin error 10.96 → 10.86
+  points. On the 15% of games with the biggest absences, Brier 0.2272 → 0.2133. v4 beats v3 in every
+  complete season, but still trails the market (0.2147 against 0.2098 on the 8,905 games with odds).
+- **Result:** on 2025-26 (1,316 games), the model scored a Brier score of 0.2048 against the market's 0.1999.
+  Its over/under picks hit 670 of 1,306 (51.3%), short of the about 52.4% needed to break even.
 - **Engineering:**
-  - fetchers for games, schedules and odds, and data cleaning with tests;
+  - fetchers for games, schedules (with tip-off times), player game logs and odds, and data cleaning with tests;
   - a SQLite database, and a FastAPI app (`/games`, `/predict`, `/backtest/summary`, `/odds/latest`);
-  - live lines from The Odds API saved four times a day, and a daily site refresh.
-- **Site:** the NBA page shows forecasts next to the market, over/under picks, and a game panel with the
-  NBA's official injury report.
+  - live lines from The Odds API saved four times a day to a private bucket. Only the picks are published;
+    the lines and the chance of the over stay in a private ledger that grades each pick after the game;
+  - a daily refresh on a Mac for the NBA.com data, and an evening GitHub job for the odds and picks;
+  - `/api/live/nba` in the shared backend, which reads the NBA's official injury report (a PDF updated every
+    15 minutes).
+- **Site:** the NBA page shows forecasts next to the market, with each margin split into ratings, home
+  court, rest and travel, and injuries; over/under picks; a rotating "Next up" card with a tip-off countdown
+  and a "your call" pick; and a game panel with the injury report, box scores and who didn't play.
 
 **Rugby** (`rugby/`):
 - **Model:** men's international rugby union from API-Rugby. Each nation has a points rating that moves after
@@ -135,12 +151,14 @@ Commits by "github-actions[bot]" are the automated jobs.
     command-line tool.
   - The NFL page's first version and its data export.
   - The first shared site header and theme.
-- **Breno Moraes: NBA.** The basketball project end to end, built over three weeks:
-  - fetchers for games, schedules and odds, and data cleaning;
-  - the SQLite database;
-  - three models (Elo, efficiency ratings, situational) and their market backtest;
-  - the FastAPI app;
-  - scheduled live odds, over/under picks, the daily site-data refresh, and the injury-report game panel.
+- **Breno Moraes: NBA.** The basketball project end to end, built since mid-November 2026:
+  - fetchers for games, schedules, player game logs and odds, and data cleaning;
+  - the SQLite database and the FastAPI app;
+  - four models (Elo, efficiency ratings, situational, and availability with injuries) and their market
+    backtests;
+  - scheduled live odds, over/under picks with a private ledger, and the daily data refresh on a Mac;
+  - the NBA injury-report endpoint in the shared backend (`/api/live/nba`);
+  - the NBA page's game panel and rotating "Next up" card.
 - **Sebastian: rugby and site design.**
   - **Rugby:** the API-Rugby data probe and download, the ratings model with its tuning and held-out check,
     the backtest, the daily workflow, and the rugby page with its match predictor.
