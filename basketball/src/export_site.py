@@ -48,7 +48,7 @@ from src.models import availability, situational  # noqa: E402
 
 SITE_DATA = BASKETBALL_DIR.parent / "site" / "data" / "basketball.json"
 MODEL = "situational"         # v3, which v4 builds on
-V4_NAME = "avail-v4"
+V4_NAME = backtest.AVAILABILITY_VERSION
 INJURY_REPORT_URL = "https://ta-bet-ml-model-edition.vercel.app/api/live/nba"   # the site's own API (backend/)
 SEASONS_EXPORTED = 2    # the newest seasons in the database
 UPCOMING_DAYS = 14

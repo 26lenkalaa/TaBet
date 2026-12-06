@@ -10,7 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the basketball/ folder
 
 from src import backtest, db, market  # noqa: E402
-from src.models import ratings  # noqa: E402
+from src.models import availability, ratings  # noqa: E402
 from src.models.elo import rate_games  # noqa: E402
 
 BOS, NYK, LAL, GSW = 1, 2, 3, 4
@@ -188,7 +188,7 @@ def make_db(games, odds, tmp_path):
 def test_main_prints_scores_per_season_for_model_and_market(games, odds, tmp_path, capsys):
     output = tmp_path / "out" / "summary.csv"
 
-    assert backtest.main(["--db", str(make_db(games, odds, tmp_path)), "--output", str(output)]) == 0
+    assert backtest.main(["--model", "elo", "--db", str(make_db(games, odds, tmp_path)), "--output", str(output)]) == 0
 
     printed = capsys.readouterr().out
     assert "Warm-up (replayed, not graded): 2018-19" in printed
@@ -203,14 +203,14 @@ def test_main_prints_scores_per_season_for_model_and_market(games, odds, tmp_pat
 
 def test_main_grades_the_database_the_same_as_the_tables_it_was_built_from(games, odds, tmp_path):
     output = tmp_path / "summary.csv"
-    backtest.main(["--db", str(make_db(games, odds, tmp_path)), "--output", str(output)])
+    backtest.main(["--model", "elo", "--db", str(make_db(games, odds, tmp_path)), "--output", str(output)])
     expected = backtest.summarize(backtest.build_table(games, odds))
     pd.testing.assert_frame_equal(pd.read_csv(output), expected, check_dtype=False)
 
 
 def test_main_stores_the_predictions_it_graded(games, odds, tmp_path):
     db_file = make_db(games, odds, tmp_path)
-    backtest.main(["--db", str(db_file), "--output", str(tmp_path / "summary.csv")])
+    backtest.main(["--model", "elo", "--db", str(db_file), "--output", str(tmp_path / "summary.csv")])
     stored = db.read_predictions(db.connect(db_file))
     rated, _ = rate_games(games)
     assert len(stored) == len(games)
@@ -224,7 +224,7 @@ def test_main_explains_a_missing_database(tmp_path, capsys):
 
 def test_main_explains_when_nothing_can_be_graded(games, odds, tmp_path, capsys):
     db_file = make_db(games, odds.iloc[:2], tmp_path)   # odds only for the warm-up season
-    assert backtest.main(["--db", str(db_file), "--output", str(tmp_path / "summary.csv")]) == 1
+    assert backtest.main(["--model", "elo", "--db", str(db_file), "--output", str(tmp_path / "summary.csv")]) == 1
     assert "no games left to grade" in capsys.readouterr().err
 
 
@@ -252,7 +252,7 @@ def test_the_efficiency_model_can_be_graded_too(box_games, odds, tmp_path):
 
 def test_both_models_are_compared_on_the_same_games_against_the_same_market(box_games, odds, tmp_path):
     games = with_possessions(box_games, tmp_path)
-    tables = {name: backtest.build_table(games, odds, name) for name in backtest.MODELS}
+    tables = {name: backtest.build_table(games, odds, name) for name in backtest.MODELS if name != "availability"}
     comparison = backtest.compare(tables)
     assert list(zip(comparison["part"], comparison["model"])) == [
         ("regular", "elo-v1"), ("regular", "eff-v2"), ("regular", "sit-v3"), ("regular", "market"),
@@ -301,11 +301,15 @@ def test_main_can_grade_the_situational_model(box_games, odds, tmp_path, capsys)
     assert len(db.read_predictions(db.connect(db_file), "sit-v3")) == 9
 
 
-def test_main_compare_prints_both_models_the_market_and_a_verdict(box_games, odds, tmp_path, capsys):
+@pytest.mark.parametrize("flags", [["--compare"], []])   # comparing is the default
+def test_main_compare_prints_every_model_the_market_and_verdicts(box_games, odds, tmp_path, capsys, flags):
     db_file = make_db(box_games, odds, tmp_path)
     output = tmp_path / "comparison.csv"
-    assert backtest.main(["--compare", "--db", str(db_file), "--output", str(output)]) == 0
-    printed = capsys.readouterr().out
+    no_logs = tmp_path / "no-player-logs"
+    assert backtest.main(flags + ["--db", str(db_file), "--output", str(output), "--raw-dir", str(no_logs)]) == 0
+    captured = capsys.readouterr()
+    assert "avail-v4 left out" in captured.err and "fetch_player_logs.py" in captured.err
+    printed = captured.out
     for name in ("elo-v1", "eff-v2", "sit-v3", "market", "Regular season, 5 games", "Verdict:",
                  "What sit-v3 has learned"):
         assert name in printed
@@ -313,3 +317,28 @@ def test_main_compare_prints_both_models_the_market_and_a_verdict(box_games, odd
     assert len(pd.read_csv(output)) == 8
     engine = db.connect(db_file)
     assert len(db.read_predictions(engine, "elo-v1")) == len(db.read_predictions(engine, "eff-v2")) == 9
+
+
+# --- the availability model (v4) ------------------------------------------------
+
+def test_the_availability_model_needs_the_player_logs(box_games, odds, tmp_path, capsys):
+    games = with_possessions(box_games, tmp_path)
+    with pytest.raises(ValueError, match="player game logs"):
+        backtest.build_table(games, odds, "availability")
+    db_file = make_db(box_games, odds, tmp_path)
+    assert backtest.main(["--model", "availability", "--db", str(db_file), "--raw-dir", str(tmp_path / "none")]) == 1
+    assert "fetch_player_logs.py" in capsys.readouterr().err
+
+
+def test_the_availability_model_is_graded_and_compared_with_the_others():
+    from test_availability import games_and_players
+    games, players = games_and_players(n_games=14, season_break=8, star_out=(12,))
+    odds = pd.DataFrame({"game_id": games["game_id"], "spread_close": -6.0, "total_close": 210.5,
+                         "home_ml": -240, "away_ml": 200})
+    tables = {name: backtest.build_table(games, odds, name, players) for name in backtest.MODELS}
+    rated, _ = availability.rate_games(games, players)
+    assert list(tables["availability"]["home_win_prob"]) == pytest.approx(list(rated["home_win_prob"]))
+    comparison = backtest.compare(tables)
+    assert list(comparison["model"]) == ["elo-v1", "eff-v2", "sit-v3", "avail-v4", "market"]
+    assert "avail-v4" in backtest.verdict(comparison, "avail-v4", "sit-v3")
+    assert "avail-v4 has learned" in backtest.describe_availability(tables["availability"].attrs["fitted"])
