@@ -75,3 +75,55 @@ dialog.nbag::backdrop { background: rgba(10, 14, 20, .6); }
   .nbag-why .row { grid-template-columns: minmax(0, 1fr) 70px; }
   .nbag-why .bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* "Next up" (nba-next.js): the soccer page's highlight card on the court, rotating through the next few days' games */
+.kicker .nx-pause { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; }
+.kicker .nx-pause:hover { border-color: #C2531B; color: #C2531B; }
+.surface.nx { padding-top: clamp(20px, 5vw, 56px); padding-bottom: clamp(20px, 5vw, 56px); }
+.nx .navbtn { width: 60px; height: 60px; transition: transform .15s ease, background .15s ease; }
+.nx .navbtn:hover { transform: translateY(-50%) scale(1.08); }
+.nx .navbtn:active { transform: translateY(-50%) scale(.96); }
+.nx .navbtn:focus-visible { outline: 3px solid #FFE27A; outline-offset: 3px; }
+.nx .feat { gap: 24px; overflow: hidden; }
+.nx-timer { display: flex; align-items: center; gap: 6px; }
+.nx-timer .lbl { font-size: 12px; color: var(--dark-muted); margin-right: 4px; }
+.nx-timer .box { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 46px; padding: 8px 6px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.nx-timer .v { font-family: var(--px); font-size: 14px; color: var(--gold); }
+.nx-timer .u { font-size: 10px; font-weight: 600; color: var(--dark-muted); letter-spacing: .5px; }
+.nx-cmp { display: flex; flex-direction: column; gap: 10px; }
+.nx-cmp .r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 90px; align-items: center; gap: 12px; font-size: 13px; }
+.nx-cmp .who { font-weight: 600; }
+.nx-cmp .nums { color: var(--dark-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.nx-cmp .pbar { margin: 0; }
+.nx-mkt { opacity: .6; }
+.nx-grow { transform-origin: left center; animation: nx-grow .9s cubic-bezier(.2,.8,.2,1) .2s both; }
+.nx-call { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: rgba(255,255,255,.06); }
+.nx-call .row1 .px { font-size: 10px; color: var(--gold); }
+.nx-call .row1 span:last-child { font-size: 13px; color: var(--dark-muted); }
+.nx-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nx-pick { min-height: 48px; padding: 0 10px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: transparent; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+.nx-pick:hover { transform: translateY(-2px); }
+.nx-pick[aria-pressed="true"] { background: #C2531B; border-color: #C2531B; }
+.nx-verdict { margin: 0; font-size: 14px; line-height: 1.5; animation: nx-pop .35s ease-out both; }
+.nx-verdict[hidden] { display: none; }
+.nx-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.nx-foot p { margin: 0; font-size: 14px; color: var(--dark-muted); max-width: 52ch; }
+.nx-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #C2531B; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nx-go:hover { background: #D8652A; }
+/* fills up until the next game; nba-next.js holds it while the card is in use or paused */
+.nx-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.08); }
+.nx-prog span { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left center; transition: transform .1s linear; }
+.nx-paused .nx-prog span { opacity: .35; }
+.nx-roll { position: absolute; bottom: 5%; left: -40px; width: 20px; height: 20px; z-index: 1; pointer-events: none; animation: nx-roll 18s linear infinite; }
+.nx-roll svg { display: block; animation: nx-spin 1.2s steps(8) infinite; }
+@keyframes nx-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes nx-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nx-roll { from { left: -40px; } to { left: 100%; } }
+@keyframes nx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .nx-grow, .nx-verdict { animation: none; } .nx-roll { display: none; } }
+@media (max-width: 640px) {
+  .nx .navbtn { width: 42px; height: 42px; }
+  .nx-timer .box { min-width: 38px; padding: 6px 4px; }
+  .nx-timer .v { font-size: 12px; }
+  .nx-roll { display: none; }
+}
