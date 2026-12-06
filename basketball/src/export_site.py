@@ -46,6 +46,7 @@ SITE_DATA = BASKETBALL_DIR.parent / "site" / "data" / "basketball.json"
 MODEL = "situational"
 SEASONS_EXPORTED = 2    # the newest seasons in the database
 UPCOMING_DAYS = 14
+PRIVATE = "private"   # key of the per-game values that must not reach the public JSON
 # Box-score columns per team, in this order, as [home, away] lists on each played game.
 BOX_COLUMNS = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov"]
 
@@ -57,7 +58,7 @@ def number(value, digits: int):
     return round(float(value), digits) if digits else int(round(float(value)))
 
 
-def over_under_calls(games: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
+def over_under_calls(games: pd.DataFrame, ledger: pd.DataFrame, sd: float = over_under.TOTAL_SD) -> pd.DataFrame:
     """Each game's pick and whether it hit, as columns ou and ou_hit.
 
     Against the closing total where the historical odds have one; otherwise the pick the site showed
@@ -68,7 +69,7 @@ def over_under_calls(games: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
     for game in games.itertuples(index=False):
         if not over_under.missing(game.total_close):
             line = game.total_close
-            choice = over_under.pick(game.predicted_home_pts + game.predicted_away_pts, line)
+            choice = over_under.pick(game.predicted_home_pts + game.predicted_away_pts, line, sd)
         elif game.game_id in saved.index:
             line, choice = saved.at[game.game_id, "total"], saved.at[game.game_id, "pick"]
         else:
@@ -120,10 +121,10 @@ def team_ratings(fitted, games: pd.DataFrame) -> tuple[dict, dict]:
 
 
 def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None = None,
-                  box: dict | None = None) -> dict:
+                  box: dict | None = None, sd: float = over_under.TOTAL_SD) -> dict:
     """One season's games and scores. `table` is backtest.build_table()'s result."""
     games = table[table["season"] == season].sort_values(["date", "game_id"])
-    games = over_under_calls(games, over_under.empty_ledger() if ledger is None else ledger)
+    games = over_under_calls(games, over_under.empty_ledger() if ledger is None else ledger, sd)
     graded = [result for result in games["ou_hit"] if result is not None]
     priced = games.dropna(subset=["market_home_win_prob"])
     summary = {
@@ -151,7 +152,7 @@ def season_report(table: pd.DataFrame, season: str, ledger: pd.DataFrame | None 
 
 
 def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, days: int,
-                   lines: dict | None = None) -> list[dict]:
+                   lines: dict | None = None, sd: float = over_under.TOTAL_SD) -> list[dict]:
     """Forecasts for scheduled games from `as_of` through the next `days` days.
 
     `lines` is over_under.lines_by_game()'s result: a game with a market total gets an over/under pick.
@@ -185,11 +186,14 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
             "p_home": number(norm.cdf(margin / fitted.base.margin_sd), 4), "margin": number(margin, 1),
             "home_pts": number(home_pts + adjustment / 2, 0), "away_pts": number(away_pts - adjustment / 2, 0),
             "home_rest_days": number(game.home_rest_days, 0), "away_rest_days": number(game.away_rest_days, 0),
-            "ou": over_under.pick(home_pts + away_pts, line),   # rest and travel shift the margin, not the total
+            "ou": over_under.pick(home_pts + away_pts, line, sd),   # rest and travel shift the margin, not the total
             # the margin, in three parts that add up to it: team ratings on a neutral court, home court,
             # and rest and travel
             "why": {"ratings": number(rated_margin - home_court, 1), "home_court": number(home_court, 1),
                     "rest_travel": number(adjustment, 1)},
+            # for the private pick ledger only: public_payload() removes it before the JSON is written
+            PRIVATE: {"model_total": number(home_pts + away_pts, 1),
+                      "p_over": number(over_under.p_over(home_pts + away_pts, line, sd), 4)},
         })
     return result
 
@@ -216,19 +220,26 @@ def build_payload(games: pd.DataFrame, odds: pd.DataFrame, schedule: pd.DataFram
         raise ValueError(f"No games for season {', '.join(unknown)}. Seasons available: {', '.join(known)}")
 
     boxes = box_scores(box)
+    sd = over_under.total_sd(table)
     teams, league = team_ratings(table.attrs["fitted"], games)
     return {
         "as_of": as_of.isoformat(),
         "model": backtest.MODELS[MODEL][0],
         "results_through": str(games["date"].max()),
-        "reports": [season_report(table, season, ledger, boxes) for season in sorted(set(seasons), reverse=True)],
+        "reports": [season_report(table, season, ledger, boxes, sd) for season in sorted(set(seasons), reverse=True)],
         "upcoming": [] if schedule is None else upcoming_games(games, schedule, as_of, days,
-                                                               over_under.lines_by_game(live_odds)),
+                                                               over_under.lines_by_game(live_odds), sd),
         "has_schedule": schedule is not None,
         "teams": teams,
         "league": league,
         "box_columns": BOX_COLUMNS,
     }
+
+
+def public_payload(payload: dict) -> dict:
+    """`payload` without the private values (P(over), which with the predicted score would give the line away)."""
+    return {**payload, "upcoming": [{key: value for key, value in game.items() if key != PRIVATE}
+                                    for game in payload["upcoming"]]}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -277,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(public_payload(payload), separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     seasons = ", ".join(f"{report['summary']['season']} ({report['summary']['games']} games)"
                         for report in payload["reports"])
     print(f"Wrote {args.output}")

@@ -84,3 +84,36 @@ def test_other_bucket_errors_are_not_hidden(monkeypatch):
     monkeypatch.setattr(over_under.storage, "get", down)
     with pytest.raises(OSError, match="timed out"):
         over_under.download_ledger()
+
+
+def test_p_over_is_normal_around_the_model_total():
+    assert over_under.p_over(225.5, 225.5) == pytest.approx(0.5)
+    assert over_under.p_over(230.5, 225.5, sd=18.7) == pytest.approx(0.6054, abs=1e-4)   # +5 points
+    assert over_under.p_over(215.5, 225.5, sd=18.7) == pytest.approx(0.2964, abs=1e-4)   # -10 points
+    assert over_under.p_over(None, 225.5) is None
+
+
+def test_the_pick_is_the_side_above_50_percent():
+    for model_total, line in [(230.4, 225.5), (219.0, 225.5), (225.6, 225.5)]:
+        expected = "over" if model_total > line else "under"
+        assert over_under.pick(model_total, line, sd=12.0) == expected
+
+
+def test_total_sd_measures_the_misses_after_the_first_season():
+    seasons = ["2018-19"] * 400 + ["2019-20"] * 400
+    misses = [50.0, -50.0] * 200 + [10.0, -10.0] * 200        # the first season's big misses are left out
+    table = pd.DataFrame({"season": seasons, "home_pts": [110 + m / 2 for m in misses], "away_pts": [110 + m / 2 for m in misses],
+                          "predicted_home_pts": 110.0, "predicted_away_pts": 110.0})
+    assert over_under.total_sd(table) == pytest.approx(10.0, abs=0.05)
+    assert over_under.total_sd(table.iloc[:500]) == over_under.TOTAL_SD     # too few games after the first season
+
+
+def test_the_ledger_keeps_p_over_privately_and_reads_older_ledgers(tmp_path):
+    game = upcoming("over")[0] | {"private": {"model_total": 236.2, "p_over": 0.6}}
+    ledger = over_under.update_ledger(over_under.empty_ledger(), [game],
+                                      {("2026-12-03", "MIA", "WAS"): (231.5, "2026-12-03T15:41:00Z")})
+    assert ledger[["model_total", "p_over"]].values.tolist() == [[236.2, 0.6]]
+    old = tmp_path / "old.csv"
+    old.write_text("game_id,date,home,away,total,pick,line_utc\n0022600001,2026-10-20,DET,BOS,221.5,under,x\n")
+    read = over_under.read_ledger(old)
+    assert list(read.columns) == over_under.LEDGER_COLUMNS and read["p_over"].isna().all()
