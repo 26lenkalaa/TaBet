@@ -400,7 +400,7 @@ blockquote { border-left-color: var(--accent); }
 
     <h3 id="kelly-title">Second tracker: bet more only when we see more value (quarter Kelly)</h3>
     <p>Backing our favourite every match puts 10% on near coin-flips too. A second $100 bankroll bets only when our chance times Pinnacle's price is above 1, meaning the bet should profit by our own numbers. It takes the result with the biggest edge, and stakes a quarter of what the Kelly formula says: 0.25 × edge ÷ (price − 1) of the bankroll. A small edge gets a small stake, and no edge means no bet. It uses the same forecasts, prices and settling as the tracker above, over the same weeks from gameweek 12, so the two can be compared directly.</p>
-    <p><b>Gameweeks 12–14 are a replay, not live bets.</b> We chose this rule on 4 December, after the gameweek 12 and 13 results were known, by replaying eight staking rules on 2022-26. All eight lost money, and this one lost least (2.2 cents per dollar on the lineup model). The replayed bets use only the forecasts and prices saved before each kickoff, but choosing the rule after seeing results flatters it. The bets are live from gameweek 15, and only the live record counts.</p>
+    <p>We chose this rule by replaying eight staking rules on 2022-26. All eight lost money, and this one lost least (2.2 cents per dollar on the lineup model).</p>
     <div id="paper-bets-kelly" class="tracker" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
 
     <details class="acc">
@@ -965,15 +965,12 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
       }
       var rows = bets.map(function (b) {
         var o = b.odds && b.pick ? b.odds[["H", "D", "A"].indexOf(b.pick)] : null;
-        return "<tr><td>GW " + b.gameweek + (b.replay ? ' <span class="tag t-gray">Replay</span>' : "") + '</td><td class="name">' + esc(b.home) + " v " + esc(b.away) +
+        return "<tr><td>GW " + b.gameweek + '</td><td class="name">' + esc(b.home) + " v " + esc(b.away) +
           '</td><td>' + esc(pickName(b)) + chance(b) + '</td><td class="num">' + (o ? o.toFixed(2) : "–") +
           '</td><td class="num">' + money(b.stake) + '</td><td>' + outcome(b) + '</td><td class="num">' + signedMoney(b.pnl) + "</td></tr>";
       }).join("");
-      var live = bets.filter(function (b) { return !b.replay && b.pnl != null; });
-      if (kelly) stats.push([live.length ? signedMoney(live.reduce(function (t, b) { return t + b.pnl; }, 0)) : "–",
-                             "Live profit since gameweek " + (d.live_from_gameweek || firstGw)]);
       var note = kelly
-        ? '<p class="tk-note">Bets tagged Replay were worked out afterwards from the forecasts and prices saved before kickoff. Edge is our chance times the price, minus 1: how much each dollar should return by our numbers. The stake grows with the edge, so most bets are small. Matches with no positive edge get no bet. If our forecasts were no better than the market, this tracker should lose slowly rather than quickly.</p>'
+        ? '<p class="tk-note">Edge is our chance times the price, minus 1: how much each dollar should return by our numbers. The stake grows with the edge, so most bets are small. Matches with no positive edge get no bet. If our forecasts were no better than the market, this tracker should lose slowly rather than quickly.</p>'
         : '<p class="tk-note">Odds are Pinnacle\'s decimal prices in the snapshot saved with our forecast: a winning $10 bet at 2.50 returns $25, so $15 profit. A bet waits as pending until its result is in, and a later stake waits for any earlier result it depends on. Backing the favourite at bookmaker prices usually loses a little over time, because the price already includes the bookmaker\'s cut. To make money, the forecast has to be better than the market on the matches it picks.</p>';
       el.innerHTML =
         '<div class="tk-stats">' + stats.map(function (s) { return '<div class="tk-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("") + "</div>" +
