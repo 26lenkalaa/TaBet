@@ -68,8 +68,10 @@ def test_pending_and_missing_bucket(monkeypatch, tmp_path):
 
 def test_quarter_kelly_tracker(monkeypatch, tmp_path):
     snap = pd.Timestamp("2026-12-10T12:00Z")
-    setup(monkeypatch, {1: snap, 2: snap, 3: snap, 4: snap})
-    store = {"oddsapi/books/20261210T120000Z.csv.gz": books([
+    setup(monkeypatch, {1: snap, 2: snap, 3: snap, 4: snap, 9: pd.Timestamp("2026-12-03T12:00Z")})
+    store = {"oddsapi/books/20261203T120000Z.csv.gz": books([
+        {"fpl_fixture": 9, "book": "pinnacle", "odds_h": 2.0, "odds_d": 3.4, "odds_a": 4.0}]),
+             "oddsapi/books/20261210T120000Z.csv.gz": books([
         {"fpl_fixture": 1, "book": "pinnacle", "odds_h": 2.0, "odds_d": 3.4, "odds_a": 4.0},     # H edge 0.1
         {"fpl_fixture": 2, "book": "pinnacle", "odds_h": 1.5, "odds_d": 4.0, "odds_a": 6.0},     # no edge
         {"fpl_fixture": 3, "book": "pinnacle", "odds_h": 2.5, "odds_d": 3.2, "odds_a": 3.0},     # A edge 0.35
@@ -78,16 +80,17 @@ def test_quarter_kelly_tracker(monkeypatch, tmp_path):
               2: rec(2, 15, "2026-12-10T12:00Z", "2026-12-11T15:00Z", p=(0.66, 0.20, 0.14)),
               3: rec(3, 15, "2026-12-10T12:00Z", "2026-12-11T15:00Z", p=(0.25, 0.30, 0.45)),
               4: rec(4, 15, "2026-12-10T12:00Z", "2026-12-11T15:00Z"),                       # no price in snapshot
-              9: rec(9, 14, "2026-12-03T12:00Z", "2026-12-04T15:00Z", p=(0.55, 0.25, 0.20))}  # before GW15
+              9: rec(9, 14, "2026-12-03T12:00Z", "2026-12-04T15:00Z", p=(0.55, 0.25, 0.20))}  # replayed (before GW15)
     out = tmp_path / "paper-bets.json"
     pb.build(logged, pd.DataFrame(), {1: "H", 2: "H", 3: "D", 9: "H"}, {}, get=store.__getitem__, out=out)
     k = json.loads((tmp_path / "paper-bets-kelly.json").read_text())
     b = {x["fixture"]: x for x in k["bets"]}
-    assert 9 not in b and k["first_gameweek"] == 15 and k["fraction"] == 0.25
-    assert b[1]["pick"] == "H" and b[1]["stake"] == 2.5 and b[1]["pnl"] == 2.5   # 0.25 x 0.1 / 1.0 x $100
+    assert k["first_gameweek"] == 12 and k["live_from_gameweek"] == 15 and k["fraction"] == 0.25
+    assert b[9]["replay"] is True and b[9]["pnl"] == 2.5 and not any(b[f]["replay"] for f in (1, 2, 3, 4))
+    assert b[1]["pick"] == "H" and b[1]["stake"] == 2.56 and b[1]["pnl"] == 2.56  # 0.25 x 0.1 / 1.0 x $102.50
     assert b[2]["status"] == "no edge" and b[2]["stake"] is None                  # favourite at 1.5 is not value
-    assert b[3]["pick"] == "A" and b[3]["stake"] == 4.38 and b[3]["pnl"] == -4.38  # 0.25 x 0.35 / 2.0
+    assert b[3]["pick"] == "A" and b[3]["stake"] == 4.48 and b[3]["pnl"] == -4.48  # 0.25 x 0.35 / 2.0 x $102.50
     assert b[4]["status"] == "no price"
-    assert k["bankroll"] == round(100 + 2.5 - 4.38, 2) and k["n_settled"] == 2
+    assert k["bankroll"] == round(100 + 2.5 + 2.56 - 4.48, 2) and k["n_settled"] == 3
     fav = json.loads(out.read_text())                                             # the first tracker is unchanged
-    assert {x["fixture"]: x["stake"] for x in fav["bets"]}[2] == 10.0
+    assert {x["fixture"]: x["stake"] for x in fav["bets"]}[2] == 11.0   # 10% of $110 after fixture 9 won
