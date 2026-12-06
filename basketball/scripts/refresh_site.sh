@@ -61,11 +61,20 @@ log "Downloading the schedule"
 cp basketball/data/raw/schedule.csv basketball/data/processed/schedule.csv   # committed for the GitHub job
 "$PYTHON" basketball/src/clean.py --update
 "$PYTHON" basketball/src/db.py
+v4_files=()
+if [[ -f basketball/src/build_availability.py ]]; then   # the availability model (v4), once it is on main
+  log "Downloading player logs and building the availability files"
+  # earlier seasons once (the clone's raw folder is ignored by git, so it survives the daily reset),
+  # the current season every run
+  "$PYTHON" basketball/src/ingest/fetch_player_logs.py
+  "$PYTHON" basketball/src/build_availability.py
+  v4_files=(basketball/data/processed/missing_players.csv basketball/data/processed/player_forms.json)
+fi
 "$PYTHON" basketball/src/ingest/fetch_live_odds.py --from-bucket
 "$PYTHON" basketball/src/export_site.py --sync-picks --schedule basketball/data/processed/schedule.csv
 
 # 3. Commit and push to main.
-git add basketball/data/processed/games.csv basketball/data/processed/schedule.csv site/data/basketball.json
+git add basketball/data/processed/games.csv basketball/data/processed/schedule.csv site/data/basketball.json ${v4_files[@]+"${v4_files[@]}"}
 if git diff --cached --quiet; then
   log "Nothing changed."
   exit 0

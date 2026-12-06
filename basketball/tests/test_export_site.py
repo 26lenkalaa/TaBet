@@ -15,6 +15,7 @@ from src import backtest, db, export_site, market  # noqa: E402
 BOS, NYK, LAL, GSW = 1, 2, 3, 4
 NAMES = {BOS: "BOS", NYK: "NYK", LAL: "LAL", GSW: "GSW"}
 AS_OF = date(2020, 12, 24)
+OFFLINE = ["--missing", "/nonexistent/missing_players.csv", "--injuries", ""]   # no v4 files, no network
 
 
 @pytest.fixture
@@ -166,12 +167,12 @@ def test_main_writes_compact_json_the_page_can_read(games, odds, schedule, tmp_p
     schedule.to_csv(schedule_file, index=False)
     output = tmp_path / "site" / "data" / "basketball.json"
 
-    assert export_site.main(["--db", str(db_file), "--schedule", str(schedule_file), "--output", str(output),
+    assert export_site.main(OFFLINE + ["--db", str(db_file), "--schedule", str(schedule_file), "--output", str(output),
                              "--as-of", "2020-12-24"]) == 0
 
     payload = json.loads(output.read_text())
     assert set(payload) == {"as_of", "model", "results_through", "reports", "upcoming", "has_schedule",
-                            "teams", "league", "box_columns"}
+                            "teams", "league", "box_columns", "injury_report"}
     assert len(payload["upcoming"]) == 2
     assert "NaN" not in output.read_text()
     assert "p_over" not in output.read_text()
@@ -182,14 +183,14 @@ def test_main_works_without_a_schedule_and_says_so(games, odds, tmp_path, capsys
     db_file = tmp_path / "basketball.db"
     db.build(db.connect(db_file), games.drop(columns=["home_possessions", "away_possessions"]), odds)
     output = tmp_path / "basketball.json"
-    assert export_site.main(["--db", str(db_file), "--schedule", str(tmp_path / "none.csv"),
+    assert export_site.main(OFFLINE + ["--db", str(db_file), "--schedule", str(tmp_path / "none.csv"),
                              "--output", str(output), "--as-of", "2020-12-24"]) == 0
     assert json.loads(output.read_text())["upcoming"] == []
     assert "fetch_schedule.py" in capsys.readouterr().out
 
 
 def test_main_explains_a_missing_database(tmp_path, capsys):
-    assert export_site.main(["--db", str(tmp_path / "missing.db"), "--output", str(tmp_path / "x.json")]) == 1
+    assert export_site.main(OFFLINE + ["--db", str(tmp_path / "missing.db"), "--output", str(tmp_path / "x.json")]) == 1
     assert "db.py" in capsys.readouterr().err
 
 
@@ -260,3 +261,51 @@ def test_played_games_get_their_box_score(games, odds):
     assert newest[-1]["box"] is None
     assert payload["box_columns"] == export_site.BOX_COLUMNS
     assert export_site.build_payload(games, odds, None, AS_OF)["reports"][0]["games"][0]["box"] is None
+
+
+def missing_table(games):
+    table = games[["game_id"]].assign(home_off_missing=0.0, home_def_missing=0.0, away_off_missing=0.0,
+                                      away_def_missing=0.0)
+    table["home_missing"] = [[] for _ in range(len(table))]
+    table["away_missing"] = [[] for _ in range(len(table))]
+    table.at[table.index[-1], "home_missing"] = ["Star Player"]
+    return table
+
+
+FORMS = {"teams": {"NYK": [{"name": "Jalen Brunson", "off": 10.0, "def": 1.0, "minutes": 35.0},
+                           {"name": "Role Player", "off": 2.0, "def": 0.5, "minutes": 20.0}],
+                   "BOS": [{"name": "Jayson Tatum", "off": 9.0, "def": 1.5, "minutes": 36.0}]}}
+REPORT = {"published_et": "2020-12-24 17:00", "games": [{"date": "2020-12-24", "home": "NYK", "away": "BOS", "teams": {
+    "NYK": {"submitted": True, "players": [{"player": "Brunson, Jalen".split(", ")[1] + " Brunson", "status": "Out"},
+                                            {"player": "Role Player", "status": "Questionable"}]},
+    "BOS": {"submitted": True, "players": [{"player": "Jayson Tatum", "status": "Available"}]}}}]}
+
+
+def test_with_the_v4_files_the_site_uses_v4_and_shows_who_was_missing(games, odds, schedule):
+    payload = export_site.build_payload(games, odds, schedule, AS_OF, missing=missing_table(games), forms=FORMS,
+                                        injury_report=REPORT)
+    assert payload["model"] == export_site.V4_NAME
+    assert payload["injury_report"] == "2020-12-24 17:00"
+    assert payload["reports"][0]["games"][-1]["missing"] == [["Star Player"], []]
+    assert payload["reports"][0]["games"][0]["missing"] is None
+    first = payload["upcoming"][0]
+    assert first["out"]["home"] == [{"name": "Jalen Brunson", "status": "Out"}, {"name": "Role Player", "status": "Questionable"}]
+    assert first["out"]["away"] == []                     # Available does not count
+    assert "injuries" in first["why"]
+
+
+def test_without_the_v4_files_the_site_stays_on_v3(games, odds, schedule):
+    payload = export_site.build_payload(games, odds, schedule, AS_OF)
+    assert payload["model"] == "sit-v3" and payload["injury_report"] is None
+    assert "injuries" not in payload["upcoming"][0]["why"] and "out" not in payload["upcoming"][0]
+
+
+def test_injury_changes_lower_the_team_missing_players():
+    game = type("G", (), {"date": "2020-12-24", "home": "NYK", "away": "BOS"})()
+    effects = {"off_missing": -0.3, "opp_def_missing": 1.2}
+    home, away, home_out, away_out = export_site.injury_changes(game, {"effects": effects, "forms": FORMS, "report": REPORT})
+    nyk_off, nyk_def = 10.0 + 0.5 * 2.0, 1.0 + 0.5 * 0.5     # Out counts fully, Questionable half
+    assert home == pytest.approx(-0.3 * nyk_off)
+    assert away == pytest.approx(1.2 * nyk_def)              # BOS scores more against NYK's missing defense
+    assert len(home_out) == 2 and away_out == []
+    assert export_site.injury_changes(game, {"effects": effects, "forms": FORMS, "report": None})[:2] == (0.0, 0.0)

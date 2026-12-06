@@ -134,3 +134,39 @@ def test_player_log_files_and_checks(tmp_path):
     fetch_player_logs.check(good, "2026-27", "regular")
     with pytest.raises(ValueError, match="both teams"):
         fetch_player_logs.check(good.assign(TEAM_ID=1), "2026-27", "regular")
+
+
+def test_names_match_across_the_injury_report_and_the_box_scores():
+    assert availability.name_key("Nikola Jokić") == availability.name_key("Nikola Jokic")
+    assert availability.name_key("Ernest Udeh Jr.") == availability.name_key("Ernest Udeh")
+    assert availability.name_key("Nae'Qwan Tomlin") == "nae qwan tomlin"
+
+
+def test_upcoming_missing_weights_by_status():
+    rotation_players = [{"name": "A One", "off": 10.0, "def": 2.0}, {"name": "B Two", "off": 4.0, "def": 1.0},
+                        {"name": "C Three", "off": 3.0, "def": 1.0}]
+    report = [{"player": "A One", "status": "Doubtful"}, {"player": "B Two", "status": "Probable"},
+              {"player": "Not In Rotation", "status": "Out"}]
+    off, defense, counted = availability.upcoming_missing(rotation_players, report)
+    assert off == pytest.approx(0.75 * 10 + 0.1 * 4) and defense == pytest.approx(0.75 * 2 + 0.1 * 1)
+    assert [c["name"] for c in counted] == ["A One", "B Two"]
+
+
+def test_team_forms_lists_the_current_rotation(tmp_path):
+    games, players = games_and_players()
+    bench = (0.2, 0.05)
+    _, forms, recent = missing_value(games, players, bench)
+    teams = availability.team_forms(forms, recent, bench, {BOS: "BOS", NYK: "NYK"})
+    assert [p["name"] for p in teams["BOS"]] == ["P10", "P11", "P12"]       # best first
+    assert teams["BOS"][0]["minutes"] == pytest.approx(36)
+
+
+def test_build_availability_files_round_trip(tmp_path):
+    from src import build_availability
+    games, players = games_and_players(star_out=(12,))
+    table, forms = build_availability.build(games, players)
+    table.to_csv(tmp_path / "missing.csv", index=False)
+    back = build_availability.read_missing(tmp_path / "missing.csv")
+    assert back.iloc[-1]["home_missing"] == ["P10"] and back.iloc[0]["home_missing"] == []
+    assert set(forms) == {"results_through", "bench", "teams"} and set(forms["teams"]) == {"BOS", "NYK"}
+    assert build_availability.read_missing(tmp_path / "none.csv") is None

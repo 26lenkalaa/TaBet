@@ -26,12 +26,19 @@ team's points, in EARLIER seasons only (like v3's rest and travel effects), a ri
     team points miss ~ OFFENSE_EFFECT x (team's missing offense) + DEFENSE_EFFECT x (opponent's missing defense)
 
 In the backtest, "missing" means "did not play", which includes late scratches nobody could have known
-about before tip-off, so the backtest flatters v4 a little. For games still to come, phase 2 will take the
-missing players from the NBA's injury report instead.
+about before tip-off, so the backtest flatters v4 a little. For games still to come, the missing players
+come from the NBA's injury report instead (upcoming_missing()): Out counts fully, Doubtful 75%,
+Questionable 50%, Probable 10%.
+
+The player logs are big and NBA.com only answers home connections, so the work that needs them
+(missing_value(), team_forms()) runs on the Mac and is saved as two small files that are committed
+(build_availability.py); apply() then needs only those and the v3 predictions.
 """
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +59,8 @@ MIN_GAMES_TO_LEARN = 500
 RIDGE = 10.0
 FEATURES = ["off_missing", "opp_def_missing"]
 SIDES = ("home", "away")
+
+STATUS_WEIGHT = {"Out": 1.0, "Doubtful": 0.75, "Questionable": 0.5, "Probable": 0.1, "Available": 0.0}
 
 BOX = ["min", "pts", "fgm", "fga", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 
@@ -95,6 +104,7 @@ class PlayerForm:
     minutes: float = 0.0
     expected_minutes: float | None = None
     team_id: int | None = None
+    name: str = ""
 
     def rates(self, bench: tuple[float, float]) -> tuple[float, float]:
         return ((self.off + PRIOR_MINUTES * bench[0]) / (self.minutes + PRIOR_MINUTES),
@@ -108,6 +118,7 @@ class PlayerForm:
         m = 0.5 ** (1 / MINUTES_HALF_LIFE)
         self.expected_minutes = row.min if self.expected_minutes is None else m * self.expected_minutes + (1 - m) * row.min
         self.team_id = int(row.team_id)
+        self.name = getattr(row, "player", self.name)
 
 
 def missing_value(games: pd.DataFrame, players: pd.DataFrame, bench: tuple[float, float] | None = None
@@ -202,21 +213,18 @@ class Availability:
         return self.effects["off_missing"] * off_missing + self.effects["opp_def_missing"] * opp_def_missing
 
 
-def rate_games(games: pd.DataFrame, players: pd.DataFrame) -> tuple[pd.DataFrame, Availability]:
-    """Replay games in date order, predicting each before learning its result (see the module docstring).
-
-    Returns (rated, model): rated has v3's columns, the missing-value columns, the v3 predictions as
-    v3_margin / v3_home_pts / v3_away_pts, and the v4 predictions in predicted_margin, home_win_prob,
-    predicted_home_pts and predicted_away_pts.
-    """
-    rated, v3 = situational.rate_games(games)
-    scored = game_score_parts(players)
-    bench = bench_rates(scored)
-    missing, forms, recent = missing_value(games, players, bench)
-    rated = rated.merge(missing, on="game_id", how="left")
+def apply(rated: pd.DataFrame, missing: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
+    """v4 from v3: `rated` has v3's predictions (situational.rate_games() or backtest.build_table() with
+    the situational model), `missing` is missing_value()'s table. Each season's effects are learned from
+    the seasons before it. Returns (rated with v4 predictions and the v3 ones kept as v3_*, effects learned
+    from every season for games still to come)."""
+    columns = ["game_id"] + [f"{side}_{kind}_missing" for side in SIDES for kind in ("off", "def")]
+    names = [f"{side}_missing" for side in SIDES if f"{side}_missing" in missing.columns]
+    rated = rated.drop(columns=[c for c in columns[1:] + names if c in rated.columns])
+    rated = rated.merge(missing[columns + names], on="game_id", how="left")
+    for column in columns[1:]:
+        rated[column] = rated[column].fillna(0.0)
     for side in SIDES:
-        for kind in ("off", "def"):
-            rated[f"{side}_{kind}_missing"] = rated[f"{side}_{kind}_missing"].fillna(0.0)
         rated[f"v3_{side}_pts"] = rated[f"predicted_{side}_pts"]
     rated["v3_margin"] = rated["predicted_margin"]
 
@@ -232,5 +240,59 @@ def rate_games(games: pd.DataFrame, players: pd.DataFrame) -> tuple[pd.DataFrame
         rated[f"predicted_{side}_pts"] = rated[f"v3_{side}_pts"] + change[side]
     rated["predicted_margin"] = rated["v3_margin"] + change["home"] - change["away"]
     rated["home_win_prob"] = norm.cdf(rated["predicted_margin"] / rated["margin_sd"])
-    model = Availability(v3=v3, effects=learn_effects(rows), bench=bench, forms=forms, recent=recent)
+    return rated, learn_effects(rows)
+
+
+def team_forms(forms: dict, recent: dict, bench: tuple[float, float], codes: dict[int, str]) -> dict[str, list[dict]]:
+    """Each team's current rotation (after the last game), with what each player adds per game above a bench
+    player: {code: [{name, off, def, minutes}]}, best first. `codes` maps team id -> code."""
+    teams = {}
+    for team, games in recent.items():
+        if team not in codes:
+            continue
+        rows = []
+        for player in rotation(games, forms, team):
+            form = forms[player]
+            off_rate, def_rate = form.rates(bench)
+            rows.append({"name": form.name, "off": round((off_rate - bench[0]) * form.expected_minutes, 2),
+                         "def": round((def_rate - bench[1]) * form.expected_minutes, 2),
+                         "minutes": round(form.expected_minutes, 1)})
+        teams[codes[team]] = sorted(rows, key=lambda r: -(r["off"] + r["def"]))
+    return teams
+
+
+def name_key(name: str) -> str:
+    """A player's name for matching across sources: no accents, punctuation or suffixes, lower case."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    words = [w for w in re.sub(r"[^a-z ]", " ", plain).split() if w not in {"jr", "sr", "ii", "iii", "iv", "v"}]
+    return " ".join(words)
+
+
+def upcoming_missing(rotation_players: list[dict], report_players: list[dict]) -> tuple[float, float, list[dict]]:
+    """A team's expected missing offense and defense from the injury report: each rotation player counts by
+    how likely he is to sit (STATUS_WEIGHT). Returns (offense, defense, [{name, status}] of those counted)."""
+    status = {name_key(p["player"]): p.get("status") for p in report_players}
+    off = defense = 0.0
+    counted = []
+    for player in rotation_players:
+        weight = STATUS_WEIGHT.get(status.get(name_key(player["name"])), 0.0)
+        if weight:
+            off += weight * player["off"]
+            defense += weight * player["def"]
+            counted.append({"name": player["name"], "status": status[name_key(player["name"])]})
+    return off, defense, counted
+
+
+def rate_games(games: pd.DataFrame, players: pd.DataFrame) -> tuple[pd.DataFrame, Availability]:
+    """Replay games in date order, predicting each before learning its result (see the module docstring).
+
+    Returns (rated, model): rated has v3's columns, the missing-value columns, the v3 predictions as
+    v3_margin / v3_home_pts / v3_away_pts, and the v4 predictions in predicted_margin, home_win_prob,
+    predicted_home_pts and predicted_away_pts.
+    """
+    rated, v3 = situational.rate_games(games)
+    bench = bench_rates(game_score_parts(players))
+    missing, forms, recent = missing_value(games, players, bench)
+    rated, effects = apply(rated, missing)
+    model = Availability(v3=v3, effects=effects, bench=bench, forms=forms, recent=recent)
     return rated, model
