@@ -236,3 +236,14 @@ def test_heartbeat_lists_fixtures_inside_their_24h_window_without_a_primary_reco
     assert hb["window_open_now"] is False                         # why the 3-hour rule alone missed Dec 4
     done = fallback_only | {(134, 24.0, PR._ko(fx["kickoff_utc"][0]))}
     assert PR.heartbeat(now, fixtures=fx, logged=done)["primary_open_now"] == []
+
+
+def test_a_kickoff_moved_after_logging_is_reported_but_not_missed():
+    """Dec 5: Man United v Coventry was logged for 15:00 and then kicked off at 16:35. Its window under the new
+    kickoff had passed, so no new record was possible; that is a superseded record, not a logger miss."""
+    old_ko, new_ko = pd.Timestamp("2026-12-05 15:00", tz="UTC"), pd.Timestamp("2026-12-05 16:35", tz="UTC")
+    fx = pd.DataFrame({"fpl_fixture": [137, 131], "home_id": ["man_united", "aston_villa"],
+                       "away_id": ["coventry", "crystal_palace"], "kickoff_utc": [new_ko, old_ko]})
+    done = {(137, 24.0, PR._ko(old_ko))}                 # 131 has no record at all: a real miss
+    hb = PR.heartbeat(pd.Timestamp("2026-12-06 19:30", tz="UTC"), fixtures=fx, logged=done)
+    assert hb["missed"] == [131] and hb["moved_after_logging"] == [137]
