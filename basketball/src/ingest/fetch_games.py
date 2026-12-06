@@ -82,14 +82,17 @@ def raw_path(season: str, season_type: str) -> Path:
     return RAW_DIR / f"games_{season}_{season_type}.csv"
 
 
-def fetch_season(season: str, season_type: str) -> pd.DataFrame:
-    """Ask NBA.com for every team game log in one season, retrying on errors."""
+def fetch_season(season: str, season_type: str, player_or_team: str = "T") -> pd.DataFrame:
+    """Ask NBA.com for every team game log in one season, retrying on errors.
+
+    player_or_team="P" asks for the player game logs instead (fetch_player_logs.py).
+    """
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             log = leaguegamelog.LeagueGameLog(
                 season=season,
                 season_type_all_star=SEASON_TYPES[season_type],
-                player_or_team_abbreviation="T",   # T = one row per team per game
+                player_or_team_abbreviation=player_or_team,   # T = one row per team per game, P = per player
                 timeout=TIMEOUT_SECONDS,
             )
             frame: pd.DataFrame = log.get_data_frames()[0]
