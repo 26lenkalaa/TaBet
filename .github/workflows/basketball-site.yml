@@ -1,0 +1,89 @@
+name: Basketball site data
+
+# Refreshes the NBA page's data (site/data/basketball.json) once a day and commits it to main, so the site
+# shows the latest results, forecasts and over/under picks without anyone running the pipeline by hand.
+#
+#   1. this season's games and the schedule from NBA.com (older seasons come from the committed
+#      basketball/data/processed/games.csv, kept by clean.py --update);
+#   2. the database, rebuilt from those games and the committed historical odds;
+#   3. the latest live odds the "Basketball live odds" job saved in the private bucket (no API credits);
+#   4. export_site.py --sync-picks: picks for upcoming games, saved with their lines in the bucket's private
+#      ledger so they can be graded after the games. Only the picks reach the public JSON, never the lines.
+#
+# NBA.com sometimes refuses or times out requests from cloud servers. If the game download fails, the run
+# goes on with the games already committed (the step summary says so); the schedule is required.
+#
+# Secrets: SUPABASE_URL and SUPABASE_SECRET_KEY (already set for the odds job).
+on:
+  schedule:
+    - cron: "17 23 * * *"   # 23:17 UTC: after the 22:41 odds fetch, before the first tip-offs (~00:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: basketball-site
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: basketball/requirements.txt
+      - run: pip install -r basketball/requirements.txt
+
+      - name: Download this season's games from NBA.com
+        id: games
+        continue-on-error: true
+        run: |
+          season=$(cd basketball && python3 -c "from src.ingest.fetch_games import current_season; print(current_season())")
+          python3 basketball/src/ingest/fetch_games.py --first "$season" --last "$season"
+      - name: Say so if the games could not be downloaded
+        if: steps.games.outcome != 'success'
+        run: echo "NBA.com game download failed; using the games already committed. Results may be a day or more behind." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the schedule from NBA.com
+        run: python3 basketball/src/ingest/fetch_schedule.py
+
+      - name: Rebuild the games table and the database
+        run: |
+          if ls basketball/data/raw/games_*.csv > /dev/null 2>&1; then
+            python3 basketball/src/clean.py --update 2> warnings.txt || { cat warnings.txt >&2; exit 1; }
+            cat warnings.txt >&2
+            cat warnings.txt >> "$GITHUB_STEP_SUMMARY"   # e.g. a season that came back short and was kept as it was
+          fi
+          python3 basketball/src/db.py
+
+      - name: Copy the latest live odds from the bucket
+        run: python3 basketball/src/ingest/fetch_live_odds.py --from-bucket
+
+      - name: Export the site data
+        run: |
+          set -o pipefail
+          python3 basketball/src/export_site.py --sync-picks | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the new data to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/basketball.json basketball/data/processed/games.csv
+          if git diff --cached --quiet; then
+            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "Update NBA site data ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -254,6 +254,23 @@ def log_due(now: pd.Timestamp | None = None, horizons: tuple[tuple[float, float]
         except Exception as e:
             print(f"daily results refresh failed ({e})")
     fx = upcoming_fixtures(refresh=True)
+    if not dry_run:
+        try:  # transfer values from Wikipedia (research data; never a forecast input): new FPL players or an open window
+            from .transfers import auto_refresh
+            boot = json.loads((fetch_live_season(LIVE_SEASON, refresh=False) / "bootstrap.json").read_text())
+            t = auto_refresh(now, {int(e["code"]) for e in boot["elements"]})
+            if t:
+                print(f"transfers refreshed ({t['reason']}): {t['rows']} moves in {t['windows']} windows")
+        except Exception as e:
+            print(f"transfers refresh skipped ({e})")
+    if not dry_run:
+        try:  # kickoff records with confirmed lineups (amendment A11; descriptive; never touches log.jsonl)
+            from .kickoff import log_kickoff
+            k = log_kickoff(now, fx)
+            if k:
+                print(f"kickoff records: {len(k)}")
+        except Exception as e:
+            print(f"kickoff records skipped ({e})")
     due_by_h = {h: due_fixtures(now, h, w, fixtures=fx) for h, w in horizons}
     if dry_run:
         return [dict(r, horizon_h=h) for h, d in due_by_h.items() for r in d.to_dict("records")]
@@ -312,6 +329,13 @@ def log_due(now: pd.Timestamp | None = None, horizons: tuple[tuple[float, float]
     with LOG.open("a") as fh:
         for r in records:
             fh.write(json.dumps(r, default=str) + "\n")
+    try:  # S2 shadow records (amendment A10): after the live records are safely written; never fatal
+        from .shadow import write_shadow
+        n = write_shadow(records)
+        if n:
+            print(f"shadow: {n} record(s)")
+    except Exception as e:
+        print(f"shadow skipped ({e})")
     return records
 
 
@@ -352,6 +376,9 @@ def heartbeat(now: pd.Timestamp, fixtures: pd.DataFrame | None = None, logged: s
            "missed": [int(i) for i in fx.loc[~fx["any"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "fallback_only": [int(i) for i in fx.loc[fx["any"] & ~fx["primary"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "next": None}
+    # fixtures inside their 24-26 h window right now with no primary record yet (a failing run here costs records)
+    in_primary = (fx["primary_opens"] <= now) & (fx["closes"] > now) & ~fx["primary"]
+    out["primary_open_now"] = [int(i) for i in fx.loc[in_primary, "fpl_fixture"]]
     if len(pending):
         n = pending.iloc[0]
         out["next"] = {"fpl_fixture": int(n["fpl_fixture"]), "match": f"{n['home_id']} v {n['away_id']}",
