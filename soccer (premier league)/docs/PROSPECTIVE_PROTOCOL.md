@@ -203,6 +203,13 @@ amendment `results/prospective/log.jsonl` was empty.
   run (`tabet.fpl.RESULT_LAG`). The same 4-day allowance covers a just-corrected score (the results file is
   kept), postponed fixtures without a gameweek are no longer forecast, and the alert now fires on the first
   failed run while a fixture's 24 h window is open. Edge cases: `tests/test_logger_edge_cases.py`.
+- **2026-12-05: Man United v Coventry (fixture 137) kicked off at 16:35 UTC, not 15:00.** Its primary
+  (logged 2026-12-04 13:30) and fallback records are keyed to the 15:00 kickoff. FPL moved the kickoff on
+  match day, after the 24–26 h window for 16:35 had closed, so no record for the played kickoff was possible.
+  Under section 2 (moved kickoffs) the records are superseded and the fixture is not scored in the primary
+  test. Not backfilled; no rule changed. The heartbeat had reported it as missed, which opened alerts #146
+  and #148 although every run succeeded. Fix (reporting only): a fixture with a record under an earlier
+  kickoff is now listed as "kickoff moved after logging" in the job summary and no longer counts as missed.
 
 ## Amendment A3 (2026-11-05, before any record was logged)
 
