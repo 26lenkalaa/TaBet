@@ -9,9 +9,9 @@ The rule, fixed before gameweek 12 (user's choice, 2026-11-22):
   * the stake is 10% of the bankroll at the moment the record was logged, counting only bets settled by
     then (kickoff + 2 h). The bankroll starts at $100. Bets logged before any of them settle share the
     same base, so a full gameweek stakes about 10 x 10%.
-A second tracker, quarter Kelly (user's choice, 2026-12-04, written before any gameweek-15 record):
-  * from gameweek 15, same records, same Pinnacle price, same settling and the same $100 start, in its own
-    bankroll (site/data/paper-bets-kelly.json);
+Other staking rules (STRATEGIES; quarter Kelly is the user's choice of 2026-12-04) run on the same bets from
+gameweek 12, each with its own $100 bankroll, written together to site/data/paper-bets-strategies.json.
+Quarter Kelly:
   * for each result, edge = (our chance x price) - 1, from pE (p0 if no pE). Bet only on the result with the
     largest edge, and only if that edge is above 0; otherwise no bet;
   * the stake is a quarter of the Kelly fraction, 0.25 x edge / (price - 1), of the bankroll at the moment the
@@ -31,10 +31,21 @@ from pathlib import Path
 import pandas as pd
 
 START, FRACTION, FIRST_GW = 100.0, 0.10, 12
-KELLY, KELLY_FIRST_GW, KELLY_LIVE_GW = 0.25, 12, 15   # rule chosen 2026-12-04: gameweeks 12-14 are a replay
+KELLY = 0.25
 SETTLE = pd.Timedelta(hours=2)
 OUT = Path(__file__).resolve().parent.parent.parent / "site" / "data" / "paper-bets.json"
-KELLY_OUT_NAME = "paper-bets-kelly.json"
+STRATEGIES_OUT_NAME = "paper-bets-strategies.json"
+# every staking rule shown on the site, on the same bets: key -> (label, one-line description)
+STRATEGIES = {
+    "favourite": ("Back our favourite", "10% of the bankroll on the result we think is most likely, every match."),
+    "kelly25": ("Quarter Kelly", "Bet only where our chance × the price is above 1, staking 0.25 × edge ÷ (price − 1)."),
+    "kelly50": ("Half Kelly", "The same value bets, staking half the Kelly amount."),
+    "kelly100": ("Full Kelly", "The same value bets, staking the full Kelly amount."),
+    "value": ("Value, 10%", "10% on the result with the biggest positive edge; no edge, no bet."),
+    "value5": ("Value, 5% edge", "10% on the biggest edge, but only when it is at least 5%."),
+    "confident": ("Confident favourite", "10% on our favourite, only when we give it at least 50%."),
+    "market": ("Market favourite", "10% on the bookmaker's favourite, every match: the yardstick."),
+}
 PICK = ("H", "D", "A")
 
 
@@ -105,12 +116,11 @@ def build(logged: dict, odds_log: pd.DataFrame, results: dict, names: dict, get=
                      "away": names.get(r["away_id"], r["away_id"]), "forecast": key, "pick": PICK[i],
                      "p_pick": round(p[i], 4), "p": [round(x, 4) for x in p], "odds": odds,
                      "result": results.get(int(fx))})
-    kelly = [{**kelly_bet(dict(b)), "replay": b["gameweek"] < KELLY_LIVE_GW} for b in bets if b["gameweek"] >= KELLY_FIRST_GW]
+    st = strategies(bets)
     data = {"first_gameweek": FIRST_GW, **settle(bets)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    kd = {"first_gameweek": KELLY_FIRST_GW, "live_from_gameweek": KELLY_LIVE_GW, "rule": "quarter Kelly", **settle(kelly), "fraction": KELLY}
-    (out.parent / KELLY_OUT_NAME).write_text(json.dumps(kd, separators=(",", ":")) + "\n")
+    (out.parent / STRATEGIES_OUT_NAME).write_text(json.dumps(st, separators=(",", ":")) + "\n")
     return data
 
 
@@ -127,6 +137,43 @@ def kelly_bet(b: dict, k: float = KELLY) -> dict:
             "stake_fraction": round(k * edge[j] / (b["odds"][j] - 1), 5)}
 
 
+def strategy_bet(b: dict, key: str) -> dict:
+    """One tracker bet (with p and odds) under staking rule `key` (see STRATEGIES): sets pick and
+    stake_fraction; pick None means no bet (skip says why)."""
+    b = dict(b)
+    if b["odds"] is None:
+        return b
+    p, o = b["p"], b["odds"]
+    edge = [p[j] * o[j] - 1 for j in range(3)]
+    if key.startswith("kelly"):
+        return kelly_bet(b, int(key[5:]) / 100)
+    if key in ("favourite", "confident"):
+        j = max(range(3), key=lambda x: p[x])
+        if key == "confident" and p[j] < 0.5:
+            return {**b, "pick": None, "skip": "under 50%", "stake_fraction": 0.0}
+    elif key == "market":
+        j = min(range(3), key=lambda x: o[x])
+    else:
+        j = max(range(3), key=lambda x: edge[x])
+        if edge[j] <= (0.05 if key == "value5" else 0.0):
+            return {**b, "pick": None, "edge": round(edge[j], 4), "stake_fraction": 0.0}
+    return {**b, "pick": PICK[j], "p_pick": p[j], "edge": round(edge[j], 4), "stake_fraction": FRACTION}
+
+
+def strategies(bets: list[dict]) -> dict:
+    """Every rule in STRATEGIES settled on the same bets, compactly: each match once, then per rule its
+    summary and [fixture, pick, stake, pnl, status] rows in placement order."""
+    keep = ("fixture", "gameweek", "kickoff", "logged", "home", "away", "p", "odds", "result")
+    matches = [{k: b[k] for k in keep} for b in bets]
+    out = {"first_gameweek": FIRST_GW, "start": START, "matches": matches, "strategies": []}
+    for key, (label, rule) in STRATEGIES.items():
+        s = settle([strategy_bet(m, key) for m in matches])
+        rows = [[b["fixture"], b.get("pick"), b.get("stake"), b.get("pnl"), b.get("skip") or b["status"]] for b in s["bets"]]
+        out["strategies"].append({"key": key, "label": label, "rule": rule,
+                                  **{k: v for k, v in s.items() if k != "bets"}, "bets": rows})
+    return out
+
+
 def settle(bets: list[dict], start: float = START, fraction: float = FRACTION) -> dict:
     """The staking rule, shared by the live tracker and the backtest. Each bet needs logged (when it is
     placed), kickoff, pick, odds (H, D, A decimal, or None for no bet) and result (or None). Sorts the
@@ -139,7 +186,7 @@ def settle(bets: list[dict], start: float = START, fraction: float = FRACTION) -
         if b["odds"] is None:
             b.update(status="no price", stake=None, pnl=None)
             continue
-        if b.get("pick") is None:          # quarter Kelly: no result with a positive edge
+        if b.get("pick") is None:          # the rule passes on this match (no edge, or under 50%)
             b.update(status="no edge", stake=None, pnl=None)
             continue
         due = [x for j, x in enumerate(bets[:k]) if x["status"] in ("won", "lost", "pending") and due_at[j] <= placed[k]]

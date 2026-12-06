@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | --- | --- |
 | [Pitch](https://ta-bet-ml-model-edition.vercel.app/) (`index.html`) | The home page, with an arcade intro |
 | [Matches](https://ta-bet-ml-model-edition.vercel.app/matches.html) | Every Premier League match since 2022-23: TaBet's forecasts next to the market, predicted vs actual lineups, live scores, and a minute-by-minute timeline of goals (with assists) and cards |
-| [Notebook](https://ta-bet-ml-model-edition.vercel.app/notebook.html) | How the Premier League model works, in plain words, plus two paper-betting trackers (imaginary money): backing our favourite every match, and quarter-Kelly value bets over the same weeks (replayed for gameweeks 12–14, live from 15) |
+| [Notebook](https://ta-bet-ml-model-edition.vercel.app/notebook.html) | How the Premier League model works, in plain words, plus paper betting (imaginary money): click through eight betting methods, from backing our favourite to quarter Kelly, on this season and earlier ones |
 | [Research](https://ta-bet-ml-model-edition.vercel.app/research.html) | The gap to the market over time and by season, calibration, promoted teams, the live test, and every pre-registered experiment with its 95% interval |
 | [NFL](https://ta-bet-ml-model-edition.vercel.app/football.html) | NFL match explorer |
 | [NBA](https://ta-bet-ml-model-edition.vercel.app/basketball.html) | NBA pregame forecasts next to the market, over/under picks, and a game panel with the NBA's official injury report |
