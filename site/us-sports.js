@@ -73,7 +73,7 @@
     var note = [];
     if (g.rest) note.push("Rest: " + h.short + " " + rest(g.rest[0]) + ", " + a.short + " " + rest(g.rest[1]) + ".");
     if (g.ou) note.push("Total points: we pick the " + ouLabel(g).toLowerCase() + ".");
-    note.push(SPORT === "nfl" ? "Elo ratings from every result so far; win chances assume no tie." : "Ratings for offense, defense and pace, adjusted for rest and travel.");
+    note.push(SPORT === "nfl" ? "Elo ratings from every result so far; win chances assume no tie." : "Ratings for offense, defense and pace, adjusted for rest, travel and injuries.");
     el.innerHTML = '<div class="kicker"><span class="dot" aria-hidden="true"></span><span class="px">' + (pick === 0 ? "NEXT UP" : "COMING UP") + '</span><span class="sub">' + CFG.league + (g.type ? ", " + esc(g.type.replace("_", "-")) : "") + "</span>" +
         (nav ? '<span class="count" aria-live="polite">Game ' + (pick + 1) + " of " + UP.length + "</span>" : "") + "</div>" +
       '<div class="surface ' + SPORT + (nav ? " nav" : "") + '">' + (SPORT === "nfl" ? gridiron(h, a) : court(h, a)) +

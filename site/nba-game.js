@@ -54,13 +54,14 @@
     if (parts) {
       var restNote = g.rest ? esc(h.code) + " " + C.rest(g.rest[0]) + ", " + esc(a.code) + " " + C.rest(g.rest[1]) : "Back-to-backs, long rests and travel";
       var rows = [["Team ratings", "Who is better on a neutral court", parts.ratings], ["Home court", "What playing at home is worth", parts.home_court], ["Rest and travel", restNote, parts.rest_travel]];
+      if (parts.injuries != null) rows.push(["Injuries", outNote(g, h, a), parts.injuries]);
       var scale = Math.max(4, Math.abs(g.margin || 0), Math.abs(parts.ratings), Math.abs(parts.home_court), Math.abs(parts.rest_travel));
       body += '<div class="nbag-why">' + rows.map(function (r) {
         var v = r[2] || 0, w = Math.min(50, 50 * Math.abs(v) / scale), side = v >= 0 ? h : a;
         return '<div class="row"><div class="lbl"><b>' + r[0] + "</b><span>" + r[1] + '</span></div><div class="bar" aria-hidden="true"><span style="' + (v >= 0 ? "left:50%" : "right:50%") + ";width:" + w + "%;background:" + side.bg + '"></span></div>' +
           '<span class="val">' + (Math.abs(v) < 0.05 ? "even" : esc(side.code) + " +" + Math.abs(v).toFixed(1)) + "</span></div>";
       }).join("") +
-        '<div class="row total"><div class="lbl"><b>Predicted margin</b><span>The three added up</span></div><div></div><span class="val">' + esc((g.margin >= 0 ? h : a).code) + " +" + Math.abs(g.margin).toFixed(1) + "</span></div></div>";
+        '<div class="row total"><div class="lbl"><b>Predicted margin</b><span>The ' + (rows.length === 4 ? "four" : "three") + ' added up</span></div><div></div><span class="val">' + esc((g.margin >= 0 ? h : a).code) + " +" + Math.abs(g.margin).toFixed(1) + "</span></div></div>";
     }
     if (th && ta) {
       var stats = [["Offense", "off", "Points per 100 possessions above an average offense"], ["Defense", "def", "Points per 100 fewer than an average defense allows"],
@@ -73,8 +74,19 @@
           }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
     }
+    var sat = g.score && g.raw && g.raw.missing;
+    if (sat) body += '<p class="note">Didn’t play: ' + [[h, sat[0]], [a, sat[1]]].filter(function (x) { return x[1].length; })
+      .map(function (x) { return "<b>" + esc(x[0].code) + "</b> " + x[1].map(esc).join(", "); }).join("; ") + ". The forecast above counts them as missing: past games are replayed with who actually sat out.</p>";
     if (!body) return "";
     return section("Why we think this", body, parts ? "Points of margin" : "");
+  }
+
+  function outNote(g, h, a) {
+    var out = g.raw && g.raw.out, parts = [];
+    if (out) [[h, out.home], [a, out.away]].forEach(function (x) {
+      if (x[1] && x[1].length) parts.push(esc(x[0].code) + ": " + x[1].map(function (p) { return esc(p.name) + " (" + esc(String(p.status).toLowerCase()) + ")"; }).join(", "));
+    });
+    return parts.length ? parts.join("; ") : "Nobody in either rotation is listed as out";
   }
 
   /* ---------- form: each team's last games, and the meetings this past year ---------- */
@@ -153,7 +165,7 @@
       }).join("") + "</div>";
     }
     var note = report && report.published_et ? 'NBA official report, <a href="' + esc(report.report_url) + '" target="_blank" rel="noopener">' + esc(report.published_et) + " ET</a>" : "NBA official report";
-    return '<div id="nbag-inj">' + section("Injury report", body + '<p class="note">Starting line-ups are announced about 30 minutes before tip-off. The forecast rates whole teams, so it doesn’t change with injuries.</p>', note) + "</div>";
+    return '<div id="nbag-inj">' + section("Injury report", body + '<p class="note">Starting line-ups are announced about 30 minutes before tip-off. Rotation players listed here lower their team’s forecast (Out fully, Doubtful 75%, Questionable 50%, Probable 10%); see “Why we think this”. The forecast was made with the report from the last data update, so a newer report can differ.</p>', note) + "</div>";
   }
   function refreshInjuries() {
     var el = dlg.querySelector("#nbag-inj");
