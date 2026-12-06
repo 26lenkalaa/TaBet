@@ -146,6 +146,13 @@ def test_upcoming_games_are_the_unplayed_ones_inside_the_window(games, odds, sch
     assert isinstance(first["home_pts"], int) and isinstance(first["away_pts"], int)
 
 
+def test_upcoming_games_carry_their_tip_off_when_the_schedule_has_one(games, odds, schedule):
+    assert "tipoff" not in export_site.build_payload(games, odds, schedule, AS_OF, days=14)["upcoming"][0]
+    schedule["tipoff"] = ["2020-12-23T00:00:00Z", "2020-12-25T00:30:00Z", float("nan"), ""]   # as read_csv gives it
+    upcoming = export_site.build_payload(games, odds, schedule, AS_OF, days=14)["upcoming"]
+    assert upcoming[0]["tipoff"] == "2020-12-25T00:30:00Z" and "tipoff" not in upcoming[1]
+
+
 def test_upcoming_rest_follows_the_schedule_not_only_played_games(games, odds, schedule):
     upcoming = export_site.build_payload(games, odds, schedule, AS_OF)["upcoming"]
     assert (upcoming[0]["home_rest_days"], upcoming[0]["away_rest_days"]) == (2, 1)   # NYK 22nd, BOS 23rd

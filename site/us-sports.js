@@ -4,7 +4,8 @@
    NFL data: data/football.json (Elo, ties left out). NBA data: data/basketball.json (ratings with
    rest and travel, predicted score, and an over/under pick that replaces the margin on the cards; only the
    pick is in the data, never the sportsbook line). Market odds are a benchmark only.
-   NBA only: clicking a game opens its detail panel (nba-game.js, loaded by basketball.html). */
+   NBA only: clicking a game opens its detail panel (nba-game.js), and "Next up" is nba-next.js's rotating
+   card for the next few days' games; both are loaded by basketball.html. */
 (function () {
   "use strict";
   var SPORT = window.TABET_SPORT === "nba" ? "nba" : "nfl";
@@ -34,7 +35,7 @@
     if (g.market_p_home != null && isFinite(g.market_p_home)) o.mkt = g.market_p_home;
     if (g.spread != null) o.spread = g.spread;
     if (SPORT === "nba" && g.ou) { o.ou = g.ou; o.ouHit = g.ou_hit == null ? null : g.ou_hit; }
-    if (SPORT === "nba") o.raw = g;   /* the detail panel reads the rest (why, box) from here */
+    if (SPORT === "nba") { o.raw = g; if (g.tipoff) o.tip = g.tipoff; }   /* the detail panel reads the rest (why, box) from here */
     return o;
   }
   function ouLabel(g) { return g.ou === "over" ? "Over" : "Under"; }
@@ -122,6 +123,7 @@
   /* ---------- every game, as cards ---------- */
   var DATA = null, shown = PAGE;
   var PANEL = SPORT === "nba" && window.TaBetNBAGame ? window.TaBetNBAGame : null, BY_ID = {};
+  var NEXT = SPORT === "nba" && window.TaBetNBANext ? window.TaBetNBANext : null;
   function card(g) {
     var h = CFG.team(g.home), a = CFG.team(g.away), cols = window.TaBetTeams.barColours(h, a, false), pA = 1 - g.pH, favH = g.pH >= 0.5;
     var top = '<span class="strip" aria-hidden="true"><span style="background:' + h.bg + '"></span><span style="background:' + a.bg + '"></span></span>';
@@ -175,7 +177,9 @@
       $("cards").addEventListener("click", openCard);
       $("cards").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { if (e.target.closest(".gcard.click")) { e.preventDefault(); openCard(e); } } });
     }
-    renderNext(); renderTiles(DATA.seasons);
+    if (NEXT) NEXT.init({ el: $("next"), games: DATA.upcoming, team: CFG.team, badge: badge, rest: rest, day: day, today: today, court: court, panel: PANEL });
+    else renderNext();
+    renderTiles(DATA.seasons);
     $("view").innerHTML = (DATA.upcoming.length ? '<option value="upcoming">Upcoming games</option>' : "") +
       DATA.seasons.map(function (s) { return '<option value="' + esc(s.season) + '">' + esc(s.season) + " results</option>"; }).join("");
     $("list").hidden = false;
@@ -183,7 +187,7 @@
     $("view").addEventListener("change", reset); $("team").addEventListener("change", reset);
     $("more").addEventListener("click", function () { shown += PAGE; list(); });
     list();
-    if (!UP.length) $("next").innerHTML = '<div class="empty">No upcoming ' + CFG.league + " games in this snapshot. Past seasons are below.</div>";
+    if (!NEXT && !UP.length) $("next").innerHTML = '<div class="empty">No upcoming ' + CFG.league + " games in this snapshot. Past seasons are below.</div>";
     $("built").textContent = "Snapshot " + d.as_of + (d.results_through ? ", results through " + d.results_through : "") + ". Market odds are a benchmark only.";
   }).catch(function () {
     $("next").innerHTML = '<div class="empty">The ' + CFG.league + " forecasts didn’t load. Refresh the page; if it keeps happening, check that " + CFG.file + " is being served.</div>";

@@ -206,6 +206,8 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
         return []
 
     fitted = predict.fit(games, MODEL)
+    # tip-off times (UTC) from fetch_schedule.py; schedules saved before it kept them have none
+    tipoff = dict(zip(todo["game_id"], todo["tipoff"].fillna(""))) if "tipoff" in todo.columns else {}
     columns = ["game_id", "date", "home_team_id", "home", "away_team_id", "away"]
     timeline = situational.add_situation(pd.concat([games[columns], todo[columns]], ignore_index=True))
     timeline = timeline[timeline["game_id"].isin(set(todo["game_id"]))]
@@ -225,6 +227,7 @@ def upcoming_games(games: pd.DataFrame, schedule: pd.DataFrame, as_of: date, day
         line = (lines or {}).get((game.date, game.home, game.away), (None, None))[0]
         result.append({
             "game_id": game.game_id, "game_date": game.date, "home_team": game.home, "away_team": game.away,
+            **({"tipoff": tipoff[game.game_id]} if tipoff.get(game.game_id) else {}),
             "p_home": number(norm.cdf(margin / fitted.base.margin_sd), 4), "margin": number(margin, 1),
             "home_pts": number(home_pts + adjustment / 2, 0), "away_pts": number(away_pts - adjustment / 2, 0),
             "home_rest_days": number(game.home_rest_days, 0), "away_rest_days": number(game.away_rest_days, 0),
