@@ -174,6 +174,7 @@ def test_main_writes_compact_json_the_page_can_read(games, odds, schedule, tmp_p
                             "teams", "league", "box_columns"}
     assert len(payload["upcoming"]) == 2
     assert "NaN" not in output.read_text()
+    assert "p_over" not in output.read_text()
     assert "upcoming games: 2" in capsys.readouterr().out
 
 
@@ -220,10 +221,13 @@ def test_games_without_a_closing_total_are_graded_from_the_ledger(games, odds):
 def test_upcoming_games_with_a_live_total_get_a_pick_but_not_the_line(games, odds, schedule):
     live = pd.DataFrame([{"date": "2020-12-24", "home": "NYK", "away": "BOS", "total": 150.5,
                           "retrieved_utc": "2020-12-24T15:41:00Z"}])
-    upcoming = export_site.build_payload(games, odds, schedule, AS_OF, live_odds=live)["upcoming"]
+    payload = export_site.build_payload(games, odds, schedule, AS_OF, live_odds=live)
+    upcoming = payload["upcoming"]
     assert upcoming[0]["ou"] == "over"
     assert upcoming[1]["ou"] is None
-    assert "150.5" not in json.dumps(upcoming)
+    assert upcoming[0]["private"]["p_over"] > 0.5                  # kept for the private ledger...
+    written = json.dumps(export_site.public_payload(payload))
+    assert "150.5" not in written and "p_over" not in written and "private" not in written   # ...never published
 
 
 def test_teams_carry_current_ratings_and_ranks(games, odds):
