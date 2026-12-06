@@ -424,10 +424,12 @@ over 2022-26: −2.6% to −7.2% per dollar staked with flat $1 bets. Simply bac
 lost the least of all (−2.3%). The bookmaker's margin is about 2–3%, and a model
 needs an edge larger than that to profit. TaBet's forecasts are about 0.015–0.02 log-loss behind the
 closing market, so it doesn't have one. The live paper bets from gameweek 12 are an experiment to watch,
-not a strategy. A second live tracker from gameweek 15 bets only when our chance times the price is above 1,
+not a strategy. A second tracker bets only when our chance times the price is above 1,
 staking a quarter of the Kelly amount (bigger edge, bigger stake; no edge, no bet). It lost least of eight staking
-rules replayed on 2022-26 (−2.2% per dollar on the lineup model), a number flattered by picking the best;
-the live record is the real test.
+rules replayed on 2022-26 (−2.2% per dollar on the lineup model), a number flattered by picking the best.
+It covers the same weeks as the first tracker, but gameweeks 12–14 are a replay: the rule was chosen on
+4 December, after those results were partly known, using only forecasts and prices saved before kickoff.
+It bets live from gameweek 15, and the live record is the real test.
 
 **Is the data free?**
 Mostly. **The live model uses only free sources:** football-data.co.uk, the Fantasy Premier League API,

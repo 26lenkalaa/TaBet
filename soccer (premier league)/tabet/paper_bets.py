@@ -31,7 +31,7 @@ from pathlib import Path
 import pandas as pd
 
 START, FRACTION, FIRST_GW = 100.0, 0.10, 12
-KELLY, KELLY_FIRST_GW = 0.25, 15
+KELLY, KELLY_FIRST_GW, KELLY_LIVE_GW = 0.25, 12, 15   # rule chosen 2026-12-04: gameweeks 12-14 are a replay
 SETTLE = pd.Timedelta(hours=2)
 OUT = Path(__file__).resolve().parent.parent.parent / "site" / "data" / "paper-bets.json"
 KELLY_OUT_NAME = "paper-bets-kelly.json"
@@ -105,11 +105,11 @@ def build(logged: dict, odds_log: pd.DataFrame, results: dict, names: dict, get=
                      "away": names.get(r["away_id"], r["away_id"]), "forecast": key, "pick": PICK[i],
                      "p_pick": round(p[i], 4), "p": [round(x, 4) for x in p], "odds": odds,
                      "result": results.get(int(fx))})
-    kelly = [kelly_bet(dict(b)) for b in bets if b["gameweek"] >= KELLY_FIRST_GW]
+    kelly = [{**kelly_bet(dict(b)), "replay": b["gameweek"] < KELLY_LIVE_GW} for b in bets if b["gameweek"] >= KELLY_FIRST_GW]
     data = {"first_gameweek": FIRST_GW, **settle(bets)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    kd = {"first_gameweek": KELLY_FIRST_GW, "rule": "quarter Kelly", **settle(kelly), "fraction": KELLY}
+    kd = {"first_gameweek": KELLY_FIRST_GW, "live_from_gameweek": KELLY_LIVE_GW, "rule": "quarter Kelly", **settle(kelly), "fraction": KELLY}
     (out.parent / KELLY_OUT_NAME).write_text(json.dumps(kd, separators=(",", ":")) + "\n")
     return data
 
