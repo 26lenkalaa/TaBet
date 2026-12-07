@@ -48,7 +48,7 @@ VARIANTS = {
     "margin_rest": Settings("margin_rest", margin=True, rest=True),
 }
 # The variant the site publishes. Chosen by the rule in docs/MODEL_COMPARISON.md.
-SITE_VARIANT = "baseline"
+SITE_VARIANT = "margin_rest"  # passed the holdout check on 2026-12-07 (results/comparison.json)
 
 
 def probability(gap: float) -> float:

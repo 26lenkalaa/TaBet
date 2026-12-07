@@ -12,6 +12,7 @@
 <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=20261201">
 <link rel="stylesheet" href="sport.css?v=20261201">
+<link rel="stylesheet" href="football-game.css?v=20261207">
 </head>
 <body>
 <div id="shell" data-sport="american" data-page="home"></div>
@@ -37,7 +38,7 @@
   <p id="evaluation" class="built" role="status"></p>
   <details class="how">
     <summary>How to read the forecasts</summary>
-    <div><p><b>Elo ratings.</b> Each team has a rating that moves after every result, with an allowance for home advantage. Past seasons are backtests: each forecast uses only results from earlier dates.</p><p><b>Scope.</b> Regular-season winner probabilities only. This model does not predict exact scores, spreads, injuries, lineups or live games. Scheduled forecasts share the snapshot cutoff and need refreshing as results arrive.</p><p><b>Data.</b> Game results and historical moneylines come from <a href="https://github.com/nflverse/nfldata">nflverse/nfldata</a>. The snapshot records the source file hash for reproducibility.</p><p><b>Ties.</b> Win chances assume no tie; tied games aren’t scored.</p><p><b>The market.</b> Historical moneylines with the bookmaker’s margin removed, for comparison only. We haven’t verified when those prices were recorded relative to the model’s cutoff.</p><p><b>Brier score</b> measures how far a forecast was from what happened: lower is better. Elo and the market are scored on the same games, leaving out ties and games without valid odds.</p></div>
+    <div><p><b>Elo ratings.</b> Each team has a rating that moves after every result: more for a big win, less for a narrow one. The forecast adds 55 points for the home team and a little for the better-rested team. Click any game to see the exact sum. Past seasons are replays: each forecast uses only results from earlier dates. <a href="football-how">How it works</a>.</p><p><b>Saved before kickoff.</b> From 7 Dec 2026, each game’s forecast is saved in the 12 hours before kickoff and never changed, so the record can’t be improved afterwards.</p><p><b>Scope.</b> Regular-season winner chances only: no exact scores, spreads or live games. Quarterbacks and injuries are shown in the game panel but don’t change the forecast yet.</p><p><b>Data.</b> Game results and historical moneylines come from <a href="https://github.com/nflverse/nfldata">nflverse/nfldata</a>. The snapshot records the source file hash for reproducibility.</p><p><b>Ties.</b> Win chances assume no tie; tied games aren’t scored.</p><p><b>The market.</b> Historical moneylines with the bookmaker’s margin removed, for comparison only. We haven’t verified when those prices were recorded relative to the model’s cutoff.</p><p><b>Brier score</b> measures how far a forecast was from what happened: lower is better. Elo and the market are scored on the same games, leaving out ties and games without valid odds.</p></div>
   </details>
   <p class="built" id="built" role="status"></p>
   <footer class="site-foot">
@@ -46,6 +47,7 @@
   </footer>
 </main>
 <script src="football.js?v=20261201"></script>
-<script src="us-sports.js?v=nfl-polish-1"></script>
+<script src="football-game.js?v=20261207"></script>
+<script src="us-sports.js?v=nfl-panel-1"></script>
 </body>
 </html>

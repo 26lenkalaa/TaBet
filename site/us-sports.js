@@ -131,7 +131,7 @@
 
   /* ---------- every game, as cards ---------- */
   var DATA = null, shown = PAGE;
-  var PANEL = SPORT === "nba" && window.TaBetNBAGame ? window.TaBetNBAGame : null, BY_ID = {};
+  var PANEL = (SPORT === "nba" ? window.TaBetNBAGame : window.TaBetNFLGame) || null, BY_ID = {};   /* NFL panel: football-game.js */
   var NEXT = SPORT === "nba" && window.TaBetNBANext ? window.TaBetNBANext : null;
   function card(g) {
     var h = CFG.team(g.home), a = CFG.team(g.away), cols = window.TaBetTeams.barColours(h, a, false), pA = 1 - g.pH, favH = g.pH >= 0.5;

@@ -97,8 +97,8 @@ def evaluate(games: list[Game], season: int, settings: Settings | None = None) -
     }
 
 
-def backtest(games: list[Game], season: int, output: Path) -> dict[str, object]:
-    rows, summary = evaluate(games, season)
+def backtest(games: list[Game], season: int, output: Path, settings: Settings | None = None) -> dict[str, object]:
+    rows, summary = evaluate(games, season, settings)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="", encoding="utf-8") as file:
         flat = [{**{k: v for k, v in row.items() if k != "explain"},

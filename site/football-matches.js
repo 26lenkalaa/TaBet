@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var TEAM = window.TaBetUS.nfl, WEEKS_PER_PAGE = 3;
-  var DATA = null, shownWeeks = WEEKS_PER_PAGE;
+  var DATA = null, shownWeeks = WEEKS_PER_PAGE, PANEL = window.TaBetNFLGame || null, BY_ID = {};
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function r100(x) { return Math.round(x * 100); }
@@ -18,6 +18,7 @@
               neutral: !!g.neutral, pH: g.p_home, mkt: g.market_p_home != null && isFinite(g.market_p_home) ? g.market_p_home : null,
               score: [g.home_score, g.away_score] };
     o.tie = o.score[0] === o.score[1];
+    o.qbChange = !!g.qb_change;
     if (!o.tie) {
       o.homeWon = o.score[0] > o.score[1];
       o.ours = (o.pH >= 0.5) === o.homeWon;
@@ -54,13 +55,16 @@
     if (!g.tie && !g.ours) flags.push('<span class="tag">Upset</span>');
     if (g.closer) flags.push('<span class="tag won">Closer than the market</span>');
     if (g.tie) flags.push('<span class="tag">Tie</span>');
+    if (PANEL && PANEL.logged(g.id)) flags.push('<span class="tag logged">Saved before kickoff</span>');
+    if (g.qbChange) flags.push('<span class="tag">QB change</span>');
     var hc = g.tie ? "" : g.homeWon ? " win" : " lose", ac = g.tie ? "" : g.homeWon ? " lose" : " win";
     var label = h.short + " " + g.score[0] + ", " + a.short + " " + g.score[1] + ", " + dayShort(g.date);
-    return '<article class="gcard" aria-label="' + esc(label) + '"><span class="strip" aria-hidden="true"><span style="background:' + h.bg + '"></span><span style="background:' + a.bg + '"></span></span>' +
+    return '<article class="gcard click" data-id="' + esc(g.id) + '" role="button" tabindex="0" aria-label="' + esc(label + ": open game details") + '"><span class="strip" aria-hidden="true"><span style="background:' + h.bg + '"></span><span style="background:' + a.bg + '"></span></span>' +
       '<div class="when"><span>' + esc(dayShort(g.date)) + (g.neutral ? " · neutral site" : "") + '</span><span class="flags">' + flags.join("") + "</span></div>" +
       '<div class="res"><span class="t' + hc + '">' + badge(h, "sm") + esc(h.short) + '</span><span class="sc">' + g.score[0] + "–" + g.score[1] + '</span><span class="t away' + ac + '">' + esc(a.short) + badge(a, "sm") + "</span></div>" +
       '<div><div class="pbar" aria-hidden="true" title="Our chance before kickoff"><span style="width:' + g.pH * 100 + "%;background:" + cols[0] + '"></span><span style="width:' + (1 - g.pH) * 100 + "%;background:" + cols[1] + '"></span></div>' +
-      '<div class="picks" style="margin-top:10px">' + pickLine("TaBet", g.pH, g.ours, h, a, g.tie) + pickLine("Market", g.mkt, g.theirs, h, a, g.tie) + "</div></div></article>";
+      '<div class="picks" style="margin-top:10px">' + pickLine("TaBet", g.pH, g.ours, h, a, g.tie) + pickLine("Market", g.mkt, g.theirs, h, a, g.tie) + "</div>" +
+      '<div class="sub" style="margin-top:10px"><span></span><span class="more">Why this forecast ›</span></div></div></article>';
   }
 
   function tiles(s, scope) {
@@ -113,6 +117,13 @@
       return { season: season, games: rep.games.map(function (g) { return norm(g, season); }) };
     }).filter(function (s) { return s.games.length; }).sort(function (x, y) { return y.season - x.season; });
     if (!DATA.length) { $("weeks").innerHTML = '<div class="empty">No completed NFL games in this snapshot yet.</div>'; return; }
+    DATA.forEach(function (s) { s.games.forEach(function (g) { BY_ID[g.id] = g; }); });
+    if (PANEL) {
+      PANEL.init({ raw: d, team: TEAM });
+      var openCard = function (e) { var c = e.target.closest(".gcard.click"); if (c && BY_ID[c.getAttribute("data-id")]) PANEL.open(BY_ID[c.getAttribute("data-id")]); };
+      $("weeks").addEventListener("click", openCard);
+      $("weeks").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".gcard.click")) { e.preventDefault(); openCard(e); } });
+    }
     fillSelect($("season"), DATA.map(function (s) { return [String(s.season), s.season + " season"]; }), false);
     refreshFilters(false);
     var reset = function () { shownWeeks = WEEKS_PER_PAGE; render(); };

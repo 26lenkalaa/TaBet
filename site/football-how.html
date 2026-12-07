@@ -99,6 +99,12 @@ td.best { color: var(--accent); }
 .out ol { margin: 0; padding-left: 1.3em; color: var(--dark-muted); font-size: 14.5px; line-height: 1.6; }
 .out ol b { color: #fff; }
 .empty { padding: 18px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 12px; max-width: 760px; }
+.stat { background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; }
+.stat span { font-size: 13px; color: var(--muted); }
+th .note { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; }
+td.yes { color: #1F7A4C; font-weight: 700; } td.noo { color: var(--muted); }
 
 .foot { max-width: 1200px; margin: 0 auto; padding: 8px 24px 40px; font-size: 14px; color: var(--muted); }
 .foot p { margin: 0; max-width: 80ch; }
@@ -114,6 +120,8 @@ td.best { color: var(--accent); }
   <a href="#chance">Win chances</a>
   <a href="#update">After each game</a>
   <a href="#season">A new season</a>
+  <a href="#upgrades">Is each upgrade worth it?</a>
+  <a href="#saved">Saved before kickoff</a>
   <a href="#ignores">What it doesn’t know</a>
   <a href="#check">Does it work?</a>
   <a href="#ratings">Ratings now</a>
@@ -124,7 +132,7 @@ td.best { color: var(--accent); }
   <div class="hero-in">
     <span class="status"><span class="dot" aria-hidden="true"></span>NFL · ELO RATINGS</span>
     <h1>How the NFL forecasts work</h1>
-    <p class="hero-lead">Every NFL team has one number: its rating. Win and it goes up; lose and it goes down. Before each game, the gap between the two ratings, plus a bonus for the home team, becomes a win chance. That is the whole model. It learns only from who won, never from betting odds.</p>
+    <p class="hero-lead">Every NFL team has one number: its rating. Win and it goes up; lose and it goes down, and a big win moves it more than a narrow one. Before each game, the gap between the two ratings, plus a bonus for the home team and a little for the better-rested team, becomes a win chance. It learns only from results and the schedule, never from betting odds.</p>
     <div class="hero-cta"><a class="btn btn-main" href="football">See the forecasts</a><a class="btn btn-ghost" href="football-matches">See past results</a></div>
     <dl class="facts">
       <div><dt>Learns from</dt><dd>Every regular-season result since 1999</dd></div>
@@ -139,20 +147,22 @@ td.best { color: var(--accent); }
     <h2 id="idea-title">The idea in three steps</h2>
     <div class="steps">
       <div class="step"><span class="n">1</span><b>Every team has a rating</b><p id="s1">An average team is 1500. Good teams sit above it, weak teams below.</p></div>
-      <div class="step"><span class="n">2</span><b>The gap becomes a win chance</b><p>The home team gets 55 bonus points. The bigger the gap between the two teams, the bigger the favourite.</p></div>
-      <div class="step"><span class="n">3</span><b>Results move the ratings</b><p>After each game the winner takes points from the loser. A surprise result moves the ratings more than an expected one.</p></div>
+      <div class="step"><span class="n">2</span><b>The gap becomes a win chance</b><p>The home team gets 55 bonus points, and the team with more rest gets a few more. The bigger the gap, the bigger the favourite.</p></div>
+      <div class="step"><span class="n">3</span><b>Results move the ratings</b><p>After each game the winner takes points from the loser. A surprise result, or a big win, moves the ratings more.</p></div>
     </div>
   </section>
 
   <section class="sec" id="chance" aria-labelledby="chance-title">
-    <div class="sec-head"><h2 id="chance-title">From ratings to a win chance</h2><p>Only two things decide a forecast: the two ratings, and who is at home.</p></div>
+    <div class="sec-head"><h2 id="chance-title">From ratings to a win chance</h2><p>Three things decide a forecast: the two ratings, who is at home, and who is better rested.</p></div>
     <div class="sec-body">
-      <p>Take the home team’s rating, add <b>55 points</b> for playing at home, and subtract the away team’s rating. That number is the <b>gap</b>. A standard Elo curve turns it into a chance: each 400 points of gap makes the stronger team 10 times as likely to win as the weaker one.</p>
+      <p>Take the home team’s rating, add <b>55 points</b> for playing at home, add or subtract a few points for <b>rest</b> (below), and subtract the away team’s rating. That number is the <b>gap</b>. A standard Elo curve turns it into a chance: each 400 points of gap makes the stronger team 10 times as likely to win as the weaker one.</p>
       <div class="panel scroll"><table>
         <thead><tr><th>Gap</th><th class="num">Favourite’s chance</th><th>What it looks like</th></tr></thead>
         <tbody id="gaps"></tbody>
       </table></div>
-      <p class="table-note">At a neutral site (some international games) there are no home points, so only the ratings count.</p>
+      <p class="table-note">At a neutral site (some international games) there are no home points.</p>
+      <h3>Rest</h3>
+      <p>Teams usually play once a week. A team coming off a bye week has had 14 days to recover; a team playing on Thursday after a Sunday game has had 4. Each extra day of rest is worth <b id="rest-day">3.6</b> points, so a full extra week is worth <b>25</b> (the bye-week bonus FiveThirtyEight used in its NFL Elo). Anything over a week counts as a week.</p>
       <h3>A real example</h3>
       <div id="example"><p class="empty">Loading the next game…</p></div>
       <div class="callout"><p><b>Ties.</b> Ties are very rare, so the forecast ignores them: the two chances always add up to 100%.</p></div>
@@ -160,16 +170,16 @@ td.best { color: var(--accent); }
   </section>
 
   <section class="sec" id="update" aria-labelledby="update-title">
-    <div class="sec-head"><h2 id="update-title">After each game</h2><p>Ratings learn from surprises. An expected win barely moves them; an upset moves them a lot.</p></div>
+    <div class="sec-head"><h2 id="update-title">After each game</h2><p>Ratings learn from surprises and from how big the win was.</p></div>
     <div class="sec-body">
       <p>After the final whistle, both ratings move by the same amount in opposite directions, so the points the winner gains are exactly the points the loser drops.</p>
-      <div class="eq">Points moved = <b>20</b> × (what happened − what we expected)<br><span style="color:var(--muted);font-size:14.5px">“What happened” is 1 for a win, 0 for a loss and ½ for a tie. “What we expected” is the win chance before the game.</span></div>
+      <div class="eq">Points moved = <b>20</b> × <b>margin factor</b> × (what happened − what we expected)<br><span style="color:var(--muted);font-size:14.5px">“What happened” is 1 for a win, 0 for a loss and ½ for a tie. “What we expected” is the win chance before the game.</span></div>
+      <p>The <b>margin factor</b> makes bigger wins count more, with diminishing returns: a 28-point win isn’t treated as 4 times a 7-point win. It also counts a big favourite’s win for a little less, so strong teams don’t run away with inflated ratings by beating weak ones. (It is the formula FiveThirtyEight published for NFL Elo.)</p>
       <div class="panel scroll"><table>
-        <thead><tr><th>Before the game</th><th>Result</th><th class="num">Winner gains</th></tr></thead>
+        <thead><tr><th>Two equal teams; the winner wins by</th><th class="num">Margin factor</th><th class="num">Winner gains</th></tr></thead>
         <tbody id="moves"></tbody>
       </table></div>
       <ul>
-        <li><b>The score margin doesn’t count.</b> Winning by 3 or by 30 moves the ratings the same amount.</li>
         <li><b>No peeking.</b> Every game on a given day is forecast before any result from that day is used, so a forecast never knows the answer.</li>
         <li><b>Franchises keep their rating when they move</b>, for example the Raiders from Oakland to Las Vegas.</li>
       </ul>
@@ -186,15 +196,17 @@ td.best { color: var(--accent); }
   </section>
 
   <section class="sec" id="settings" aria-labelledby="settings-title">
-    <div class="sec-head"><h2 id="settings-title">The four settings</h2><p>That is all the model has.</p></div>
+    <div class="sec-head"><h2 id="settings-title">The six settings</h2><p>That is all the model has.</p></div>
     <div class="sec-body">
       <dl class="kv">
         <dt>Starting rating</dt><dd><b>1500</b> for every team. Because ratings only pass between teams, the league average stays 1500.</dd>
         <dt>Home field</dt><dd><b>55 points</b>. Two equal teams: the home team wins <b id="home55">58%</b> of the time.</dd>
-        <dt>Update size</dt><dd><b>20</b>. At most 20 points change hands in one game. Higher would react faster but be jumpier.</dd>
+        <dt>Update size</dt><dd><b>20</b>, before the margin factor. Higher would react faster but be jumpier.</dd>
+        <dt>Margin factor</dt><dd><b>ln(margin + 1)</b>, scaled down when the favourite wins: about 1.4 for a 3-point win, 2.1 for 7, 3.4 for 28.</dd>
+        <dt>Rest</dt><dd><b>25 points</b> for a full extra week of rest, a seventh of that per day.</dd>
         <dt>Offseason pull</dt><dd><b>25%</b> of the way back to 1500 between seasons.</dd>
       </dl>
-      <div class="callout"><p>These are standard starting values, chosen in advance. They were not tuned to make past seasons look good, which keeps the results on this site honest.</p></div>
+      <div class="callout"><p>These are published values, fixed in advance. None was tuned to make past seasons look good. Margin and rest were only switched on after passing a test whose rules were written down before it was run (<a href="#upgrades">below</a>).</p></div>
     </div>
   </section>
 
@@ -202,9 +214,9 @@ td.best { color: var(--accent); }
     <div class="sec-head"><h2 id="ignores-title">What the model doesn’t know</h2><p>It is a simple baseline on purpose. Knowing its blind spots is part of reading it.</p></div>
     <div class="sec-body">
       <ul class="rules">
-        <li><strong>Quarterbacks and injuries</strong>A star quarterback being out doesn’t change the forecast until it shows up in results.</li>
-        <li><strong>How big the win was</strong>Only who won counts, not the score.</li>
-        <li><strong>Rest, travel and weather</strong>Bye weeks, short weeks, long trips and snow are all left out.</li>
+        <li><strong>Quarterbacks and injuries</strong>A star quarterback being out doesn’t change the forecast until it shows up in results. The game panel shows the expected starters, and flags a change.</li>
+        <li><strong>Travel and weather</strong>Long trips, time zones, wind and snow are left out. Rest is included.</li>
+        <li><strong>Who was injured in a game</strong>A blowout against a team missing its starters still counts as a blowout.</li>
         <li><strong>Trades and coaching changes</strong>The model only notices them through later results.</li>
         <li><strong>Betting odds</strong>Never used. We show them only to compare against.</li>
         <li><strong>Playoffs</strong>Playoff games aren’t used or forecast; this is regular season only.</li>
@@ -230,6 +242,34 @@ td.best { color: var(--accent); }
     </div>
   </section>
 
+  <section class="sec" id="upgrades" aria-labelledby="upgrades-title">
+    <div class="sec-head"><h2 id="upgrades-title">Is each upgrade worth it?</h2><p>Margin and rest were each tested against the plain model on the same games, with the rules written down first.</p></div>
+    <div class="sec-body">
+      <p>Four versions of the model were replayed on every season since 2006 and scored on <b>identical games</b> (no ties, odds available). The rules: pick the best version on the <b>development</b> seasons, then keep it only if it also beats the plain model on the <b>holdout</b> seasons, which weren’t looked at while choosing. <a href="https://github.com/26lenkalaa/TaBet/blob/main/Football/docs/MODEL_COMPARISON.md">The written rules</a>.</p>
+      <div class="panel scroll"><table>
+        <thead><tr><th>Version</th><th class="num">Development<span class="note">2006–2019</span></th><th class="num">Holdout<span class="note">2020–2025</span></th><th class="num">This season<span class="note">2026 so far</span></th><th>Better than plain? (holdout)</th></tr></thead>
+        <tbody id="upg"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table></div>
+      <p class="table-note" id="upg-note">Each number is the <b>log loss</b>: the average penalty for the chance given to what actually happened. Lower is better, and confident misses cost the most.</p>
+      <div class="callout" id="upg-verdict"><p>Loading…</p></div>
+      <h3>Where the model struggles most: quarterback changes</h3>
+      <div class="panel scroll"><table>
+        <thead><tr><th>Games since 2020</th><th class="num">Games</th><th class="num">TaBet log loss</th><th class="num">Market log loss</th><th class="num">Gap to the market</th></tr></thead>
+        <tbody id="qbt"></tbody>
+      </table></div>
+      <p class="table-note">A “change” game is one where either team started a different quarterback from its previous game. The market reacts to quarterback news; this model doesn’t yet, and the gap shows it. That makes quarterbacks the next thing to test.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="saved" aria-labelledby="saved-title">
+    <div class="sec-head"><h2 id="saved-title">Saved before kickoff</h2><p>The real test: forecasts that were written down before the game.</p></div>
+    <div class="sec-body">
+      <p>Everything above is a replay: the model run on old seasons, one day at a time, using only earlier results. A replay is honest about what the model knew, but it can’t prove the model wasn’t changed after seeing the results. So from <b>7 December 2026</b>, every game’s forecast is <b>saved in the 12 hours before kickoff</b> to a log that is only ever added to, with the time it was saved, the latest result it used, the model version and every input. Results are attached afterwards without touching the saved line.</p>
+      <div class="stats" id="saved-stats"></div>
+      <p class="table-note" id="saved-note"></p>
+    </div>
+  </section>
+
   <section class="sec" id="ratings" aria-labelledby="ratings-title">
     <div class="sec-head"><h2 id="ratings-title">Ratings right now</h2><p id="ratings-sub">All 32 teams, best first.</p></div>
     <div class="sec-body">
@@ -247,6 +287,8 @@ td.best { color: var(--accent); }
       <div class="calc">
         <label class="select">Home team <select id="c-home"></select></label>
         <label class="select">Away team <select id="c-away"></select></label>
+        <label class="select">Home rest <select id="c-hrest"></select></label>
+        <label class="select">Away rest <select id="c-arest"></select></label>
         <label class="check"><input type="checkbox" id="c-neutral"> Neutral site</label>
       </div>
       <div class="out" id="c-out" aria-live="polite"></div>
@@ -257,6 +299,6 @@ td.best { color: var(--accent); }
 <footer class="foot">
   <p>Data: game results and historical moneylines from <a href="https://github.com/nflverse/nfldata">nflverse/nfldata</a>. Not a betting tool: the odds are a benchmark, never a model input. TaBet, SWEF Fall 2026, TAMID at Northeastern.</p>
 </footer>
-<script src="football-how.js?v=20261207"></script>
+<script src="football-how.js?v=20261207b"></script>
 </body>
 </html>
