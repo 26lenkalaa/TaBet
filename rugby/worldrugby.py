@@ -12,6 +12,9 @@ Writes, next to fetch.py's API-Rugby files:
                                 games.json (results with scores, and upcoming fixtures)
   data/worldrugby_rankings.json the official men's world rankings (team, position, points)
   data/worldrugby_state.json    years already complete, so they aren't read again
+  data/worldrugby_rankings_history.json
+                                the official rankings as they stood on 1 January of each year, so the
+                                backtest anchors each game to rankings from before it (read once each)
 
 Only matches where both sides are in World Rugby's men's rankings are kept: that drops club, "A",
 invitational and sevens sides without a hand-made list. If the rankings can't be read, build.py's
@@ -142,6 +145,19 @@ def parse_match(m: dict, now_iso: str, nations: set | None = None) -> tuple[dict
             "source": "worldrugby"}, ""
 
 
+def effective_date(body: dict) -> str | None:
+    """The date a rankings response says it's for (World Rugby snaps to its nearest update)."""
+    eff = body.get("effective")
+    if isinstance(eff, dict):
+        label = first(eff, "label")
+        if isinstance(label, str) and re.match(r"\d{4}-\d{2}-\d{2}", label):
+            return label[:10]
+        ms = first(eff, "millis")
+        if isinstance(ms, (int, float)):
+            return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%Y-%m-%d")
+    return None
+
+
 def parse_rankings(body: dict) -> list[dict]:
     rows = first(body, "entries", "rankings", "content", default=[]) or []
     out = []
@@ -185,6 +201,29 @@ def run(client: Client, now: datetime | None = None) -> dict:
     except (RuntimeError, OSError, ValueError) as error:
         report["problems"].append(f"rankings: {error}")
 
+    # 1b. the rankings as they stood on 1 January of each year, read once each. A snapshot only counts
+    # if World Rugby says it's for a date within 60 days of the one asked for: if the date is ignored
+    # and today's rankings come back, using them for old games would let the backtest see the future.
+    hpath = DATA / "worldrugby_rankings_history.json"
+    history = load(hpath, {"snapshots": {}})
+    snaps = history.setdefault("snapshots", {})
+    report["history"] = {}
+    for year in range(FIRST_YEAR, now.year + 1):
+        want = f"{year}-01-01"
+        if want in snaps:
+            continue
+        try:
+            body = client.get("/rankings/mru", date=want)
+        except (RuntimeError, OSError, ValueError) as error:
+            report["problems"].append(f"rankings {want}: {error}")
+            continue
+        eff, ranks = effective_date(body), parse_rankings(body)
+        ok = bool(ranks and eff and abs((datetime.fromisoformat(eff) - datetime.fromisoformat(want)).days) <= 60)
+        report["history"][want] = {"effective": eff, "teams": len(ranks), "used": ok}
+        if ok:
+            snaps[want] = {"effective": eff, "rankings": ranks}
+    hpath.write_text(json.dumps(history, indent=1) + "\n")
+
     # 2. every men's union match, a year at a time; finished years are read once
     for year in range(FIRST_YEAR, now.year + 2):
         if year in complete:
@@ -218,7 +257,9 @@ def run(client: Client, now: datetime | None = None) -> dict:
                 statuses[rec["status"]] = statuses.get(rec["status"], 0) + 1
             page += 1
         report["years"].append({"year": year, "pages": pages, "tests_kept": kept, "by_status": statuses})
-        if year < now.year and kept and not statuses.get("NS"):
+        # a past year is complete once it has results; a fixture there that never got a score (called
+        # off without being marked) doesn't keep it open, since it can't be played any more
+        if year < now.year and kept:
             complete.add(year)
 
     ordered = sorted(games.values(), key=lambda g: (g["date"], g["id"]))

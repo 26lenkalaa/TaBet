@@ -236,9 +236,9 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   <details class="how">
     <summary>How the rugby forecasts work</summary>
     <div>
-      <p><b>Team ratings in points.</b> Every national side has a rating: how many points better than an average international team in our data it is. After each test both ratings move towards the result, by about a third of the surprise, so a side that improves quickly is picked up within a few games. A single result counts for at most an 80-point margin, so a cricket score against a much weaker side doesn’t swamp everything else.</p>
-      <p><b>From ratings to chances.</b> The expected margin is the difference in ratings plus 3 points for playing at home (none at a World Cup, which is played at a neutral host). Real margins spread around that by about 22 points, which turns the expected margin into a chance of a home win, a draw (rare in rugby, under 2% of tests) and an away win.</p>
-      <p><b>How the settings were chosen.</b> The four settings above were tuned on the 2022 and 2023 tests, then checked on 2024, which they never saw: the model picked the winner of 75% of 2024 tests.</p>
+      <p><b>Team ratings in points.</b> Every national side has a rating in points, made of two parts. The first is an anchor from World Rugby’s official ranking points as they stood before each game. It puts all 114 ranked nations on one scale, which matters because most teams only play inside their own region: without it, a side that beats its neighbours by 50 would look as strong as one that runs New Zealand close. The second part is what results say on top, judged against what the model expected: losing narrowly to a much stronger side barely costs anything (and can even help), while thrashing a much weaker side earns very little. After every test that adjustment is also eased back towards the anchor, so a few results against weak opposition can’t lift a team ten places.</p>
+      <p><b>From ratings to chances.</b> The expected margin is the difference in ratings plus 3 points for playing at home (none at a World Cup, which is played at a neutral host). Real margins spread around that, which turns the expected margin into a chance of a home win, a draw (rare in rugby) and an away win.</p>
+      <p><b>How the settings are chosen.</b> Every day, the settings (how much the anchor counts, how fast results move a rating, how quickly it eases back, and the spread of margins) are re-chosen on all but the last two years of tests, then checked on those last two years, which the choice never saw. The track record above says how that check went.</p>
       <p><b>The predicted score.</b> Each side’s recent points for and against give the expected total, which is split around the expected margin.</p>
       <p><b>Scoring.</b> Every past game is replayed in date order: the forecast is made before the result is known, scored, and only then used to update the ratings. Games where a side had played fewer than three tests in our data aren’t scored.</p>
       <p><b>The market.</b> The last bookmaker odds read before kickoff, with the bookmakers’ margin removed, then the middle value across bookmakers. Odds are a benchmark only; they never go into the model. We only have odds from the day we started collecting them, so this comparison grows over time.</p>
@@ -303,7 +303,11 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
     var el = $("next"), g = cur();
     if (!g) { el.innerHTML = ""; return; }
     var h = R.team(g.home), a = R.team(g.away), cols = TM.barColours(h, a, true), p = g.p, gp = gap(g), n = [h.short, "a draw", a.short], note;
-    if (g.custom) note = "Ratings as they stood after the last result in our data, " + day(D.matchup.ratings_as_of) + ".";
+    if (g.custom) {
+      note = "Ratings as they stood after the last result in our data, " + day(D.matchup.ratings_as_of) + ".";
+      var few = [g.home, g.away].filter(function (t) { var x = D.matchup.teams[t]; return x && x.n < 8; });
+      if (few.length) note += " Limited data: " + few.map(function (t) { return R.team(t).short + " has " + D.matchup.teams[t].n + " tests"; }).join(" and ") + " in our data, so this leans mostly on World Rugby’s ranking.";
+    }
     else if (!g.market) note = "Betting odds appear here about a week before kickoff.";
     else if (gp.pts >= GAP) note = "We differ from the market here: we give " + n[gp.i] + " " + gp.pts + " points " + (gp.more ? "more" : "less") + ".";
     else note = "We agree with the market here, to within " + GAP + " points on every outcome.";
@@ -375,8 +379,8 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   function setupPicker() {
     var M = D.matchup;
     if (!M || !M.teams || Object.keys(M.teams).length < 2) return false;
-    var ranked = (D.teams || []).map(function (t) { return t.team; }).filter(function (t) { return M.teams[t]; });
-    var names = ranked.length >= 2 ? ranked : Object.keys(M.teams);
+    /* every nation with enough tests, strongest first */
+    var names = Object.keys(M.teams).sort(function (x, y) { return M.teams[y].r - M.teams[x].r; });
     var opts = names.map(function (t) { return '<option value="' + esc(t) + '">' + esc(R.team(t).short) + "</option>"; }).join("");
     $("p-home").innerHTML = opts; $("p-away").innerHTML = opts;
     $("p-home").value = names[0]; $("p-away").value = names[1];   /* open on the two strongest sides */
@@ -456,6 +460,16 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   }
 
   /* ---------- how the model has done ---------- */
+  function tuningNote() {
+    var t = D && D.tuning;
+    if (!t || !t.test) return "";
+    var plain = t.test_without_anchor;
+    return '<p class="built" style="margin-top:12px">Settings chosen on the ' + esc(t.tuned_on) + " tests, then checked on the " + t.test.games + " tests of " + esc(t.tested_on) +
+      ", which the choice never saw: winner right in <b>" + r100(t.test.winner_right) + "%</b>, off on the margin by " + t.test.margin_error + " points" +
+      (plain ? " (without the World Rugby anchor: " + r100(plain.winner_right) + "%, " + plain.margin_error + " points)" : "") + "." +
+      (t.honest ? " Each game was anchored to the official rankings as they stood before it." :
+        " For now each game is anchored to today’s official rankings, which already reflect some of those results, so this check is a little optimistic until the yearly ranking snapshots are in.") + "</p>";
+  }
   function renderTiles(s) {
     var el = $("tiles");
     if (!s || !s.scored) { el.innerHTML = ""; return; }
@@ -466,7 +480,7 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
       '<div class="tile"><span class="k">Off on the winning margin</span><span class="v">' + s.margin_error + '<small> points</small></span><span class="s">On average; each side’s score is off by ' + s.score_error + "</span></div>" +
       '<div class="tile"><span class="k">Against the market</span>' + (vm.games ? '<span class="v">' + vm.closer + "<small> of " + vm.games + '</small></span><span class="s">Closer than the odds. Average score: ours ' + vm.ours.toFixed(3) + ", market " + vm.market.toFixed(3) + " (lower is better)</span>" :
         '<span class="v"><small>No odds yet</small></span><span class="s">There’s no free source of rugby betting odds, so this stays empty until one is added.</span>') + "</div>" +
-      "</div>";
+      "</div>" + tuningNote();
   }
 
   /* ---------- tournaments: who wins it, from 10,000 simulations ---------- */

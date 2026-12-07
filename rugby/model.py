@@ -1,6 +1,16 @@
 """International rugby forecasts: margin-based team ratings, win/draw/loss chances and a predicted score.
 
-Each team has a rating in points: how many points better than an average international side it is.
+Each team's rating is in points, and has two parts:
+
+    rating = anchor + adjustment
+
+The anchor comes from World Rugby's official ranking points as they stood before the game
+(BETA * (points - 60)), when the page has them. It places every nation on one scale, even teams
+that only ever play inside their own region: without it, a side that beats its neighbours by 50
+looks as strong as one that runs New Zealand close. The adjustment is what results say on top.
+After each game it moves by K times the surprise, and is then pulled back towards the anchor by
+PULL, so a handful of results against weak opposition can't lift a team ten places.
+
 For a game, the expected margin is
 
     margin = rating(home) - rating(away) + HOME   (HOME is 0 at a neutral venue)
@@ -34,6 +44,8 @@ class Params:
     sigma: float = 22.0    # spread of real margins around the expected margin, points
     cap: float = 80.0      # biggest margin a single game counts for
     new_season: float = 1.0    # ratings shrink by this each new calendar year (1.0: they carry over)
+    beta: float = 0.0      # margin points per World Rugby ranking point (0: no anchor, the model above)
+    pull: float = 0.0      # share of the adjustment given back to the anchor after each game
     form: int = 8          # games used for each side's points for and against
 
 
@@ -57,9 +69,17 @@ class Model:
     recent: dict = field(default_factory=dict)      # team -> [(points for, points against)], newest last
     year: int | None = None
     totals: list = field(default_factory=list)      # recent game totals, for the average
+    anchor_points: object = None   # anchor_points(team, date) -> World Rugby points, or None if unknown
 
-    def r(self, team: str) -> float:
-        return self.rating.get(team, 0.0)
+    def anchor(self, team: str, date: str | None = None) -> float:
+        if not self.p.beta or self.anchor_points is None:
+            return 0.0
+        pts = self.anchor_points(team, date)
+        return self.p.beta * (pts - 60.0) if pts is not None else 0.0
+
+    def r(self, team: str, date: str | None = None) -> float:
+        """The full rating: anchor (if any) plus what results have added."""
+        return self.anchor(team, date) + self.rating.get(team, 0.0)
 
     def _year(self, date: str | None) -> None:
         y = int(date[:4]) if date and date[:4].isdigit() else None
@@ -69,8 +89,8 @@ class Model:
         if y:
             self.year = max(self.year or y, y)
 
-    def expected_margin(self, home: str, away: str, neutral: bool) -> float:
-        return self.r(home) - self.r(away) + (0.0 if neutral else self.p.home)
+    def expected_margin(self, home: str, away: str, neutral: bool, date: str | None = None) -> float:
+        return self.r(home, date) - self.r(away, date) + (0.0 if neutral else self.p.home)
 
     def avg_total(self) -> float:
         t = self.totals[-200:]
@@ -90,7 +110,7 @@ class Model:
     def forecast(self, home: str, away: str, neutral: bool = False, date: str | None = None) -> dict:
         """Chances and a score, from ratings as they stand (before this game)."""
         self._year(date)
-        m = self.expected_margin(home, away, neutral)
+        m = self.expected_margin(home, away, neutral, date)
         ph, pd, pa = outcome_probs(m, self.p.sigma)
         total = self.expected_total(home, away)
         hs = max(0, round((total + m) / 2))
@@ -102,11 +122,12 @@ class Model:
 
     def update(self, home: str, away: str, hs: int, as_: int, neutral: bool = False, date: str | None = None) -> None:
         self._year(date)
-        m = self.expected_margin(home, away, neutral)
+        m = self.expected_margin(home, away, neutral, date)
         real = max(-self.p.cap, min(self.p.cap, hs - as_))
         surprise = real - m
-        self.rating[home] = self.r(home) + self.p.k * surprise
-        self.rating[away] = self.r(away) - self.p.k * surprise
+        keep = 1.0 - self.p.pull
+        self.rating[home] = keep * self.rating.get(home, 0.0) + self.p.k * surprise
+        self.rating[away] = keep * self.rating.get(away, 0.0) - self.p.k * surprise
         for t, f, a in ((home, hs, as_), (away, as_, hs)):
             self.played[t] = self.played.get(t, 0) + 1
             self.recent.setdefault(t, []).append((f, a))
