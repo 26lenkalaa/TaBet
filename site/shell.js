@@ -20,7 +20,7 @@
   var PAGES = {
     soccer: ["PREMIER LEAGUE", [["home", "Home", "./"], ["matches", "Matches", "matches"], ["research", "Research", "research"], ["notebook", "How it works", "notebook"]]],
     rugby: ["INTERNATIONAL RUGBY", [["home", "Forecasts", "rugby"]]],
-    basketball: ["NBA", [["home", "Forecasts", "basketball"]]],
+    basketball: ["NBA", [["home", "Forecasts", "basketball"], ["notebook", "How it works", "basketball-how"]]],
     american: ["NFL", [["home", "Forecasts", "football"]]]
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
