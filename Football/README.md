@@ -33,7 +33,7 @@ snapshot. A failed download or export leaves the previous files in place.
 | `backtest.py` | Replays a season with whole-day cutoffs; Brier, log loss and accuracy against the market on the same games. |
 | `compare.py` | All variants and the market on identical games, by period, with bootstrap intervals; applies the decision rule in `docs/MODEL_COMPARISON.md`. |
 | `prospective.py` | The pregame log, `results/prospective/log.jsonl`: append-only, one line per game and model version, saved in the 12 hours before kickoff. |
-| `qb.py` | Expected starters and quarterback-change flags. Shown on the site only; not a forecast input. |
+| `qb.py` | Expected starters judged against each team's usual starter (most starts that season; last season's count too for the first 3 games). Flags backups and new starters, and a usual starter's return. Shown on the site only; not a forecast input. |
 | `export_site.py` | Builds `site/data/football.json`: forecasts with their breakdown and the baseline's chance, results, ratings, the comparison and the logged record with results attached. |
 | `refresh.py` | Download, optionally log, then export. |
 
@@ -64,8 +64,9 @@ and the decision rule; it was committed before the holdout was evaluated. Result
 | market | 0.6091 | 0.6076 | 0.6136 |
 
 Almost all of the gain is the margin of victory; rest alone is within noise. The market is still
-ahead. In games where a team changed starting quarterback the gap to the market is about four times
-larger, which makes quarterbacks the next candidate. A new setting needs a new rule and an untouched
+ahead. In games where a team started someone other than its usual quarterback (2020–2025, 772 games) the
+gap to the market is 0.048 log loss, against 0.017 when both teams had their usual starter, which makes
+quarterbacks the next candidate. A new setting needs a new rule and an untouched
 period: the prospective log.
 
 ## Saved before kickoff

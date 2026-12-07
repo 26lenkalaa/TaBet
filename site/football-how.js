@@ -52,8 +52,8 @@
       (d.holdout_passes ? "it also beat the plain model on the holdout (log loss " + s[d.candidate].log_loss.toFixed(4) + " against " + s.baseline.log_loss.toFixed(4) + "; Brier " + s[d.candidate].brier.toFixed(4) + " against " + s.baseline.brier.toFixed(4) + "), so it is the model on this site. Almost all of the gain comes from the margin of victory; rest adds a little." :
         "it did not beat the plain model on the holdout, so the site keeps the plain model.") +
       "</p><p>The betting market is still ahead (" + s.market.log_loss.toFixed(4) + " on the holdout). It knows about injuries, quarterbacks and news that this model doesn’t.</p>";
-    var q = cmp.qb_change_2020_on;
-    if (q) $("qbt").innerHTML = [["qb_change", "A team changed starting quarterback"], ["same_qb", "Same starters as their previous game"]].map(function (r) {
+    var q = cmp.qb_not_usual_2020_on;
+    if (q) $("qbt").innerHTML = [["not_usual_qb", "A team started someone other than its usual quarterback"], ["usual_qb", "Both teams started their usual quarterback"]].map(function (r) {
       var x = q[r[0]], ours = x.scores[d.site_variant] || x.scores.baseline;
       return "<tr><td>" + r[1] + '</td><td class="num">' + x.games + '</td><td class="num">' + ours.log_loss.toFixed(3) + '</td><td class="num">' + x.scores.market.log_loss.toFixed(3) + '</td><td class="num">' + (ours.log_loss - x.scores.market.log_loss).toFixed(3) + "</td></tr>";
     }).join("");

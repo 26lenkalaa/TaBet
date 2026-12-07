@@ -14,7 +14,7 @@ from pathlib import Path
 from backtest import log_loss, market_home_probability
 from data import Game, load_games
 from model import VARIANTS, Elo, replay
-from qb import changes_in_games
+from qb import not_usual_games
 
 ROOT = Path(__file__).resolve().parent
 PERIODS = {"development": (2006, 2019), "holdout": (2020, 2025), "live": (2026, 2100)}
@@ -57,7 +57,7 @@ def build(games: list[Game]) -> dict[str, object]:
     probs: dict[str, dict[str, float]] = {}
     for name, settings in VARIANTS.items():
         probs[name] = {game.game_id: p for game, p in replay(games, Elo(settings))}
-    changed = changes_in_games(games)
+    not_usual = not_usual_games(games)
     rows: list[dict[str, object]] = []
     for game in games:
         market = market_home_probability(game)
@@ -65,7 +65,7 @@ def build(games: list[Game]) -> dict[str, object]:
             continue
         rows.append({"game_id": game.game_id, "season": game.season, "week": game.game_id[:7],
                      "home_won": game.home_score > game.away_score, "market": market,
-                     "qb_change": game.game_id in changed, **{name: probs[name][game.game_id] for name in VARIANTS}})
+                     "qb_not_usual": game.game_id in not_usual, **{name: probs[name][game.game_id] for name in VARIANTS}})
     rng = random.Random(SEED)
     keys = list(VARIANTS) + ["market"]
 
@@ -88,8 +88,8 @@ def build(games: list[Game]) -> dict[str, object]:
     pick = min(CANDIDATES, key=lambda k: dev[k]["log_loss"])
     passes = hold[pick]["log_loss"] < hold["baseline"]["log_loss"] and hold[pick]["brier"] < hold["baseline"]["brier"]
     qb = {}
-    for label, flag in (("qb_change", True), ("same_qb", False)):
-        subset = [r for r in rows if r["qb_change"] == flag and r["season"] >= 2020]
+    for label, flag in (("not_usual_qb", True), ("usual_qb", False)):
+        subset = [r for r in rows if r["qb_not_usual"] == flag and r["season"] >= 2020]
         qb[label] = {"games": len(subset), "scores": {k: score(subset, k) for k in ("baseline", pick, "market")}}
     return {
         "rule": "docs/MODEL_COMPARISON.md",
@@ -97,7 +97,7 @@ def build(games: list[Game]) -> dict[str, object]:
         "periods": periods,
         "seasons": {str(s): block([r for r in rows if r["season"] == s], False) for s in seasons},
         "decision": {"candidate": pick, "holdout_passes": passes, "site_variant": pick if passes else "baseline"},
-        "qb_change_2020_on": qb,
+        "qb_not_usual_2020_on": qb,
     }
 
 
@@ -120,7 +120,7 @@ def main() -> None:
             print(f"  {k:12} log loss {s['log_loss']:.4f}  brier {s['brier']:.4f}  acc {s['accuracy']:.3f}" +
                   (f"  vs baseline 95% [{ci[0]:+.4f}, {ci[1]:+.4f}]" if ci else ""))
     print("\ndecision:", report["decision"])
-    print("qb:", json.dumps(report["qb_change_2020_on"]))
+    print("qb:", json.dumps(report["qb_not_usual_2020_on"]))
 
 
 if __name__ == "__main__":

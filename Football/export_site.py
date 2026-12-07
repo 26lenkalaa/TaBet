@@ -11,7 +11,7 @@ from compare import build as compare_models
 from data import load_fixtures, load_games
 from model import SITE_VARIANT, VARIANTS, forecast, rated
 from prospective import LOG, MODEL_VERSION, kickoff_utc, read_log
-from qb import changes_in_games, expected, last_starters
+from qb import not_usual_games, expected, last_starters
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA = ROOT / "site" / "data" / "football.json"
@@ -44,7 +44,7 @@ def build_payload(source: Path, seasons: list[int], as_of: date, log_path: Path 
         raise ValueError("Choose at least one season.")
     settings = VARIANTS[SITE_VARIANT]
     games = [game for game in load_games(source) if game.game_date < as_of]
-    qb_changed = changes_in_games(games)
+    qb_not_usual = not_usual_games(games)
     reports: list[dict[str, object]] = []
     for season in sorted(set(seasons), reverse=True):
         if not any(game.season == season for game in games):
@@ -53,7 +53,7 @@ def build_payload(source: Path, seasons: list[int], as_of: date, log_path: Path 
         base = {r["game_id"]: r["p_home"] for r in evaluate(games, season)[0]}
         for row in rows:
             row["baseline_p_home"] = base[row["game_id"]]
-            row["qb_change"] = row["game_id"] in qb_changed
+            row["qb_not_usual"] = row["game_id"] in qb_not_usual
         reports.append({"summary": summary, "games": rows})
 
     starters = last_starters(games)

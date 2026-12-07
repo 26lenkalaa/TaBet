@@ -18,7 +18,7 @@
               neutral: !!g.neutral, pH: g.p_home, mkt: g.market_p_home != null && isFinite(g.market_p_home) ? g.market_p_home : null,
               score: [g.home_score, g.away_score] };
     o.tie = o.score[0] === o.score[1];
-    o.qbChange = !!g.qb_change;
+    o.qbChange = !!g.qb_not_usual;
     if (!o.tie) {
       o.homeWon = o.score[0] > o.score[1];
       o.ours = (o.pH >= 0.5) === o.homeWon;
@@ -56,7 +56,7 @@
     if (g.closer) flags.push('<span class="tag won">Closer than the market</span>');
     if (g.tie) flags.push('<span class="tag">Tie</span>');
     if (PANEL && PANEL.logged(g.id)) flags.push('<span class="tag logged">Saved before kickoff</span>');
-    if (g.qbChange) flags.push('<span class="tag">QB change</span>');
+    if (g.qbChange) flags.push('<span class="tag">Backup or new QB</span>');
     var hc = g.tie ? "" : g.homeWon ? " win" : " lose", ac = g.tie ? "" : g.homeWon ? " lose" : " win";
     var label = h.short + " " + g.score[0] + ", " + a.short + " " + g.score[1] + ", " + dayShort(g.date);
     return '<article class="gcard click" data-id="' + esc(g.id) + '" role="button" tabindex="0" aria-label="' + esc(label + ": open game details") + '"><span class="strip" aria-hidden="true"><span style="background:' + h.bg + '"></span><span style="background:' + a.bg + '"></span></span>' +

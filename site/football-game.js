@@ -80,15 +80,22 @@
     if (g.score) {
       if (!raw.home_qb && !raw.away_qb) return "";
       body = '<p>' + esc(h.short) + ": <b>" + esc(raw.home_qb || "–") + "</b> · " + esc(a.short) + ": <b>" + esc(raw.away_qb || "–") + "</b></p>" +
-        (raw.qb_change ? '<p class="nflg-flag">A team started a different quarterback from its previous game.</p>' : "");
+        (raw.qb_not_usual ? '<p class="nflg-flag">A team started someone other than its usual quarterback (the one with the most starts that season).</p>' : "");
     } else {
-      var q = raw.qb || {};
+      var q = raw.qb || {}, odd = false;
       body = [["home", h], ["away", a]].map(function (s) {
-        var x = q[s[0]] || {};
-        var status = !x.listed ? '<span class="nflg-pill wait">Awaiting</span>' : x.changed ? '<span class="nflg-pill warn">Change</span>' : '<span class="nflg-pill ok">Same starter</span>';
+        var x = q[s[0]] || {}, st = x.status || (!x.listed ? "unknown" : x.changed ? "not_usual" : "usual");
+        if (st === "not_usual" || st === "usual_returns") odd = true;
+        var status = st === "not_usual" ? '<span class="nflg-pill warn">Not the usual starter</span>' :
+          st === "usual_returns" ? '<span class="nflg-pill ok">Usual starter back</span>' :
+          st === "usual" ? '<span class="nflg-pill ok">Usual starter</span>' : '<span class="nflg-pill wait">Awaiting</span>';
+        var usual = x.usual ? "Usual: " + esc(x.usual) + (x.usual_starts ? " (" + x.usual_starts + " of " + x.usual_games + " starts " + (x.usual_incl_last_season ? "since last season" : "this season") + ")" : "") : "";
+        var lastGame = x.last ? "Last game: " + esc(x.last) + (x.new_season ? " (last season)" : "") : "No earlier start";
+        var note = st === "usual" ? usual : [usual, lastGame].filter(Boolean).join(" · ");
         return '<div class="nflg-qb">' + badge(s[1], "sm") + "<div><b>" + esc(x.expected || "Not listed yet") + "</b>" +
-          '<span class="note">' + (x.last ? "Last game: " + esc(x.last) + (x.new_season ? " (last season)" : "") : "No earlier start") + "</span></div>" + status + "</div>";
-      }).join("");
+          '<span class="note">' + (note || lastGame) + "</span></div>" + status + "</div>";
+      }).join("") +
+        (odd ? '<p class="nflg-flag">Team ratings don’t know who played quarterback. With a backup starting, the team is probably weaker than its rating; when the usual starter returns, the rating still carries the backup’s results, so the team may be underrated.</p>' : "");
     }
     return section("Quarterbacks", body + '<p class="note">For information only: quarterbacks don’t change the forecast yet. Expected starters come from nflverse about a week before kickoff.</p>');
   }

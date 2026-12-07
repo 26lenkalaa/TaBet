@@ -214,7 +214,7 @@ td.yes { color: #1F7A4C; font-weight: 700; } td.noo { color: var(--muted); }
     <div class="sec-head"><h2 id="ignores-title">What the model doesn’t know</h2><p>It is a simple baseline on purpose. Knowing its blind spots is part of reading it.</p></div>
     <div class="sec-body">
       <ul class="rules">
-        <li><strong>Quarterbacks and injuries</strong>A star quarterback being out doesn’t change the forecast until it shows up in results. The game panel shows the expected starters, and flags a change.</li>
+        <li><strong>Quarterbacks and injuries</strong>A star quarterback being out doesn’t change the forecast until it shows up in results. The game panel shows the expected starters and flags a backup. The ratings also don’t know who played: a backup’s losses lower the team’s rating, and that stays when the starter returns.</li>
         <li><strong>Travel and weather</strong>Long trips, time zones, wind and snow are left out. Rest is included.</li>
         <li><strong>Who was injured in a game</strong>A blowout against a team missing its starters still counts as a blowout.</li>
         <li><strong>Trades and coaching changes</strong>The model only notices them through later results.</li>
@@ -252,12 +252,12 @@ td.yes { color: #1F7A4C; font-weight: 700; } td.noo { color: var(--muted); }
       </table></div>
       <p class="table-note" id="upg-note">Each number is the <b>log loss</b>: the average penalty for the chance given to what actually happened. Lower is better, and confident misses cost the most.</p>
       <div class="callout" id="upg-verdict"><p>Loading…</p></div>
-      <h3>Where the model struggles most: quarterback changes</h3>
+      <h3>Where the model struggles most: backup quarterbacks</h3>
       <div class="panel scroll"><table>
         <thead><tr><th>Games since 2020</th><th class="num">Games</th><th class="num">TaBet log loss</th><th class="num">Market log loss</th><th class="num">Gap to the market</th></tr></thead>
         <tbody id="qbt"></tbody>
       </table></div>
-      <p class="table-note">A “change” game is one where either team started a different quarterback from its previous game. The market reacts to quarterback news; this model doesn’t yet, and the gap shows it. That makes quarterbacks the next thing to test.</p>
+      <p class="table-note">A team’s <b>usual</b> quarterback is the one with the most starts that season (in the first weeks, last season’s starts count too). A backup filling in for an injured starter counts as “not usual”; the starter’s return doesn’t. New starters, such as rookies, also count as “not usual” until they lead the team in starts, because the ratings were built on someone else’s games. The market reacts to quarterback news; this model doesn’t yet, and the gap shows it. That makes quarterbacks the next thing to test.</p>
     </div>
   </section>
 
@@ -299,6 +299,6 @@ td.yes { color: #1F7A4C; font-weight: 700; } td.noo { color: var(--muted); }
 <footer class="foot">
   <p>Data: game results and historical moneylines from <a href="https://github.com/nflverse/nfldata">nflverse/nfldata</a>. Not a betting tool: the odds are a benchmark, never a model input. TaBet, SWEF Fall 2026, TAMID at Northeastern.</p>
 </footer>
-<script src="football-how.js?v=20261207b"></script>
+<script src="football-how.js?v=20261207qb"></script>
 </body>
 </html>

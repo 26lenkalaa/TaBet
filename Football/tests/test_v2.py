@@ -9,7 +9,7 @@ from data import Fixture, Game, load_fixtures, load_games
 from export_site import build_payload, prospective_record
 from model import VARIANTS, Elo, forecast, margin_multiplier, probability, rest_points
 from prospective import append, due, eastern_offset, kickoff_utc, read_log
-from qb import changes_in_games, expected, last_starters
+from qb import expected, last_starters, not_usual_games
 
 HEADER = ("game_id,season,game_type,week,gameday,gametime,home_team,away_team,home_score,away_score,location,"
           "home_rest,away_rest,home_qb_id,away_qb_id,home_qb_name,away_qb_name,home_moneyline,away_moneyline\n")
@@ -110,15 +110,49 @@ class ProspectiveTests(unittest.TestCase):
 
 
 class QuarterbackTests(unittest.TestCase):
-    def test_expected_starter_change_is_flagged(self) -> None:
+    def test_usual_starter_returning_is_not_a_change(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             source = write(folder)
             games, fixture = load_games(source), load_fixtures(source)[0]
         flags = expected(fixture, last_starters(games))
-        self.assertTrue(flags["home"]["changed"])     # KC: Carson last game, Pat expected
-        self.assertEqual(flags["home"]["last"], "Carson")
-        self.assertFalse(flags["away"]["changed"])
-        self.assertEqual(changes_in_games(games), {"2025_02_KC_BAL"})
+        # KC: Pat twice, Carson last game, Pat expected back.
+        self.assertEqual(flags["home"]["status"], "usual_returns")
+        self.assertFalse(flags["home"]["changed"])
+        self.assertEqual((flags["home"]["last"], flags["home"]["usual"]), ("Carson", "Pat"))
+        self.assertEqual(flags["away"]["status"], "usual")
+        self.assertEqual(not_usual_games(games), {"2025_02_KC_BAL"})
+
+    def test_backup_stays_flagged_until_he_is_the_usual_starter(self) -> None:
+        def start(week: int, qb: str) -> Game:
+            d = date(2026, 9, 6) + (date(2026, 9, 13) - date(2026, 9, 6)) * (week - 1)
+            return Game(f"2026_{week:02d}", 2026, d, "NE", "MIA", 20, 17, False,
+                        home_qb_id=qb, away_qb_id="mia", home_qb=qb, away_qb="mia")
+        def fixture(week: int, qb: str) -> Fixture:
+            return Fixture("next", 2026, date(2026, 12, 31), "NE", "MIA", False, home_qb_id=qb, home_qb=qb,
+                           away_qb_id="mia", away_qb="mia")
+        games = [start(w, "Maye") for w in range(1, 8)] + [start(8, "DeVito")]
+        last = last_starters(games)
+        backup = expected(fixture(9, "DeVito"), last)["home"]
+        self.assertEqual((backup["status"], backup["usual"], backup["usual_starts"]), ("not_usual", "Maye", 7))
+        self.assertTrue(backup["changed"])          # the old rule said "same starter"
+        self.assertEqual(expected(fixture(9, "Maye"), last)["home"]["status"], "usual_returns")
+        self.assertEqual(not_usual_games(games), {"2026_08"})
+        # A backup becomes the usual starter only once he has as many starts this season (ties: most recent).
+        games += [start(w, "DeVito") for w in range(9, 14)]            # DeVito 6, Maye 7
+        self.assertEqual(expected(fixture(14, "DeVito"), last_starters(games))["home"]["status"], "not_usual")
+        games.append(start(14, "DeVito"))                                # 7 each
+        self.assertEqual(expected(fixture(15, "DeVito"), last_starters(games))["home"]["status"], "usual")
+
+    def test_starter_back_from_injury_in_a_new_season_is_usual(self) -> None:
+        def start(season: int, week: int, qb: str) -> Game:
+            d = date(season, 9, 6) + (date(2026, 9, 13) - date(2026, 9, 6)) * (week - 1)
+            return Game(f"{season}_{week:02d}", season, d, "CIN", "MIA", 20, 17, False,
+                        home_qb_id=qb, away_qb_id="mia", home_qb=qb, away_qb="mia")
+        games = [start(2023, w, "Burrow") for w in range(1, 11)] + [start(2023, w, "Browning") for w in range(11, 18)]
+        fixture = Fixture("2024_01", 2024, date(2024, 9, 8), "CIN", "MIA", False, home_qb_id="Burrow", home_qb="Burrow",
+                          away_qb_id="mia", away_qb="mia")
+        flags = expected(fixture, last_starters(games))["home"]
+        self.assertEqual((flags["status"], flags["usual"], flags["last"]), ("usual_returns", "Burrow", "Browning"))
 
 
 class ExportTests(unittest.TestCase):
