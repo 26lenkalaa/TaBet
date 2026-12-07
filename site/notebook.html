@@ -339,19 +339,28 @@ blockquote { border-left-color: var(--accent); }
 .tracker tr.tk-total td { border-top-color: var(--line-2); }
 .kv { border-top-color: var(--line); }
 .foot-in { color: var(--muted); text-shadow: none; border-top: 1px solid var(--line); max-width: 1200px; }
-.strat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
-.strat-tabs button { font: inherit; font-size: 14px; cursor: pointer; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-.strat-tabs button:hover { border-color: var(--line-2); }
-.strat-tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.strat-tabs button .sp { font-variant-numeric: tabular-nums; opacity: .8; margin-left: 6px; font-size: 13px; }
-.strat-tabs button[aria-selected="true"] .sp { color: #fff; opacity: .9; }
-.strat-rule { margin: 12px 0 14px; color: var(--muted); max-width: 80ch; }
-.strat-chart { display: block; width: 100%; max-width: 900px; height: 140px; margin: 0 0 14px; }
-.strat-chart .base { stroke: var(--line-2); stroke-dasharray: 4 4; }
-.strat-chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
-.strat-chart text { fill: var(--muted); font-size: 12px; }
-.strat-panel h3 { font-size: 17px; margin: 22px 0 8px; }
-.strat-panel td .best { font-weight: 700; }
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.pick-row .lbl { font-size: 13px; font-weight: 700; color: var(--muted); width: 64px; }
+.chip { font: inherit; font-size: 14px; cursor: pointer; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.chip:hover { border-color: var(--line-2); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.yard[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); }
+.chip:disabled { opacity: .45; cursor: default; }
+.chip .sp { margin-left: 6px; font-size: 13px; opacity: .85; font-variant-numeric: tabular-nums; }
+.pick-row select { min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
+.pb-rule { margin: 16px 0 12px; color: var(--muted); max-width: 80ch; }
+.pb-rule b { color: var(--ink); }
+.pb-chart { display: block; width: 100%; max-width: 900px; height: 160px; margin: 0 0 6px; }
+.pb-chart .base { stroke: var(--line-2); stroke-dasharray: 4 4; }
+.pb-chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.pb-chart text { fill: var(--muted); font-size: 12px; }
+.chart-x { display: flex; justify-content: space-between; max-width: 900px; font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+#paper h3 { font-size: 17px; margin: 22px 0 8px; }
+#paper td.up { color: var(--accent); } #paper td.down { color: #B3261E; }
+#paper tr.total td { font-weight: 700; border-top: 2px solid var(--line-2); }
+.matrix td.cell { cursor: pointer; }
+.matrix td.cell:hover { background: var(--bg); }
+.matrix td.on { box-shadow: inset 0 0 0 2px var(--accent); }
 </style>
 </head>
 <body>
@@ -408,9 +417,8 @@ blockquote { border-left-color: var(--accent); }
   <section class="live" id="paper" aria-labelledby="paper-title">
     <span class="ctx ctx-live">PAPER BETTING · IMAGINARY MONEY</span>
     <h2 id="paper-title">What if we bet on our own forecasts?</h2>
-    <p>Each method starts with $100 and bets on our forecasts at Pinnacle's real prices, bookmaker's cut included. Pick a method to see how it has done.</p>
-    <div class="strat-tabs" role="tablist" aria-label="Betting method" id="strat-tabs"></div>
-    <div id="strat-panel" class="tracker" role="tabpanel" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
+    <p>Each method starts with $100 and bets on our forecasts at Pinnacle's real prices, bookmaker's cut included. Pick a model, a method and a season.</p>
+    <div id="paper-ui" class="tracker" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
   </section>
 
   <section class="sec" id="judged">
@@ -915,112 +923,153 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
 </script>
 
 <script>
-/* Paper betting: every staking method on the same bets (site/data/paper-bets-strategies.json, built by
-   tabet/paper_bets.py) and on earlier seasons (paper-bets-backtest.json). Both are kept in localStorage so a
-   return visit draws at once, then refreshed in the background. */
+/* Paper betting: pick a model, a method and a season. This season's bets come from
+   data/paper-bets-strategies.json and earlier seasons from data/paper-bets-backtest.json (both built by the
+   soccer code). Both are kept in localStorage so a return visit draws at once, then refreshed quietly. */
 (function () {
-  var tabsEl = document.getElementById("strat-tabs"), el = document.getElementById("strat-panel");
-  if (!tabsEl || !el) return;
-  var KEY = "tabet-bets-v1", SEASONS = ["2022-23", "2023-24", "2024-25", "2025-26"];
+  var ui = document.getElementById("paper-ui");
+  if (!ui) return;
+  var KEY = "tabet-bets-v2", PAST = ["2025-26", "2024-25", "2023-24", "2022-23"], START = 100;
   var MODELS = [["V2x: lineups", "Lineup model"], ["V1x: chances created", "Chances-created model"], ["V0: results only", "Results-only model"]];
-  var state = { live: null, seasons: null, sel: null };
-  function store(get, k, v) { try { if (get) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var MARKET = "Market favourite (baseline)";
+  var L = null, H = null, S = { model: MODELS[0][0], rule: "favourite", season: "live" };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function money(x) { return x == null ? "–" : (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(2); }
+  function short(x) { return money(x).replace(/\.\d\d$/, ""); }
   function signedMoney(x) { return x == null ? "–" : (x > 0 ? "+" : "") + money(x); }
-  function pct(x) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(100 * x).toFixed(1) + "%"; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pct(x) { return x == null || !isFinite(x) ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(100 * x).toFixed(1) + "%"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function day(d) { return d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : ""; }
   var TAG = { won: '<span class="tag t-green">Won</span>', lost: '<span class="tag t-red">Lost</span>',
     "no price": '<span class="tag t-gray">No price, no bet</span>', "no edge": '<span class="tag t-gray">No edge, no bet</span>',
     "under 50%": '<span class="tag t-gray">Under 50%, no bet</span>', pending: '<span class="tag t-yellow">Pending</span>' };
 
-  function chart(points) {
-    if (points.length < 2) return "";
-    var W = 900, H = 140, pad = 34, lo = Math.min(100, Math.min.apply(null, points)), hi = Math.max(100, Math.max.apply(null, points));
+  function methods() { return L.strategies.filter(function (x) { return x.key !== "market"; }); }
+  function method(k) { return L.strategies.filter(function (x) { return x.key === k; })[0]; }
+  function past(model, rule) { return rule === "market" ? H.favourite[MARKET] : (H[rule] || {})[model]; }
+  function fixedPer(x) { return x && x.fixed_staked ? x.fixed_profit / x.fixed_staked : null; }
+  function overall(r) {
+    var st = 0, pr = 0, up = 0;
+    PAST.forEach(function (s) { if (r && r[s]) { st += r[s].fixed_staked; pr += r[s].fixed_profit; if (r[s].bankroll > START) up++; } });
+    return { per: st ? pr / st : null, up: up };
+  }
+  function chart(path, what) {
+    if (!path || path.length < 2) return "";
+    var W = 900, Hh = 160, pad = 40, lo = Math.min(START, Math.min.apply(null, path)), hi = Math.max(START, Math.max.apply(null, path));
     if (hi - lo < 1) { hi += 1; lo -= 1; }
-    function x(i) { return pad + (W - pad - 8) * i / (points.length - 1); }
-    function y(v) { return 8 + (H - 24) * (hi - v) / (hi - lo); }
-    var d = points.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join("");
-    return '<svg class="strat-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Bankroll after each bet, from $100 to ' + money(points[points.length - 1]) + '">' +
-      '<line class="base" x1="' + pad + '" x2="' + W + '" y1="' + y(100) + '" y2="' + y(100) + '"/>' +
-      '<text x="0" y="' + (y(100) + 4) + '">$100</text><path class="line" d="' + d + '"/></svg>';
+    function x(i) { return pad + (W - pad - 8) * i / (path.length - 1); }
+    function y(v) { return 8 + (Hh - 24) * (hi - v) / (hi - lo); }
+    var d = path.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join("");
+    return '<svg class="pb-chart" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" role="img" aria-label="Bankroll after each ' + what + ", from $100 to " + money(path[path.length - 1]) + '">' +
+      '<line class="base" x1="' + pad + '" x2="' + W + '" y1="' + y(START) + '" y2="' + y(START) + '"/><text x="0" y="' + (y(START) + 4) + '">$100</text>' +
+      (hi > START * 1.15 ? '<text x="0" y="16">' + short(hi) + "</text>" : "") + (lo < START * 0.85 ? '<text x="0" y="' + (Hh - 12) + '">' + short(lo) + "</text>" : "") +
+      '<path class="line" d="' + d + '"/></svg>';
   }
 
-  function seasonsTable(key) {
-    var d = state.seasons;
-    if (!d) return "";
-    var rows = key === "market" ? [[(d.favourite || {})["Market favourite (baseline)"], "Bookmaker's favourite"]]
-      : MODELS.map(function (m) { return [(d[key] || {})[m[0]], m[1]]; });
-    rows = rows.filter(function (r) { return r[0]; });
-    if (!rows.length) return "";
-    return '<h3>Earlier seasons</h3><div class="panel"><div class="scroll"><table><thead><tr><th>Forecasts</th>' +
-      SEASONS.map(function (s) { return '<th class="num">' + s + "</th>"; }).join("") + '<th class="num">Per $1 bet</th></tr></thead><tbody>' +
-      rows.map(function (r) {
-        return '<tr><td class="name">' + r[1] + "</td>" + SEASONS.map(function (s) {
-          var v = r[0][s]; return '<td class="num">' + (v ? money(v.bankroll) + '<span class="note">' + v.n_won + " of " + v.n_settled + " won</span>" : "–") + "</td>";
-        }).join("") + '<td class="num">' + (r[0].per_dollar == null ? "–" : pct(r[0].per_dollar)) + "</td></tr>";
-      }).join("") + '</tbody></table></div></div><p class="table-note">Bankroll at the end of each season, starting from $100. The last column is the profit or loss per $1 bet across the four seasons, with stakes that don\'t compound.</p>';
-  }
-
-  function panel() {
-    var live = state.live, list = (live && live.strategies) || [];
-    var st = list.filter(function (s) { return s.key === state.sel; })[0] || list[0];
-    if (!st) { el.innerHTML = '<p class="tk-note">No bets yet.</p>'; return; }
-    state.sel = st.key;
-    [].forEach.call(tabsEl.children, function (b) { b.setAttribute("aria-selected", b.dataset.key === st.key ? "true" : "false"); b.tabIndex = b.dataset.key === st.key ? 0 : -1; });
-    var m = {}; live.matches.forEach(function (x) { m[x.fixture] = x; });
-    var bank = live.start, path = [bank];
-    st.bets.forEach(function (r) { if (r[3] != null) { bank += r[3]; path.push(Math.round(bank * 100) / 100); } });
-    var stats = [[money(st.bankroll), "Bankroll (from " + money(st.start) + ")"], [signedMoney(st.bankroll - st.start), "Profit"],
+  function liveView(st) {
+    var m = {}; L.matches.forEach(function (x) { m[x.fixture] = x; });
+    var bank = START, path = [bank], gws = [];
+    st.bets.forEach(function (r) { if (r[3] != null) { bank += r[3]; path.push(Math.round(bank * 100) / 100); gws.push((m[r[0]] || {}).gameweek); } });
+    var stats = [[money(st.bankroll), "Bankroll (from $100)"], [signedMoney(st.bankroll - START), "Profit"],
                  [st.n_won + " of " + st.n_settled, "Bets won"], [pct(st.roi), "Return per $ staked"]];
-    var bets = st.bets.slice().reverse().map(function (r) {
+    var rows = st.bets.slice().reverse().map(function (r) {
       var x = m[r[0]] || {}, i = r[1] ? ["H", "D", "A"].indexOf(r[1]) : -1;
       var pick = i < 0 ? "No bet" : i === 0 ? x.home : i === 2 ? x.away : "Draw";
-      var chance = i < 0 || !x.p ? "" : ' <span class="muted small">(' + Math.round(100 * x.p[i]) + "%)</span>";
-      return "<tr><td>GW " + x.gameweek + '</td><td class="name">' + esc(x.home) + " v " + esc(x.away) + "</td><td>" + esc(pick) + chance +
-        '</td><td class="num">' + (i >= 0 && x.odds ? x.odds[i].toFixed(2) : "–") + '</td><td class="num">' + money(r[2]) + "</td><td>" + (TAG[r[4]] || TAG.pending) +
-        '</td><td class="num">' + signedMoney(r[3]) + "</td></tr>";
+      return "<tr><td>GW " + x.gameweek + '</td><td class="name">' + esc(x.home) + " v " + esc(x.away) + "</td><td>" + esc(pick) +
+        (i < 0 || !x.p ? "" : ' <span class="muted small">(' + Math.round(100 * x.p[i]) + "%)</span>") + '</td><td class="num">' + (i >= 0 && x.odds ? x.odds[i].toFixed(2) : "–") +
+        '</td><td class="num">' + money(r[2]) + "</td><td>" + (TAG[r[4]] || TAG.pending) + '</td><td class="num">' + signedMoney(r[3]) + "</td></tr>";
     }).join("");
-    el.innerHTML = '<div class="strat-panel"><p class="strat-rule"><b>' + esc(st.label) + ".</b> " + esc(st.rule) + "</p>" +
-      "<h3>This season, from gameweek " + live.first_gameweek + "</h3>" +
-      '<div class="tk-stats">' + stats.map(function (s) { return '<div class="tk-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("") + "</div>" +
-      chart(path) +
+    return statsHtml(stats) + chart(path, "bet") +
+      '<div class="chart-x"><span>GW ' + L.first_gameweek + "</span><span>Bankroll after each bet</span><span>GW " + (gws[gws.length - 1] || L.first_gameweek) + "</span></div>" +
       '<details class="acc"><summary><span class="lab">Every bet <span class="sub">' + st.bets.length + ' matches, newest first</span></span><span class="chev" aria-hidden="true"></span></summary>' +
       '<div class="panel"><div class="scroll"><table><thead><tr><th>Week</th><th>Match</th><th>Bet (our chance)</th><th class="num">Odds</th><th class="num">Stake</th><th>Result</th><th class="num">Profit</th></tr></thead><tbody>' +
-      bets + "</tbody></table></div></div></details>" + seasonsTable(st.key) + "</div>";
+      rows + "</tbody></table></div></div></details>";
   }
+  function pastView(run) {
+    if (!run) return '<p class="tk-note">No bets for this choice.</p>';
+    var stats = [[money(run.bankroll), "Bankroll at the end (from $100)"], [signedMoney(run.bankroll - START), "Profit"],
+                 [run.n_won + " of " + run.n_settled, "Bets won"], [pct(fixedPer(run)), "Return per $1 bet"]];
+    return statsHtml(stats) + chart(run.path, "match day") +
+      '<div class="chart-x"><span>' + day(run.first) + "</span><span>Bankroll after each match day</span><span>" + day(run.last) + "</span></div>";
+  }
+  function statsHtml(stats) { return '<div class="tk-stats">' + stats.map(function (x) { return '<div class="tk-stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; }
 
   function draw() {
-    var list = (state.live && state.live.strategies) || [];
-    if (!list.length) return;
-    tabsEl.innerHTML = list.map(function (s) {
-      var up = s.bankroll - s.start;
-      return '<button type="button" role="tab" data-key="' + esc(s.key) + '">' + esc(s.label) +
-        '<span class="sp ' + (up > 0 ? "t-green" : up < 0 ? "t-red" : "") + '">' + money(s.bankroll).replace(/\.\d\d$/, "") + "</span></button>";
-    }).join("");
-    panel();
-  }
-  tabsEl.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-key]"); if (!b) return;
-    state.sel = b.dataset.key; store(false, KEY + "-sel", state.sel); panel();
-  });
-  tabsEl.addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    var bs = [].slice.call(tabsEl.children), i = bs.findIndex(function (b) { return b.dataset.key === state.sel; });
-    var n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; if (!n) return;
-    state.sel = n.dataset.key; store(false, KEY + "-sel", state.sel); panel(); n.focus();
-  });
+    if (!L) return;
+    var live = S.season === "live", isMarket = S.rule === "market", st = method(S.rule) || method("favourite");
+    var modelLabel = live ? "our live forecasts" : MODELS.filter(function (m) { return m[0] === S.model; })[0][1];
+    function end(rule) {
+      if (live) { var x = method(rule); return x ? x.bankroll : null; }
+      var r = past(S.model, rule); return r && r[S.season] ? r[S.season].bankroll : null;
+    }
+    var models = MODELS.map(function (m) {
+      return '<button type="button" class="chip" data-model="' + esc(m[0]) + '" aria-pressed="' + (!live && !isMarket && m[0] === S.model) + '"' + (live || isMarket ? " disabled" : "") + ">" + m[1] + "</button>";
+    }).join("") + (live ? '<span class="muted small">This season uses our live forecasts.</span>' : "");
+    var meths = methods().map(function (x) {
+      return '<button type="button" class="chip" data-rule="' + x.key + '" aria-pressed="' + (x.key === S.rule) + '">' + esc(x.label) + '<span class="sp">' + short(end(x.key)) + "</span></button>";
+    }).join("") + '<button type="button" class="chip yard" data-rule="market" aria-pressed="' + isMarket + '">' + esc(method("market").label) + '<span class="sp">' + short(end("market")) + "</span></button>";
+    var seasons = '<select id="pb-season" aria-label="Season"><option value="live"' + (live ? " selected" : "") + ">This season, from GW " + L.first_gameweek + "</option>" +
+      (H ? PAST.map(function (s) { return '<option value="' + s + '"' + (s === S.season ? " selected" : "") + ">" + s + "</option>"; }).join("") : "") + "</select>";
 
-  state.sel = store(true, KEY + "-sel");
+    var body = live ? liveView(st) : pastView((past(S.model, S.rule) || {})[S.season]);
+    var tables = "";
+    if (H) {
+      var r = past(S.model, S.rule), all = overall(r);
+      var seasonRows = PAST.map(function (s) {
+        var x = r && r[s]; if (!x) return "";
+        return "<tr" + (s === S.season ? ' style="background:var(--bg)"' : "") + '><td class="name">' + s + '</td><td class="num ' + (x.bankroll > START ? "up" : "down") + '">' + money(x.bankroll) +
+          '</td><td class="num">' + x.n_won + " of " + x.n_settled + '</td><td class="num">' + pct(fixedPer(x)) + "</td></tr>";
+      }).join("") + '<tr class="total"><td class="name">All ' + PAST.length + ' seasons</td><td class="num">' + all.up + ' in profit</td><td></td><td class="num ' + (all.per > 0 ? "up" : "down") + '">' + pct(all.per) + "</td></tr>";
+      var matrix = MODELS.map(function (m) {
+        return '<tr><td class="name">' + m[1] + "</td>" + methods().map(function (x) {
+          var o = overall(past(m[0], x.key));
+          return '<td class="num cell' + (!live && !isMarket && m[0] === S.model && x.key === S.rule ? " on" : "") + " " + (o.per > 0 ? "up" : "down") + '" data-model="' + esc(m[0]) + '" data-rule="' + x.key + '" tabindex="0">' +
+            pct(o.per) + '<span class="note">' + o.up + " of " + PAST.length + " up</span></td>";
+        }).join("") + "</tr>";
+      }).join("");
+      var mk = overall(past(null, "market"));
+      matrix += '<tr><td class="name">No model<span class="note">' + esc(method("market").label) + '</span></td><td class="num cell' + (!live && isMarket ? " on" : "") + ' down" data-rule="market" tabindex="0" colspan="' + methods().length + '" style="text-align:center">' +
+        pct(mk.per) + '<span class="note">' + mk.up + " of " + PAST.length + " up</span></td></tr>";
+      tables = "<h3>Every season" + (isMarket ? "" : ", " + MODELS.filter(function (m) { return m[0] === S.model; })[0][1].toLowerCase()) + "</h3>" +
+        '<div class="panel"><div class="scroll"><table><thead><tr><th>Season</th><th class="num">Bankroll at the end</th><th class="num">Bets won</th><th class="num">Per $1 bet</th></tr></thead><tbody>' + seasonRows + "</tbody></table></div></div>" +
+        '<p class="table-note">Each season starts again from $100. “Per $1 bet” uses the same bets with stakes that don’t grow or shrink with the bankroll, so one lucky run can’t dominate.</p>' +
+        "<h3>Every model and method, " + PAST[PAST.length - 1] + " to " + PAST[0] + "</h3>" +
+        '<div class="panel"><div class="scroll"><table class="matrix"><thead><tr><th>Model</th>' + methods().map(function (x) { return '<th class="num">' + esc(x.label) + "</th>"; }).join("") + "</tr></thead><tbody>" + matrix + "</tbody></table></div></div>" +
+        '<p class="table-note">Profit or loss per $1 bet over the four seasons, and how many ended in profit. The three Kelly sizes make the same bets, so they match per $1; the size only changes how far the bankroll swings. Click a number to see it above.</p>';
+    }
+    ui.innerHTML =
+      '<div class="pick-row" role="group" aria-label="Model"><span class="lbl">Model</span>' + models + "</div>" +
+      '<div class="pick-row" role="group" aria-label="Betting method"><span class="lbl">Method</span>' + meths + "</div>" +
+      '<div class="pick-row"><span class="lbl">Season</span>' + seasons + "</div>" +
+      '<p class="pb-rule"><b>' + esc(isMarket ? method("market").label : st.label + ", " + modelLabel) + ".</b> " + esc((isMarket ? method("market") : st).rule) + "</p>" +
+      body + tables;
+  }
+  function pick(e) {
+    var t = e.target.closest("[data-rule], [data-model]");
+    if (!t || t.disabled) return;
+    var cell = t.tagName === "TD";
+    if (t.hasAttribute("data-model")) S.model = t.getAttribute("data-model");
+    if (t.hasAttribute("data-rule")) S.rule = t.getAttribute("data-rule");
+    if (cell && S.season === "live") S.season = PAST[0];
+    store(KEY + "-sel", JSON.stringify(S)); draw();
+    var again = ui.querySelector(cell ? "td.on" : t.hasAttribute("data-rule") ? '.chip[data-rule="' + S.rule + '"]' : '.chip[data-model="' + S.model + '"]');
+    if (again) again.focus();
+  }
+  ui.addEventListener("click", pick);
+  ui.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("td.cell")) { e.preventDefault(); pick(e); } });
+  ui.addEventListener("change", function (e) { if (e.target.id === "pb-season") { S.season = e.target.value; store(KEY + "-sel", JSON.stringify(S)); draw(); document.getElementById("pb-season").focus(); } });
+
+  try { localStorage.removeItem("tabet-bets-v1"); localStorage.removeItem("tabet-bets-v1-sel"); } catch (e) {}
+  try { var sel = JSON.parse(store(KEY + "-sel") || "null"); if (sel && sel.rule) S = sel; } catch (e) {}
   var cached = null;
-  try { cached = JSON.parse(store(true, KEY) || "null"); } catch (e) { cached = null; }
-  if (cached && cached.live) { state.live = cached.live; state.seasons = cached.seasons; draw(); }
+  try { cached = JSON.parse(store(KEY) || "null"); } catch (e) {}
+  if (cached && cached.live) { L = cached.live; H = cached.seasons; draw(); }
   function get(f) { return fetch(f).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   Promise.all([get("data/paper-bets-strategies.json"), get("data/paper-bets-backtest.json")]).then(function (res) {
-    if (!res[0]) { if (!state.live) el.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; return; }
-    var fresh = JSON.stringify({ live: res[0], seasons: res[1] || state.seasons });
+    if (!res[0]) { if (!L) ui.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; return; }
+    var fresh = JSON.stringify({ live: res[0], seasons: res[1] || H });
     if (cached && JSON.stringify(cached) === fresh) return;
-    state.live = res[0]; state.seasons = res[1] || state.seasons;
-    store(false, KEY, fresh); draw();
+    L = res[0]; H = res[1] || H; store(KEY, fresh); draw();
   });
 })();
 </script>
