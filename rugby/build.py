@@ -42,12 +42,37 @@ def is_nation(name: str) -> bool:
     return not low.endswith((" a", " b", " xv", " u20", " u18", " 7s", " sevens"))
 
 
-def load_games(data: Path) -> list[dict]:
+def _read_games(path: Path) -> list[dict]:
     try:
-        games = json.loads((data / "games.json").read_text()).get("games", [])
+        games = json.loads(path.read_text()).get("games", [])
     except (OSError, ValueError):
         return []
     return [g for g in games if is_nation(g.get("home")) and is_nation(g.get("away"))]
+
+
+MIN_WR_RESULTS = 100   # below this, World Rugby's file is treated as missing or broken
+
+
+def load_source(data: Path) -> tuple[list[dict], str]:
+    """World Rugby's results and fixtures (worldrugby.py) when they're there and look healthy,
+    otherwise API-Rugby's (fetch.py: free plan, 2022 to 2024)."""
+    wr = _read_games(data / "worldrugby_games.json")
+    if sum(1 for g in wr if g.get("home_score") is not None) >= MIN_WR_RESULTS:
+        return wr, "World Rugby"
+    return _read_games(data / "games.json"), "API-Rugby (free plan, 2022 to 2024)"
+
+
+def load_games(data: Path) -> list[dict]:
+    return load_source(data)[0]
+
+
+def load_official(data: Path) -> dict:
+    """World Rugby's official men's rankings by team name, if worldrugby.py has read them."""
+    try:
+        rows = json.loads((data / "worldrugby_rankings.json").read_text()).get("rankings", [])
+    except (OSError, ValueError):
+        return {}
+    return {r["team"]: {"position": r.get("position"), "points": r.get("points")} for r in rows if r.get("team")}
 
 
 def load_odds(data: Path) -> dict:
@@ -155,7 +180,8 @@ def tournament(group: list[dict], finished: list[dict], model: Model, sims: int 
     return sorted(rows, key=lambda r: (-r["win"], -r["expected_points"]))
 
 
-def build(games: list[dict], odds: dict, params: Params | None = None, now: datetime | None = None) -> dict:
+def build(games: list[dict], odds: dict, params: Params | None = None, now: datetime | None = None,
+          source: str = "API-Rugby", official: dict | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     model = Model(params or Params())
@@ -236,11 +262,15 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
                       "points_against": round(sum(x["against"] for x in recent_rows) / len(recent_rows), 1),
                       "home_win": round(sum(x["result"] == "W" for x in homes) / len(homes), 3) if homes else None})
     teams.sort(key=lambda x: -x["rating"])
+    official = official or {}
     for k, x in enumerate(teams):
         x["rank"] = k + 1
+        o = official.get(x["team"])
+        x["official_rank"] = o["position"] if o else None
+        x["official_points"] = round(o["points"], 2) if o and isinstance(o.get("points"), (int, float)) else None
     rank = {x["team"]: x for x in teams}
     for g in ahead:
-        g["teams"] = {side: ({k: rank[g[side]][k] for k in ("rating", "rank", "form", "record_year", "points_for", "points_against", "change_year")}
+        g["teams"] = {side: ({k: rank[g[side]][k] for k in ("rating", "rank", "official_rank", "form", "record_year", "points_for", "points_against", "change_year")}
                              if g[side] in rank else None) for side in ("home", "away")}
 
     # ---- how reliable: calibration, by competition, by year, biggest misses ----
@@ -330,7 +360,7 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
     games_compact = [[g["date"][:10], g.get("league"), g["home"], g["away"], g["home_score"], g["away_score"]] for g in done]
 
     p = model.p
-    return {"as_of": stamp, "matchup": matchup, "games": games_compact, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season},
+    return {"as_of": stamp, "source": source, "has_official": bool(official), "matchup": matchup, "games": games_compact, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season},
             "summary": summary, "insights": insights, "upcoming": ahead[:60], "recent": played[-60:][::-1],
             "teams": teams[:40], "ratings": [{"team": t["team"], "rating": t["rating"], "games": t["games"]} for t in teams[:30]],
             "reliability": reliability, "facts": facts, "tournaments": tournaments}
@@ -342,11 +372,12 @@ def main() -> int:
     ap.add_argument("--out", default=str(HERE.parent / "site" / "data" / "rugby.json"))
     a = ap.parse_args()
     data = Path(a.data)
-    out = build(load_games(data), load_odds(data))
+    games, source = load_source(data)
+    out = build(games, load_odds(data), source=source, official=load_official(data))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     s = out["summary"]
-    print(f"{s['games']} finished games ({s['scored']} scored), {len(out['upcoming'])} upcoming -> {a.out}")
+    print(f"Source: {source}. {s['games']} finished games ({s['scored']} scored), {len(out['upcoming'])} upcoming -> {a.out}")
     if s["scored"]:
         print(f"log-loss {s['log_loss']}, winner right {s['winner_right']:.0%}, margin off by {s['margin_error']} points on average")
     return 0

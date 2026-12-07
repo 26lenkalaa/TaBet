@@ -128,3 +128,27 @@ class Nations(unittest.TestCase):
             self.assertTrue(build.is_nation(n), n)
         for n in ("Barbarians", "French Barbarians", "Maori All Blacks", "Argentina B", "Australia B", "New Zealand A", "Munster", "Italy XV"):
             self.assertFalse(build.is_nation(n), n)
+
+
+class Sources(unittest.TestCase):
+    def test_world_rugby_used_when_healthy_else_api_rugby(self):
+        _, sim = __import__("test_model").simulate(n_years=3)
+        api = [dict(g, id=i, league="Test Cup", neutral=False, status="FT") for i, g in enumerate(sim)]
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "games.json").write_text(json.dumps({"games": api}))
+            self.assertTrue(build.load_source(d)[1].startswith("API-Rugby"))
+            (d / "worldrugby_games.json").write_text(json.dumps({"games": api[:10]}))      # too few: ignored
+            self.assertTrue(build.load_source(d)[1].startswith("API-Rugby"))
+            wr = [dict(g, id=f"wr-{i}") for i, g in enumerate(api)]
+            (d / "worldrugby_games.json").write_text(json.dumps({"games": wr}))
+            games, src = build.load_source(d)
+            self.assertEqual(src, "World Rugby")
+            self.assertTrue(str(games[0]["id"]).startswith("wr-"))
+
+    def test_official_rank_attached(self):
+        _, sim = __import__("test_model").simulate(n_years=2)
+        games = [dict(g, id=i, league="Test Cup", neutral=False, status="FT") for i, g in enumerate(sim)]
+        out = build.build(games, {}, now=datetime(2030, 1, 1, tzinfo=timezone.utc), source="World Rugby", official={"T0": {"position": 1, "points": 92.5}})
+        t0 = next(t for t in out["teams"] if t["team"] == "T0")
+        self.assertEqual((t0["official_rank"], t0["official_points"], out["source"], out["has_official"]), (1, 92.5, "World Rugby", True))

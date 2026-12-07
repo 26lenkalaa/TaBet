@@ -25,7 +25,7 @@ Plain HTML, CSS and JavaScript in `site/`, deployed by Vercel from `main`. Each 
 | [`soccer (premier league)/`](<soccer (premier league)/>) | Premier League home/draw/away forecasts: the model (`tabet/`), data, results, the live forecast log, tests and docs. Start with its [README](<soccer (premier league)/README.md>). |
 | [`Football/`](Football/) | NFL pregame Elo forecasts and moneyline backtests. Start with its [README](Football/README.md). |
 | [`basketball/`](basketball/) | NBA pregame forecasts (four models; the default accounts for injuries), over/under picks, the data and odds pipelines and the site's NBA data (`src/`), and the daily refresh scripts (`scripts/`). |
-| [`rugby/`](rugby/) | International rugby: margin-based team ratings, a walk-forward backtest and the site's rugby data, from API-Rugby. Start with its [README](rugby/README.md). |
+| [`rugby/`](rugby/) | International rugby: margin-based team ratings, a walk-forward backtest and the site's rugby data, from World Rugby (API-Rugby as a fallback). Start with its [README](rugby/README.md). |
 | [`backend/`](backend/) | The API (Express on Vercel, `/api/*`) and its Supabase database, shared by every sport. See its [README](backend/README.md). |
 | [`site/`](site/) | The shared website (above). |
 
@@ -40,7 +40,7 @@ Also at the top level: `api/index.mjs` (the Vercel entry point for the backend's
 | `ci.yml` | every push and pull request | Tests for each project. |
 | `basketball-odds.yml` | 15:41, 19:41, 22:41 and 00:11 UTC | NBA: saves the lines on offer (The Odds API) to the private bucket, for display next to the model. |
 | `basketball-site.yml` | 23:17 UTC daily | NBA: rebuilds the forecasts from the committed games with the latest odds and injury report, saves the over/under picks to a private ledger, and commits `site/data/basketball.json`. |
-| `rugby-data.yml` | 07:23 UTC daily | Rugby: reads new games (API-Rugby, free plan), rebuilds `site/data/rugby.json` and commits it. |
+| `rugby-data.yml` | 07:23 UTC daily | Rugby: reads results, fixtures and rankings from World Rugby (API-Rugby's free plan as a fallback), rebuilds `site/data/rugby.json` and commits it. |
 | `delete-my-merged-branches.yml` | when a pull request merges | Deletes the merged branch, only for the repo owner's own branches. |
 
 NBA.com doesn't answer GitHub's servers, so the NBA's game results, schedule and player game logs are downloaded
