@@ -72,9 +72,16 @@ if [[ -f basketball/src/build_availability.py ]]; then   # the availability mode
 fi
 "$PYTHON" basketball/src/ingest/fetch_live_odds.py --from-bucket
 "$PYTHON" basketball/src/export_site.py --sync-picks --schedule basketball/data/processed/schedule.csv
+page_files=()
+if [[ -f basketball/src/paper_bets.py ]]; then   # the How it works page, once it is on main
+  log "Updating the paper bets (this season at our saved prices)"
+  "$PYTHON" basketball/src/paper_bets.py
+  page_files=(site/data/basketball-paper.json)
+fi
 
 # 3. Commit and push to main.
-git add basketball/data/processed/games.csv basketball/data/processed/schedule.csv site/data/basketball.json ${v4_files[@]+"${v4_files[@]}"}
+git add basketball/data/processed/games.csv basketball/data/processed/schedule.csv site/data/basketball.json \
+  ${v4_files[@]+"${v4_files[@]}"} ${page_files[@]+"${page_files[@]}"}
 if git diff --cached --quiet; then
   log "Nothing changed."
   exit 0

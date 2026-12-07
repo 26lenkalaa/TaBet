@@ -270,6 +270,12 @@ ul { margin: 0 0 12px; padding-left: 1.3em; } li { margin: 6px 0; }
   function label(k) { if (k === "market") return "Closing betting odds"; var m = D.models.filter(function (x) { return x.key === k; })[0]; return m ? m.label : k; }
   function adds(k) { var m = D.models.filter(function (x) { return x.key === k; })[0]; return m ? m.adds : "The market’s view, at tip-off"; }
   function runs(model, rule) { return rule === "market" ? D.market : D.paper[model][rule]; }
+  /* one season's run; "live" is this season at our own saved prices (D.live), shown week by week */
+  var LIVE = "live";
+  function runFor(model, rule, season) {
+    if (season !== LIVE) return runs(model, rule)[season];
+    return rule === "market" ? D.live.market : D.live.paper[model][rule];
+  }
   /* the same bets with stakes that don't compound, over every season: profit per $1 staked, and seasons in profit */
   function overall(r) {
     var st = 0, pr = 0, up = 0;
@@ -317,19 +323,21 @@ ul { margin: 0 0 12px; padding-left: 1.3em; } li { margin: 6px 0; }
   }
   function paper() {
     var ui = $("paper-ui"), isMarket = S.rule === "market";
-    var r = runs(S.model, S.rule), run = r[S.season], st = isMarket ? D.market_strategy : D.strategies.filter(function (x) { return x.key === S.rule; })[0];
+    var live = S.season === LIVE, r = runs(S.model, S.rule), run = runFor(S.model, S.rule, S.season), st = isMarket ? D.market_strategy : D.strategies.filter(function (x) { return x.key === S.rule; })[0];
     var flatPer = run.flat_staked ? run.flat_profit / run.flat_staked : null;
     var models = D.models.map(function (m) {
       return '<button type="button" class="chip" data-model="' + m.key + '" aria-pressed="' + (!isMarket && m.key === S.model) + '"' + (isMarket ? " disabled" : "") + ">" + esc(m.label) + "</button>";
     }).join("");
     var methods = D.strategies.map(function (x) {
-      var end = D.paper[S.model][x.key][S.season].bankroll;
+      var end = runFor(S.model, x.key, S.season).bankroll;
       return '<button type="button" class="chip" data-rule="' + x.key + '" aria-pressed="' + (x.key === S.rule) + '">' + esc(x.label) +
         '<span class="sp">' + money(end).replace(/\.\d\d$/, "") + "</span></button>";
     }).join("") + '<button type="button" class="chip yard" data-rule="market" aria-pressed="' + isMarket + '">' + esc(D.market_strategy.label) +
-      '<span class="sp">' + money(D.market[S.season].bankroll).replace(/\.\d\d$/, "") + "</span></button>";
-    var seasons = '<select id="pb-season" aria-label="Season">' + D.seasons.slice().reverse().map(function (s) {
-      return '<option value="' + s + '"' + (s === S.season ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>";
+      '<span class="sp">' + money(runFor(S.model, "market", S.season).bankroll).replace(/\.\d\d$/, "") + "</span></button>";
+    var seasons = '<select id="pb-season" aria-label="Season">' +
+      (D.live ? '<option value="' + LIVE + '"' + (live ? " selected" : "") + ">" + esc(D.live.season) + " so far</option>" : "") +
+      D.seasons.slice().reverse().map(function (s) {
+        return '<option value="' + s + '"' + (s === S.season ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>";
     var stats = [[money(run.bankroll), "Bankroll at the end (from $100)"], [signedMoney(run.bankroll - D.start), "Profit"],
                  [num(run.won) + " of " + num(run.bets), "Bets won"], [pct(flatPer), "Return per $1 bet"]];
 
@@ -338,7 +346,11 @@ ul { margin: 0 0 12px; padding-left: 1.3em; } li { margin: 6px 0; }
       var x = r[s], per = x.flat_staked ? x.flat_profit / x.flat_staked : null;
       return "<tr" + (s === S.season ? ' style="background:var(--bg)"' : "") + '><td class="name">' + s + '</td><td class="num ' + (x.bankroll > D.start ? "up" : "down") + '">' + money(x.bankroll) +
         '</td><td class="num">' + num(x.won) + " of " + num(x.bets) + '</td><td class="num">' + pct(per) + "</td></tr>";
-    }).join("") + '<tr class="total"><td class="name">All ' + D.seasons.length + " seasons</td><td class=\"num\">" + all.up + " in profit</td><td></td><td class=\"num " + (all.per > 0 ? "up" : "down") + '">' + pct(all.per) + "</td></tr>";
+    }).join("") + (D.live ? (function () {
+      var x = runFor(S.model, S.rule, LIVE), per = x.flat_staked ? x.flat_profit / x.flat_staked : null;
+      return "<tr" + (live ? ' style="background:var(--bg)"' : "") + '><td class="name">' + esc(D.live.season) + ' so far<span class="note">At our saved prices, not in the total</span></td><td class="num ' + (x.bankroll > D.start ? "up" : "down") + '">' + money(x.bankroll) +
+        '</td><td class="num">' + num(x.won) + " of " + num(x.bets) + '</td><td class="num">' + pct(per) + "</td></tr>";
+    })() : "") + '<tr class="total"><td class="name">All ' + D.seasons.length + " seasons</td><td class=\"num\">" + all.up + " in profit</td><td></td><td class=\"num " + (all.per > 0 ? "up" : "down") + '">' + pct(all.per) + "</td></tr>";
 
     var matrix = D.models.map(function (m) {
       return '<tr><td class="name">' + esc(m.label) + "</td>" + D.strategies.map(function (x) {
@@ -351,14 +363,19 @@ ul { margin: 0 0 12px; padding-left: 1.3em; } li { margin: 6px 0; }
     matrix += '<tr><td class="name">No model<span class="note">' + esc(D.market_strategy.label) + '</span></td><td class="num cell' + (isMarket ? " on" : "") + ' down" data-rule="market" tabindex="0" colspan="' + D.strategies.length + '" style="text-align:center">' +
       pct(mk.per) + '<span class="note">' + mk.up + " of " + D.seasons.length + " seasons up</span></td></tr>";
 
-    var first = D.first_day[S.season], last = D.last_day[S.season];
+    var first = live ? D.live.first_day : D.first_day[S.season], last = live ? D.live.last_day : D.last_day[S.season];
+    var best = D.models[D.models.length - 1].key;
+    var liveNote = !live ? "" : '<div class="callout" style="margin:0 0 14px"><p><b>' + esc(D.live.season) + " so far: " + num(D.live.games) + " games since " + day(D.live.first_day) +
+      ".</b> This season has no closing odds yet, so these bets use the last prices our odds job saved before each tip-off (the median of US bookmakers). They aren’t closing prices, so don’t compare them too closely with earlier seasons. The prices themselves stay private: the chart moves week by week. " +
+      "On these games, " + esc(label(best)) + " scored a Brier score of " + D.live.brier[best].toFixed(4) + ", against " + D.live.brier.market.toFixed(4) + " for those prices.</p></div>";
     ui.innerHTML =
       '<div class="pick-row" role="group" aria-label="Model"><span class="lbl">Model</span>' + models + "</div>" +
       '<div class="pick-row" role="group" aria-label="Betting method"><span class="lbl">Method</span>' + methods + "</div>" +
       '<div class="pick-row"><span class="lbl">Season</span>' + seasons + "</div>" +
       '<p class="rule"><b>' + esc(st.label) + (isMarket ? "" : ", " + esc(label(S.model))) + ".</b> " + esc(st.rule) + "</p>" +
-      '<div class="stats">' + stats.map(function (x) { return '<div class="stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" +
-      chart(run.path) + '<div class="chart-x"><span>' + day(first) + "</span><span>Bankroll after each night</span><span>" + day(last) + "</span></div>" +
+      liveNote + '<div class="stats">' + stats.map(function (x) { return '<div class="stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" +
+      (run.path.length > 1 ? chart(run.path) + '<div class="chart-x"><span>' + day(first) + "</span><span>Bankroll after each " + (live ? "week" : "night") + "</span><span>" + day(last) + "</span></div>" :
+        '<p class="table-note">The chart appears once there is more than one ' + (live ? "week" : "night") + " to show.</p>") +
       "<h3>Every season" + (isMarket ? "" : ", " + esc(label(S.model))) + "</h3>" +
       '<div class="panel"><div class="scroll"><table><thead><tr><th>Season</th><th class="num">Bankroll at the end</th><th class="num">Bets won</th><th class="num">Per $1 bet</th></tr></thead><tbody>' + seasonRows + "</tbody></table></div></div>" +
       '<p class="table-note">Each season starts again from $100. “Per $1 bet” uses the same bets with stakes that don’t grow or shrink with the bankroll, so one lucky run can’t dominate the total.</p>' +

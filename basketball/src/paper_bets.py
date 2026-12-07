@@ -11,12 +11,18 @@ A yardstick that ignores the models bets on the bookmaker's favorite.
 The file also carries the backtest scores (Brier score, log loss, margin error, winners picked) per model and
 per season, next to the market's.
 
-Run from the repo root, after db.py (and fetch_player_logs.py, for v4):
+This season has no closing odds yet, so it is bet at the last prices our odds job saved before each tip-off
+(the median moneyline of US bookmakers, from The Odds API, in the private bucket; snapshots start on
+2026-12-03). Those prices stay private: only totals reach the page, and the bankroll is shown week by week,
+because a night with a single bet would give its price away. The snapshots are cached in
+basketball/data/raw/odds_snapshots/, which git ignores.
+
+Run from the repo root, after db.py and build_availability.py (v4 comes from missing_players.csv):
 
     python3 basketball/src/paper_bets.py
 
-It writes site/data/basketball-paper.json. Past seasons don't change, so run it again only when a model
-changes or a season's odds are added.
+It writes site/data/basketball-paper.json. The daily refresh (scripts/refresh_site.sh) runs it so this
+season's record grows; without bucket access (SUPABASE_URL and SUPABASE_SECRET_KEY) this season is left out.
 """
 
 from __future__ import annotations
@@ -29,15 +35,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 
 BASKETBALL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
-from src import backtest, db  # noqa: E402
+from src import backtest, build_availability, db, market, storage  # noqa: E402
+from src.ingest import fetch_live_odds  # noqa: E402
 from src.ingest.fetch_games import RAW_DIR  # noqa: E402
 from src.models import availability  # noqa: E402
 
 OUTPUT = BASKETBALL_DIR.parent / "site" / "data" / "basketball-paper.json"
+SNAPSHOT_PREFIX = "snapshots/"                  # where the odds job saves each run, in the private bucket
+SNAPSHOT_CACHE = RAW_DIR / "odds_snapshots"     # local copies (ignored by git)
 
 START = 100.0       # each season's bankroll, in imaginary dollars
 FRACTION = 0.02     # share of the bankroll on each bet, for the flat rules (about 1,300 games a season)
@@ -86,16 +96,18 @@ def choose(p_home: float, prices: tuple[float, float], rule: str) -> tuple[int |
     return side, FRACTION
 
 
-def settle(games: pd.DataFrame, rule: str) -> dict:
+def settle(games: pd.DataFrame, rule: str, weekly: bool = False) -> dict:
     """One season's bets under `rule`. `games`: date, p_home, home_price, away_price, home_won, in date order.
 
     Returns the season's numbers and the bankroll at the end of each day. flat_staked and flat_profit are
     the same bets with stakes that don't compound (the share of a $100 bankroll that never changes), so
-    seasons and rules can be compared without one lucky run dominating."""
+    seasons and rules can be compared without one lucky run dominating. weekly: the bankroll at the end of
+    each week (Monday to Sunday) instead of each day."""
     bank, path = START, []
     bets = won = 0
     staked = profit = flat_staked = flat_profit = 0.0
-    for _, day in games.groupby("date", sort=True):
+    days = list(games.groupby("date", sort=True))
+    for n, (date, day) in enumerate(days):
         base, change = bank, 0.0     # the night's stakes all come from the morning's bankroll
         for g in day.itertuples(index=False):
             prices = (g.home_price, g.away_price)
@@ -116,7 +128,9 @@ def settle(games: pd.DataFrame, rule: str) -> dict:
             change += pnl
         bank = max(bank + change, 0.0)
         profit = bank - START
-        path.append(round(bank, 2))
+        week_ends = n == len(days) - 1 or pd.Timestamp(days[n + 1][0]).isocalendar()[:2] != pd.Timestamp(date).isocalendar()[:2]
+        if not weekly or week_ends:
+            path.append(round(bank, 2))
     return {"bankroll": round(bank, 2), "bets": bets, "won": won, "staked": round(staked, 2),
             "roi": round(profit / staked, 4) if staked else None,
             "flat_staked": round(flat_staked, 2), "flat_profit": round(flat_profit, 2), "path": path}
@@ -136,7 +150,76 @@ def scores(t: pd.DataFrame, prob: str, margin: str) -> dict:
     }
 
 
-def build(tables: dict[str, pd.DataFrame], warmup_seasons: int = backtest.WARMUP_SEASONS) -> dict:
+def saved_prices(cache_dir: Path = SNAPSHOT_CACHE, names=None, get=None) -> pd.DataFrame | None:
+    """The last moneylines the odds job saved before each game's tip-off: date (US Eastern), home, away,
+    home_ml, away_ml, retrieved_utc. Downloads the snapshots not cached yet. None if there are none (or no
+    bucket access and nothing cached). `names` and `get` replace the bucket in tests."""
+    if names is None and storage.configured():
+        names = storage.list_names(fetch_live_odds.BUCKET, SNAPSHOT_PREFIX)
+        get = lambda name: storage.get(fetch_live_odds.BUCKET, SNAPSHOT_PREFIX + name)   # noqa: E731
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    for name in names or []:
+        if not (cache_dir / name).exists():
+            (cache_dir / name).write_bytes(get(name))
+    files = sorted(cache_dir.glob("*.csv"))
+    if not files:
+        return None
+    snaps = pd.concat([pd.read_csv(file, dtype={"game_id": str}) for file in files], ignore_index=True)
+    snaps = snaps.dropna(subset=["home_ml", "away_ml"])
+    before = pd.to_datetime(snaps["retrieved_utc"], utc=True) < pd.to_datetime(snaps["commence_utc"], utc=True)
+    snaps = snaps[before].sort_values("retrieved_utc").drop_duplicates(["date", "home", "away"], keep="last")
+    return snaps[["date", "home", "away", "home_ml", "away_ml", "retrieved_utc"]].reset_index(drop=True)
+
+
+def live_season(tables: dict[str, pd.DataFrame], prices: pd.DataFrame | None) -> dict | None:
+    """This season's paper bets at our saved prices (see the module docstring), week by week, and how the
+    models and those prices scored on the same games. None if no game of this season has a saved price."""
+    if prices is None or prices.empty:
+        return None
+    first = next(iter(tables.values()))
+    season = max(first["season"])
+    games = first[first["season"] == season][["game_id", "date", "home", "away"]]
+    priced = games.merge(prices, on=["date", "home", "away"], how="inner")
+    if priced.empty:
+        return None
+    priced = priced.assign(home_price=priced["home_ml"].map(decimal_odds), away_price=priced["away_ml"].map(decimal_odds),
+                           market_p=[market.moneylines_to_probs(h, a)[0] for h, a in zip(priced["home_ml"], priced["away_ml"])])
+    columns = ["game_id", "home_price", "away_price", "market_p"]
+
+    def with_prices(t: pd.DataFrame) -> pd.DataFrame:
+        return t.drop(columns=["home_price", "away_price"], errors="ignore").merge(priced[columns], on="game_id").sort_values(["date", "game_id"])
+
+    graded = {k: with_prices(t) for k, t in tables.items()}
+    any_t = next(iter(graded.values()))
+    y = any_t["home_won"].astype(float)
+    out = {
+        "season": season, "games": int(len(any_t)),
+        "first_day": str(any_t["date"].min()), "last_day": str(any_t["date"].max()),
+        "brier": {k: round(backtest.brier_score(t["home_win_prob"], t["home_won"].astype(float)), 4) for k, t in graded.items()},
+        "paper": {k: {rule: settle(t.rename(columns={"home_win_prob": "p_home"}), rule, weekly=True) for rule in STRATEGIES}
+                  for k, t in graded.items()},
+        "market": settle(any_t.assign(p_home=any_t["market_p"]), "market", weekly=True),
+    }
+    out["brier"]["market"] = round(backtest.brier_score(any_t["market_p"], y), 4)
+    return out
+
+
+def model_tables(games: pd.DataFrame, odds: pd.DataFrame, missing: pd.DataFrame | None) -> dict[str, pd.DataFrame]:
+    """backtest.build_table() for every model; v4 from v3 and the missing-players table, as the site does."""
+    tables = {}
+    for k in MODELS:
+        if k == "availability":
+            if missing is None:
+                continue
+            tables[k], _ = availability.apply(tables["situational"], missing)
+        else:
+            tables[k] = backtest.build_table(games, odds, k)
+        tables[k].attrs.clear()   # the fitted model: pandas would deep-copy it on every slice
+    return tables
+
+
+def build(tables: dict[str, pd.DataFrame], warmup_seasons: int = backtest.WARMUP_SEASONS,
+          live: dict | None = None) -> dict:
     """The page's data from backtest.build_table() results (one per model, same games)."""
     first = next(iter(tables.values()))
     seasons_all = sorted(first["season"].unique())[warmup_seasons:]
@@ -159,7 +242,7 @@ def build(tables: dict[str, pd.DataFrame], warmup_seasons: int = backtest.WARMUP
         "strategies": [{"key": k, "label": v[0], "rule": v[1]} for k, v in STRATEGIES.items()],
         "market_strategy": {"key": "market", "label": MARKET[0], "rule": MARKET[1]},
         "backtest": {"overall": [], "by_season": {}},
-        "paper": {}, "market": {},
+        "paper": {}, "market": {}, "live": live,
     }
 
     # backtest scores: regular season and playoffs over every graded season, and each season's regular season
@@ -187,29 +270,29 @@ def build(tables: dict[str, pd.DataFrame], warmup_seasons: int = backtest.WARMUP
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Paper betting and backtest scores for the NBA How it works page.")
     parser.add_argument("--db", type=Path, default=db.DB_FILE, help="database file built by db.py")
-    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="folder with fetch_player_logs.py's files (v4)")
+    parser.add_argument("--missing", type=Path, default=build_availability.MISSING_FILE,
+                        help="build_availability.py's missing-players table, for v4")
     parser.add_argument("--output", type=Path, default=OUTPUT, help="where to write the JSON")
+    parser.add_argument("--no-live", action="store_true", help="leave this season out (no bucket access needed)")
     args = parser.parse_args(argv)
+    load_dotenv(BASKETBALL_DIR / ".env")
     try:
         engine = db.connect(args.db, must_exist=True)
     except FileNotFoundError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-    games = db.read_games(engine, possessions=True)
-    odds = db.read_odds(engine)
-    try:
-        players = availability.load_players(args.raw_dir)
-    except (FileNotFoundError, ValueError) as error:
-        print(f"Note: v4 left out. {error}", file=sys.stderr)
-        players = None
+    missing = build_availability.read_missing(args.missing)
+    if missing is None:
+        print(f"Note: v4 left out: {args.missing} not found. Run build_availability.py first.", file=sys.stderr)
+    tables = model_tables(db.read_games(engine, possessions=True), db.read_odds(engine), missing)
 
-    tables = {}
-    for k in MODELS:
-        if k == "availability" and players is None:
-            continue
-        tables[k] = backtest.build_table(games, odds, k, players)
-        tables[k].attrs.clear()   # the fitted model: pandas would deep-copy it on every slice
-    data = build(tables)
+    prices = None
+    if not args.no_live:
+        try:
+            prices = saved_prices()
+        except OSError as error:
+            print(f"Note: this season left out: {error}", file=sys.stderr)
+    data = build(tables, live=live_season(tables, prices))
     if not data["seasons"]:
         print("Error: no season has moneylines to bet on. Check the odds table.", file=sys.stderr)
         return 1
@@ -223,6 +306,11 @@ def main(argv: list[str] | None = None) -> int:
         line = ", ".join(f"{STRATEGIES[r][0]} ${data['paper'][k][r][last]['bankroll']:.2f}" for r in STRATEGIES)
         print(f"  {MODELS[k][0]}: {line}")
     print(f"  {MARKET[0]}: ${data['market'][last]['bankroll']:.2f}")
+    live = data["live"]
+    if live:
+        print(f"This season at our saved prices: {live['games']} games, {live['first_day']} to {live['last_day']}")
+    else:
+        print("This season: no saved prices (no bucket access, or no snapshots yet).")
     return 0
 
 
