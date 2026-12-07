@@ -30,6 +30,13 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(len(upcoming), 1)
         self.assertEqual(upcoming[0]["history_through"], "2025-09-01")
         self.assertAlmostEqual(sum(upcoming[0]["outcome_probabilities"].values()), 1)
+        # Ratings are taken at the cutoff, after the pull to 1500 for the new season.
+        ratings = {row["team"]: row["rating"] for row in payload["ratings"]}
+        self.assertEqual(set(ratings), {"KC", "BAL"})
+        self.assertAlmostEqual(sum(ratings.values()) / 2, 1500, places=1)
+        gap = ratings["KC"] - ratings["BAL"] + 55
+        self.assertAlmostEqual(1 / (1 + 10 ** (-gap / 400)), upcoming[0]["outcome_probabilities"]["home"], places=3)
+        self.assertEqual([row["team"] for row in payload["ratings"]], sorted(ratings, key=lambda t: -ratings[t]))
 
     def test_accuracy_excludes_missing_odds_for_both_models(self) -> None:
         games = [

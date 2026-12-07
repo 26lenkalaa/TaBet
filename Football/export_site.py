@@ -9,7 +9,7 @@ from pathlib import Path
 
 from backtest import evaluate
 from data import load_games, team_code
-from model import forecast
+from model import Elo, forecast, replay
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA = ROOT / "site" / "data" / "football.json"
@@ -41,6 +41,14 @@ def build_payload(source: Path, seasons: list[int], as_of: date) -> dict[str, ob
             )
             upcoming.append({"game_id": row["game_id"], **prediction})
     upcoming.sort(key=lambda game: str(game["game_date"]))
+    # Each team's rating at the cutoff, for the site's "How it works" page.
+    model = Elo()
+    for _ in replay(games, model):
+        pass
+    if model.season is not None and max(seasons) > model.season:
+        model.start_season(max(seasons))  # A new season's ratings start after the offseason pull to 1500.
+    ratings = [{"team": team, "rating": round(rating, 1)} for team, rating in model.ratings.items()]
+    ratings.sort(key=lambda row: (-row["rating"], row["team"]))
     return {
         "as_of": as_of.isoformat(),
         "results_through": max(game.game_date for game in games).isoformat() if games else None,
@@ -49,6 +57,7 @@ def build_payload(source: Path, seasons: list[int], as_of: date) -> dict[str, ob
         "model": "results_only_elo_v1",
         "reports": reports,
         "upcoming": upcoming,
+        "ratings": ratings,
     }
 
 

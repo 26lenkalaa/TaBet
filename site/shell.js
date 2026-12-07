@@ -21,7 +21,7 @@
     soccer: ["PREMIER LEAGUE", [["home", "Home", "./"], ["matches", "Matches", "matches"], ["research", "Research", "research"], ["notebook", "How it works", "notebook"]]],
     rugby: ["INTERNATIONAL RUGBY", [["home", "Forecasts", "rugby"]]],
     basketball: ["NBA", [["home", "Forecasts", "basketball"], ["notebook", "How it works", "basketball-how"]]],
-    american: ["NFL", [["home", "Forecasts", "football"]]]
+    american: ["NFL", [["home", "Forecasts", "football"], ["matches", "Matches", "football-matches"], ["notebook", "How it works", "football-how"]]]
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function svg(paths, size) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>"; }
