@@ -154,8 +154,7 @@ Commits by "github-actions[bot]" are the automated jobs.
 - **Breno Moraes: NBA.** The basketball project end to end, built since mid-November 2026:
   - fetchers for games, schedules, player game logs and odds, and data cleaning;
   - the SQLite database and the FastAPI app;
-  - four models (Elo, efficiency ratings, situational, and availability with injuries) and their market
-    backtests;
+  - four models (Elo, efficiency ratings, situational, and availability with injuries) and their market backtests;
   - scheduled live odds, over/under picks with a private ledger, and the daily data refresh on a Mac;
   - the NBA injury-report endpoint in the shared backend (`/api/live/nba`);
   - the NBA page's game panel and rotating "Next up" card.
