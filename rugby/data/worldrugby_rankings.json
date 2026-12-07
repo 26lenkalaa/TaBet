@@ -1,0 +1,803 @@
+{
+ "read_utc": "2026-12-07T06:17:19Z",
+ "rankings": [
+  {
+   "team": "France",
+   "id": "42",
+   "abbreviation": "FRA",
+   "position": 1,
+   "points": 90.57989255289209
+  },
+  {
+   "team": "Ireland",
+   "id": "36",
+   "abbreviation": "IRE",
+   "position": 2,
+   "points": 90.42958747421743
+  },
+  {
+   "team": "New Zealand",
+   "id": "37",
+   "abbreviation": "NZL",
+   "position": 3,
+   "points": 90.16510039515038
+  },
+  {
+   "team": "South Africa",
+   "id": "39",
+   "abbreviation": "RSA",
+   "position": 4,
+   "points": 89.17416328239179
+  },
+  {
+   "team": "England",
+   "id": "34",
+   "abbreviation": "ENG",
+   "position": 5,
+   "points": 87.4759960783091
+  },
+  {
+   "team": "Scotland",
+   "id": "35",
+   "abbreviation": "SCO",
+   "position": 6,
+   "points": 83.91160764376335
+  },
+  {
+   "team": "Argentina",
+   "id": "40",
+   "abbreviation": "ARG",
+   "position": 7,
+   "points": 82.99635843301115
+  },
+  {
+   "team": "Australia",
+   "id": "38",
+   "abbreviation": "AUS",
+   "position": 8,
+   "points": 82.51081865267545
+  },
+  {
+   "team": "Wales",
+   "id": "33",
+   "abbreviation": "WAL",
+   "position": 9,
+   "points": 79.64561715912473
+  },
+  {
+   "team": "Fiji",
+   "id": "46",
+   "abbreviation": "FIJ",
+   "position": 10,
+   "points": 77.23788989601242
+  },
+  {
+   "team": "Italy",
+   "id": "41",
+   "abbreviation": "ITA",
+   "position": 11,
+   "points": 76.38694107602662
+  },
+  {
+   "team": "Georgia",
+   "id": "720",
+   "abbreviation": "GEO",
+   "position": 12,
+   "points": 74.85592803159957
+  },
+  {
+   "team": "Japan",
+   "id": "49",
+   "abbreviation": "JPN",
+   "position": 13,
+   "points": 74.26082280046121
+  },
+  {
+   "team": "Samoa",
+   "id": "45",
+   "abbreviation": "SAM",
+   "position": 14,
+   "points": 68.93647927505779
+  },
+  {
+   "team": "Portugal",
+   "id": "44",
+   "abbreviation": "POR",
+   "position": 15,
+   "points": 68.24302172046183
+  },
+  {
+   "team": "USA",
+   "id": "51",
+   "abbreviation": "USA",
+   "position": 16,
+   "points": 67.765411552212
+  },
+  {
+   "team": "Chile",
+   "id": "708",
+   "abbreviation": "CHI",
+   "position": 17,
+   "points": 67.07205653593807
+  },
+  {
+   "team": "Tonga",
+   "id": "47",
+   "abbreviation": "TGA",
+   "position": 18,
+   "points": 66.0108107276569
+  },
+  {
+   "team": "Spain",
+   "id": "43",
+   "abbreviation": "ESP",
+   "position": 19,
+   "points": 65.19316937009803
+  },
+  {
+   "team": "Uruguay",
+   "id": "68",
+   "abbreviation": "URU",
+   "position": 20,
+   "points": 65.17231813090433
+  },
+  {
+   "team": "Canada",
+   "id": "50",
+   "abbreviation": "CAN",
+   "position": 21,
+   "points": 64.15119732281313
+  },
+  {
+   "team": "Belgium",
+   "id": "699",
+   "abbreviation": "BEL",
+   "position": 22,
+   "points": 61.997796455068745
+  },
+  {
+   "team": "Romania",
+   "id": "52",
+   "abbreviation": "ROU",
+   "position": 23,
+   "points": 60.356891696052145
+  },
+  {
+   "team": "Hong Kong China",
+   "id": "725",
+   "abbreviation": "HKG",
+   "position": 24,
+   "points": 58.027138196063675
+  },
+  {
+   "team": "Zimbabwe",
+   "id": "57",
+   "abbreviation": "ZIM",
+   "position": 25,
+   "points": 57.63653860196687
+  },
+  {
+   "team": "Netherlands",
+   "id": "64",
+   "abbreviation": "NED",
+   "position": 26,
+   "points": 56.44477741279684
+  },
+  {
+   "team": "Namibia",
+   "id": "58",
+   "abbreviation": "NAM",
+   "position": 27,
+   "points": 56.02826572067998
+  },
+  {
+   "team": "Czechia",
+   "id": "714",
+   "abbreviation": "CZE",
+   "position": 28,
+   "points": 55.41593589777239
+  },
+  {
+   "team": "Switzerland",
+   "id": "770",
+   "abbreviation": "SUI",
+   "position": 29,
+   "points": 53.48129937346043
+  },
+  {
+   "team": "Poland",
+   "id": "753",
+   "abbreviation": "POL",
+   "position": 30,
+   "points": 52.838280170014066
+  },
+  {
+   "team": "Paraguay",
+   "id": "751",
+   "abbreviation": "PAR",
+   "position": 31,
+   "points": 52.15194540907321
+  },
+  {
+   "team": "Russia",
+   "id": "756",
+   "abbreviation": "RUS",
+   "position": 32,
+   "points": 52.06119262441148
+  },
+  {
+   "team": "Brazil",
+   "id": "703",
+   "abbreviation": "BRA",
+   "position": 33,
+   "points": 51.49706521014096
+  },
+  {
+   "team": "Kenya",
+   "id": "735",
+   "abbreviation": "KEN",
+   "position": 34,
+   "points": 50.08791644542441
+  },
+  {
+   "team": "Mexico",
+   "id": "1247",
+   "abbreviation": "MEX",
+   "position": 35,
+   "points": 49.97383911441897
+  },
+  {
+   "team": "Germany",
+   "id": "721",
+   "abbreviation": "GER",
+   "position": 36,
+   "points": 49.83078566782931
+  },
+  {
+   "team": "Sweden",
+   "id": "769",
+   "abbreviation": "SWE",
+   "position": 37,
+   "points": 49.536057322226014
+  },
+  {
+   "team": "Malta",
+   "id": "1030",
+   "abbreviation": "MLT",
+   "position": 38,
+   "points": 49.33522570280546
+  },
+  {
+   "team": "Korea",
+   "id": "736",
+   "abbreviation": "KOR",
+   "position": 39,
+   "points": 49.29101317272516
+  },
+  {
+   "team": "Tunisia",
+   "id": "775",
+   "abbreviation": "TUN",
+   "position": 40,
+   "points": 49.248024240026886
+  },
+  {
+   "team": "Morocco",
+   "id": "745",
+   "abbreviation": "MAR",
+   "position": 41,
+   "points": 47.537319971755046
+  },
+  {
+   "team": "United Arab Emirates",
+   "id": "3223",
+   "abbreviation": "UAE",
+   "position": 42,
+   "points": 47.44613636493621
+  },
+  {
+   "team": "Colombia",
+   "id": "711",
+   "abbreviation": "COL",
+   "position": 43,
+   "points": 47.10509415230885
+  },
+  {
+   "team": "Cayman Islands",
+   "id": "707",
+   "abbreviation": "CAY",
+   "position": 44,
+   "points": 46.51990388837325
+  },
+  {
+   "team": "Philippines",
+   "id": "2537",
+   "abbreviation": "PHI",
+   "position": 45,
+   "points": 46.350505133794606
+  },
+  {
+   "team": "Algeria",
+   "id": "3200",
+   "abbreviation": "ALG",
+   "position": 46,
+   "points": 45.8244435014771
+  },
+  {
+   "team": "Madagascar",
+   "id": "740",
+   "abbreviation": "MAD",
+   "position": 47,
+   "points": 45.7587432874345
+  },
+  {
+   "team": "Senegal",
+   "id": "759",
+   "abbreviation": "SEN",
+   "position": 48,
+   "points": 45.719659885327474
+  },
+  {
+   "team": "Sri Lanka",
+   "id": "766",
+   "abbreviation": "SRI",
+   "position": 49,
+   "points": 45.527949884454415
+  },
+  {
+   "team": "Uganda",
+   "id": "776",
+   "abbreviation": "UGA",
+   "position": 50,
+   "points": 45.12219420744046
+  },
+  {
+   "team": "Ukraine",
+   "id": "777",
+   "abbreviation": "UKR",
+   "position": 51,
+   "points": 44.99086837844635
+  },
+  {
+   "team": "Trinidad & Tobago",
+   "id": "774",
+   "abbreviation": "TTO",
+   "position": 52,
+   "points": 44.26720683414673
+  },
+  {
+   "team": "Croatia",
+   "id": "713",
+   "abbreviation": "CRO",
+   "position": 53,
+   "points": 43.5929831923542
+  },
+  {
+   "team": "Luxembourg",
+   "id": "739",
+   "abbreviation": "LUX",
+   "position": 54,
+   "points": 43.08779183191246
+  },
+  {
+   "team": "Malaysia",
+   "id": "741",
+   "abbreviation": "MAS",
+   "position": 55,
+   "points": 42.93281134348533
+  },
+  {
+   "team": "Lithuania",
+   "id": "738",
+   "abbreviation": "LTU",
+   "position": 56,
+   "points": 42.36991836829173
+  },
+  {
+   "team": "Moldova",
+   "id": "743",
+   "abbreviation": "MDA",
+   "position": 57,
+   "points": 41.10958231183353
+  },
+  {
+   "team": "Kazakhstan",
+   "id": "734",
+   "abbreviation": "KAZ",
+   "position": 58,
+   "points": 40.49407695763477
+  },
+  {
+   "team": "Israel",
+   "id": "729",
+   "abbreviation": "ISR",
+   "position": 59,
+   "points": 40.48519871171332
+  },
+  {
+   "team": "Barbados",
+   "id": "698",
+   "abbreviation": "BAR",
+   "position": 60,
+   "points": 40.426248171821435
+  },
+  {
+   "team": "Chinese Taipei",
+   "id": "710",
+   "abbreviation": "TPE",
+   "position": 61,
+   "points": 40.26611741292254
+  },
+  {
+   "team": "Denmark",
+   "id": "715",
+   "abbreviation": "DEN",
+   "position": 62,
+   "points": 40.109879003988866
+  },
+  {
+   "team": "Jamaica",
+   "id": "732",
+   "abbreviation": "JAM",
+   "position": 63,
+   "points": 40.00466139351325
+  },
+  {
+   "team": "Austria",
+   "id": "696",
+   "abbreviation": "AUT",
+   "position": 64,
+   "points": 39.64771630479145
+  },
+  {
+   "team": "Latvia",
+   "id": "737",
+   "abbreviation": "LAT",
+   "position": 65,
+   "points": 39.6293167945877
+  },
+  {
+   "team": "Zambia",
+   "id": "784",
+   "abbreviation": "ZAM",
+   "position": 66,
+   "points": 39.24481986983414
+  },
+  {
+   "team": "Cook Islands",
+   "id": "712",
+   "abbreviation": "COK",
+   "position": 67,
+   "points": 39.106883747652994
+  },
+  {
+   "team": "Cote D'Ivoire",
+   "id": "681",
+   "abbreviation": "CIV",
+   "position": 68,
+   "points": 39.06230545669446
+  },
+  {
+   "team": "Bermuda",
+   "id": "700",
+   "abbreviation": "BER",
+   "position": 69,
+   "points": 37.73875085753291
+  },
+  {
+   "team": "Serbia",
+   "id": "2340",
+   "abbreviation": "SRB",
+   "position": 70,
+   "points": 37.65998278820476
+  },
+  {
+   "team": "Thailand",
+   "id": "772",
+   "abbreviation": "THA",
+   "position": 71,
+   "points": 37.546367247906964
+  },
+  {
+   "team": "Singapore",
+   "id": "760",
+   "abbreviation": "SGP",
+   "position": 72,
+   "points": 37.300787484919454
+  },
+  {
+   "team": "Botswana",
+   "id": "702",
+   "abbreviation": "BOT",
+   "position": 73,
+   "points": 36.92721414877553
+  },
+  {
+   "team": "Guyana",
+   "id": "723",
+   "abbreviation": "GUY",
+   "position": 74,
+   "points": 36.84887872020798
+  },
+  {
+   "team": "Nigeria",
+   "id": "1031",
+   "abbreviation": "NGR",
+   "position": 75,
+   "points": 36.816623595983124
+  },
+  {
+   "team": "Venezuela",
+   "id": "781",
+   "abbreviation": "VEN",
+   "position": 76,
+   "points": 36.780649109864626
+  },
+  {
+   "team": "Bulgaria",
+   "id": "704",
+   "abbreviation": "BUL",
+   "position": 77,
+   "points": 36.750842369849885
+  },
+  {
+   "team": "Finland",
+   "id": "1029",
+   "abbreviation": "FIN",
+   "position": 78,
+   "points": 36.35262908571864
+  },
+  {
+   "team": "Peru",
+   "id": "752",
+   "abbreviation": "PER",
+   "position": 79,
+   "points": 35.75424734698821
+  },
+  {
+   "team": "Andorra",
+   "id": "692",
+   "abbreviation": "AND",
+   "position": 80,
+   "points": 34.633476406836664
+  },
+  {
+   "team": "Ghana",
+   "id": "2382",
+   "abbreviation": "GHA",
+   "position": 81,
+   "points": 34.378756738469534
+  },
+  {
+   "team": "St Vincent and the Grenadines",
+   "id": "2476",
+   "abbreviation": "VIN",
+   "position": 82,
+   "points": 33.61582755897451
+  },
+  {
+   "team": "Slovenia",
+   "id": "761",
+   "abbreviation": "SLO",
+   "position": 83,
+   "points": 33.52013199281437
+  },
+  {
+   "team": "Turkey",
+   "id": "3404",
+   "abbreviation": "TUR",
+   "position": 84,
+   "points": 32.65695350944872
+  },
+  {
+   "team": "India",
+   "id": "727",
+   "abbreviation": "IND",
+   "position": 85,
+   "points": 31.834276964261466
+  },
+  {
+   "team": "Hungary",
+   "id": "726",
+   "abbreviation": "HUN",
+   "position": 86,
+   "points": 31.288998006525762
+  },
+  {
+   "team": "Burkina Faso",
+   "id": "2389",
+   "abbreviation": "BUR",
+   "position": 87,
+   "points": 31.05
+  },
+  {
+   "team": "Guam",
+   "id": "722",
+   "abbreviation": "GUM",
+   "position": 88,
+   "points": 30.51176505075062
+  },
+  {
+   "team": "Lesotho",
+   "id": "3699",
+   "abbreviation": "LES",
+   "position": 89,
+   "points": 30.25576644553562
+  },
+  {
+   "team": "Iran",
+   "id": "2744",
+   "abbreviation": "IRI",
+   "position": 90,
+   "points": 30.0
+  },
+  {
+   "team": "Costa Rica",
+   "id": "2585",
+   "abbreviation": "CRC",
+   "position": 91,
+   "points": 29.04346288414664
+  },
+  {
+   "team": "China",
+   "id": "709",
+   "abbreviation": "CHN",
+   "position": 92,
+   "points": 28.914189759612665
+  },
+  {
+   "team": "Bosnia & Herzegovina",
+   "id": "701",
+   "abbreviation": "BIH",
+   "position": 93,
+   "points": 28.357396560873354
+  },
+  {
+   "team": "Papua New Guinea",
+   "id": "750",
+   "abbreviation": "PNG",
+   "position": 94,
+   "points": 27.68373495485308
+  },
+  {
+   "team": "St Lucia",
+   "id": "767",
+   "abbreviation": "LCA",
+   "position": 95,
+   "points": 27.58374610838924
+  },
+  {
+   "team": "Bahamas",
+   "id": "697",
+   "abbreviation": "BAH",
+   "position": 96,
+   "points": 27.45696466947975
+  },
+  {
+   "team": "Qatar",
+   "id": "3224",
+   "abbreviation": "QAT",
+   "position": 97,
+   "points": 25.31491966269572
+  },
+  {
+   "team": "Uzbekistan",
+   "id": "2861",
+   "abbreviation": "UZB",
+   "position": 98,
+   "points": 25.2828007869781
+  },
+  {
+   "team": "Eswatini",
+   "id": "768",
+   "abbreviation": "SWZ",
+   "position": 99,
+   "points": 25.0720071297622
+  },
+  {
+   "team": "Rwanda",
+   "id": "2387",
+   "abbreviation": "RWA",
+   "position": 100,
+   "points": 24.739667313014273
+  },
+  {
+   "team": "Mauritius",
+   "id": "2857",
+   "abbreviation": "MRI",
+   "position": 101,
+   "points": 24.5580989461403
+  },
+  {
+   "team": "Norway",
+   "id": "749",
+   "abbreviation": "NOR",
+   "position": 102,
+   "points": 24.49986059821276
+  },
+  {
+   "team": "Pakistan",
+   "id": "2397",
+   "abbreviation": "PAK",
+   "position": 103,
+   "points": 24.131830833302693
+  },
+  {
+   "team": "Nepal",
+   "id": "4756",
+   "abbreviation": "NEP",
+   "position": 104,
+   "points": 24.0
+  },
+  {
+   "team": "Laos",
+   "id": "1784",
+   "abbreviation": "LAO",
+   "position": 105,
+   "points": 23.38442912660305
+  },
+  {
+   "team": "Cameroon",
+   "id": "705",
+   "abbreviation": "CMR",
+   "position": 106,
+   "points": 23.1200853709647
+  },
+  {
+   "team": "Niue Island",
+   "id": "748",
+   "abbreviation": "NIU",
+   "position": 107,
+   "points": 22.62618599821591
+  },
+  {
+   "team": "Burundi",
+   "id": "2386",
+   "abbreviation": "BDI",
+   "position": 108,
+   "points": 19.20057653475517
+  },
+  {
+   "team": "Solomon Islands",
+   "id": "762",
+   "abbreviation": "SOL",
+   "position": 109,
+   "points": 17.972960374916912
+  },
+  {
+   "team": "Indonesia",
+   "id": "2576",
+   "abbreviation": "INA",
+   "position": 110,
+   "points": 15.948198798661993
+  },
+  {
+   "team": "Monaco",
+   "id": "744",
+   "abbreviation": "MON",
+   "position": 111,
+   "points": 11.171558073802641
+  },
+  {
+   "team": "Greece",
+   "id": "2529",
+   "abbreviation": "GRE",
+   "position": 112,
+   "points": 10.546451727059399
+  },
+  {
+   "team": "Vanuatu",
+   "id": "780",
+   "abbreviation": "VAN",
+   "position": 113,
+   "points": 9.289167657403121
+  },
+  {
+   "team": "American Samoa",
+   "id": "3674",
+   "abbreviation": "ASA",
+   "position": 114,
+   "points": 7.532106726695797
+  }
+ ]
+}
