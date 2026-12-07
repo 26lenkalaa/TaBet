@@ -5,15 +5,22 @@ compared with the betting market where odds exist. Shown on the site at `/rugby`
 
 ## How it works
 
-- **Ratings in points** (`model.py`): each national side is rated by how many points better than an
-  average international team it is. The expected margin is the rating difference plus 3 points at home
-  (none at a World Cup). After each test both ratings move by 0.30 times the surprise, with margins capped
-  at 80 points.
-- **Chances**: real margins spread around the expected one by 22 points (a Normal), which gives a home
-  win, a draw (between −0.5 and +0.5, so rare: under 2%) and an away win.
+- **Ratings in points** (`model.py`): each nation's rating is an **anchor** from World Rugby's official
+  ranking points as they stood before the game (`beta × (points − 60)`), plus an **adjustment** from
+  results. The anchor puts all 114 ranked nations on one scale: most teams only play inside their own
+  region, and without it a side that beats its neighbours by 50 looked stronger than Fiji or Japan.
+  After each test the adjustment moves by `k` times the surprise (the real margin minus the expected
+  one, capped at 80), so losing narrowly to a much stronger side costs little and thrashing a much
+  weaker one earns little; then it's eased back towards the anchor by `pull`.
+- **Chances**: the expected margin is the rating difference plus 3 points at home (none at a World
+  Cup); real margins spread around it by `sigma` (a Normal), giving home win, draw and away win.
 - **Score**: each side's last 8 games give an expected total, split around the expected margin.
-- **Settings**: tuned on the 2022-23 tests (lowest log-loss on a small grid), checked on 2024, which they
-  never saw: winner right in 75% of 2024 tests (69% with the first guesses).
+- **Settings, chosen every run** (`build.py`, `tune`): `beta`, `k`, `pull` and `sigma` are picked on a
+  small grid by lowest log-loss on every year but the last two, then checked on those two years. The
+  check is reported in the build output and on the page. Anchors come from the 1 January ranking
+  snapshots (`worldrugby_rankings_history.json`); until those are in, today's rankings stand in, which
+  makes the check optimistic, and the page says so.
+- **Teams** are matched by World Rugby id, so a renamed side ("Hong Kong" and "Hong Kong China") is one team.
 - **Backtest** (`build.py`): every past game is replayed in date order; its forecast comes from the
   ratings before the game, is scored (log-loss, Brier, winner, margin error), and only then updates
   the ratings. Sides with fewer than three tests in the data aren't scored.

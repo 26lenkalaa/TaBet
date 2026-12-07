@@ -20,6 +20,10 @@ class FakeClient:
         self.calls = 0
     def get(self, path, **params):
         self.calls += 1
+        if path == "/rankings/mru" and params.get("date"):
+            if params["date"] == "2023-01-01":      # one snapshot where the date is ignored: today's comes back
+                return {"effective": {"label": "2026-12-01"}, "entries": [{"pos": 1, "pts": 90, "team": {"id": 1, "name": "Ireland"}}]}
+            return {"effective": {"label": params["date"][:8] + "02"}, "entries": [{"pos": 1, "pts": 88, "team": {"id": 1, "name": "Ireland"}}]}
         if path == "/rankings/mru":
             return {"entries": [{"pos": i + 1, "pts": 90 - i, "team": {"id": tid, "name": n, "abbreviation": n[:3].upper()}}
                                 for i, (tid, n) in enumerate([(1, "Ireland"), (2, "France"), (3, "Japan"), (4, "Fiji"), (5, "Samoa")])]}
@@ -70,9 +74,13 @@ class Run(unittest.TestCase):
             self.assertTrue(rep["sample"]["keys"])
             self.assertEqual(json.loads((Path(d) / "worldrugby_rankings.json").read_text())["rankings"][0]["team"], "Ireland")
             self.assertIn(2025, json.loads((Path(d) / "worldrugby_state.json").read_text())["complete_years"])
+            hist = json.loads((Path(d) / "worldrugby_rankings_history.json").read_text())["snapshots"]
+            self.assertIn("2022-01-01", hist)
+            self.assertNotIn("2023-01-01", hist)            # the ignored date wasn't trusted
+            self.assertFalse(rep["history"]["2023-01-01"]["used"])
             again = FakeClient()
             wr.run(again, now=datetime(2026, 12, 7, tzinfo=timezone.utc))
-            self.assertLess(again.calls, 7)   # finished years aren't read again
+            self.assertLess(again.calls, 9)   # finished years and saved snapshots aren't read again
 
 
 if __name__ == "__main__":
