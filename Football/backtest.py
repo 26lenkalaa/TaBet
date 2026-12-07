@@ -1,11 +1,11 @@
 """Compare Elo and the market on the same games."""
 
 import csv
-from math import isfinite
+from math import isfinite, log
 from pathlib import Path
 
 from data import Game
-from model import Elo, replay
+from model import Elo, Settings, replay_detailed
 
 
 def implied_probability(value: str) -> float:
@@ -24,18 +24,26 @@ def market_home_probability(game: Game) -> float | None:
     return home / (home + away)
 
 
-def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], dict[str, object]]:
+def log_loss(p_home: float, home_won: bool) -> float:
+    p = min(max(p_home if home_won else 1 - p_home, 1e-12), 1.0)
+    return -log(p)
+
+
+def evaluate(games: list[Game], season: int, settings: Settings | None = None) -> tuple[list[dict[str, object]], dict[str, object]]:
     if not any(game.season < season for game in games):
         raise ValueError("Include at least one earlier season to warm up Elo.")
     rows: list[dict[str, object]] = []
     model_losses: list[float] = []
     market_losses: list[float] = []
+    model_logs: list[float] = []
+    market_logs: list[float] = []
     ties = missing_odds = 0
     model_correct = market_correct = 0
 
-    for game, home in replay([game for game in games if game.season <= season], Elo()):
+    for game, parts in replay_detailed([game for game in games if game.season <= season], Elo(settings or Settings())):
         if game.season != season:
             continue
+        home = float(parts["p_home"])
         actual = game.home_result
         market = market_home_probability(game)
         if actual == 0.5:
@@ -50,6 +58,8 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
             market_correct += int((market >= 0.5) == (actual == 1))
             model_losses.append((home - actual) ** 2)
             market_losses.append((market - actual) ** 2)
+            model_logs.append(log_loss(home, actual == 1))
+            market_logs.append(log_loss(market, actual == 1))
         rows.append({
             "game_id": game.game_id,
             "game_date": game.game_date.isoformat(),
@@ -62,6 +72,9 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
             "p_away": 1 - home,
             "market_p_home": market,
             "status": status,
+            "explain": {key: value for key, value in parts.items() if key != "p_home"},
+            "home_qb": game.home_qb,
+            "away_qb": game.away_qb,
         })
 
     if not rows:
@@ -77,6 +90,9 @@ def evaluate(games: list[Game], season: int) -> tuple[list[dict[str, object]], d
         "market_brier": sum(market_losses) / count if count else None,
         "elo_accuracy": model_correct / count if count else None,
         "market_accuracy": market_correct / count if count else None,
+        "elo_log_loss": sum(model_logs) / count if count else None,
+        "market_log_loss": sum(market_logs) / count if count else None,
+        "variant": (settings or Settings()).name,
         "baseline_brier": 0.25 if count else None,
     }
 
@@ -85,8 +101,10 @@ def backtest(games: list[Game], season: int, output: Path) -> dict[str, object]:
     rows, summary = evaluate(games, season)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        flat = [{**{k: v for k, v in row.items() if k != "explain"},
+                 **{f"explain_{k}": v for k, v in dict(row["explain"]).items()}} for row in rows]
+        writer = csv.DictWriter(file, fieldnames=list(flat[0]))
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(flat)
 
     return {**summary, "output": str(output)}
