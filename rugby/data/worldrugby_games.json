@@ -1,5 +1,5 @@
 {
- "fetched_utc": "2026-12-07T06:45:34Z",
+ "fetched_utc": "2026-12-07T20:52:26Z",
  "source": "World Rugby",
  "games": [
   {
@@ -19801,6 +19801,25 @@
    "source": "worldrugby"
   },
   {
+   "id": "wr-0eef2ec9-2a12-4699-9979-4aedc380b9ae",
+   "date": "2027-07-10T07:10:00+00:00",
+   "status": "NS",
+   "league": "The Rugby Championship",
+   "league_id": null,
+   "season": 2027,
+   "week": null,
+   "home": "New Zealand",
+   "away": "South Africa",
+   "home_score": null,
+   "away_score": null,
+   "neutral": false,
+   "home_wr_id": "37",
+   "away_wr_id": "39",
+   "venue": "Eden Park",
+   "venue_country": "New Zealand",
+   "source": "worldrugby"
+  },
+  {
    "id": "wr-a306df19-adee-44d2-8a3c-01e6c629c2de",
    "date": "2027-07-16T14:00:00+00:00",
    "status": "NS",
@@ -19820,6 +19839,25 @@
    "source": "worldrugby"
   },
   {
+   "id": "wr-2ecb9dcf-1294-445e-aa70-90f92a7797fa",
+   "date": "2027-07-17T07:10:00+00:00",
+   "status": "NS",
+   "league": "The Rugby Championship",
+   "league_id": null,
+   "season": 2027,
+   "week": null,
+   "home": "New Zealand",
+   "away": "South Africa",
+   "home_score": null,
+   "away_score": null,
+   "neutral": false,
+   "home_wr_id": "37",
+   "away_wr_id": "39",
+   "venue": "One New Zealand Stadium",
+   "venue_country": "New Zealand",
+   "source": "worldrugby"
+  },
+  {
    "id": "wr-888aa96b-be8f-41de-960b-c7ad3d55b16a",
    "date": "2027-07-30T14:00:00+00:00",
    "status": "NS",
@@ -19836,6 +19874,44 @@
    "away_wr_id": "37",
    "venue": "Melbourne Cricket Ground",
    "venue_country": "Australia",
+   "source": "worldrugby"
+  },
+  {
+   "id": "wr-dc523b94-3b0c-4cd9-9e57-7b1a646b22c9",
+   "date": "2027-08-07T07:10:00+00:00",
+   "status": "NS",
+   "league": "Bledisloe Cup",
+   "league_id": null,
+   "season": 2027,
+   "week": null,
+   "home": "New Zealand",
+   "away": "Australia",
+   "home_score": null,
+   "away_score": null,
+   "neutral": false,
+   "home_wr_id": "37",
+   "away_wr_id": "38",
+   "venue": "Eden Park",
+   "venue_country": "New Zealand",
+   "source": "worldrugby"
+  },
+  {
+   "id": "wr-6b23506f-b152-4a40-809c-827c7f7b7cef",
+   "date": "2027-09-17T07:10:00+00:00",
+   "status": "NS",
+   "league": "Men's Internationals",
+   "league_id": null,
+   "season": 2027,
+   "week": null,
+   "home": "New Zealand",
+   "away": "Scotland",
+   "home_score": null,
+   "away_score": null,
+   "neutral": false,
+   "home_wr_id": "37",
+   "away_wr_id": "35",
+   "venue": "Forsyth Barr Stadium",
+   "venue_country": "New Zealand",
    "source": "worldrugby"
   },
   {
