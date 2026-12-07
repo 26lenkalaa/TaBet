@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07T06:47:47Z",
+ "as_of": "2026-12-07T20:53:54Z",
  "source": "World Rugby",
  "tuning": {
   "tuned_on": "2022\u20132024",
@@ -18761,6 +18761,201 @@
    }
   },
   {
+   "id": "wr-0eef2ec9-2a12-4699-9979-4aedc380b9ae",
+   "date": "2027-07-10T07:10:00+00:00",
+   "league": "The Rugby Championship",
+   "season": 2027,
+   "home": "New Zealand",
+   "away": "South Africa",
+   "neutral": false,
+   "p": [
+    0.4535,
+    0.0248,
+    0.5216
+   ],
+   "pred_score": [
+    29,
+    30
+   ],
+   "margin": -1.4,
+   "total": 59.0,
+   "bands": [
+    0.1607,
+    0.129,
+    0.1638,
+    0.0248,
+    0.1709,
+    0.1449,
+    0.2059
+   ],
+   "h2h": {
+    "games": [
+     {
+      "date": "2026-09-12",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 28,
+      "against": 43,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-09-05",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 24,
+      "against": 29,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-08-29",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 26,
+      "against": 33,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-08-22",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 33,
+      "against": 16,
+      "result": "W",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2025-09-13",
+      "opponent": "South Africa",
+      "home": true,
+      "for": 10,
+      "against": 43,
+      "result": "L",
+      "league": "The Rugby Championship"
+     }
+    ],
+    "wins": 1,
+    "draws": 0,
+    "losses": 4,
+    "avg_margin": -8.6
+   },
+   "market": null,
+   "teams": {
+    "home": {
+     "rating": 60.7,
+     "rank": 3,
+     "official_rank": 3,
+     "form": [
+      {
+       "date": "2026-11-28",
+       "opponent": "England",
+       "home": false,
+       "for": 26,
+       "against": 8,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "England",
+       "home": false,
+       "for": 12,
+       "against": 37,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-14",
+       "opponent": "Wales",
+       "home": false,
+       "for": 28,
+       "against": 35,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Scotland",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Australia",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.3,
+     "points_against": 26.2,
+     "change_year": 1.7
+    },
+    "away": {
+     "rating": 55.8,
+     "rank": 5,
+     "official_rank": 4,
+     "form": [
+      {
+       "date": "2026-11-29",
+       "opponent": "France",
+       "home": false,
+       "for": 34,
+       "against": 40,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Ireland",
+       "home": false,
+       "for": 17,
+       "against": 20,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-13",
+       "opponent": "France",
+       "home": false,
+       "for": 19,
+       "against": 21,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Italy",
+       "home": false,
+       "for": 66,
+       "against": 7,
+       "result": "W"
+      },
+      {
+       "date": "2026-09-27",
+       "opponent": "Australia",
+       "home": false,
+       "for": 38,
+       "against": 42,
+       "result": "L"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.2,
+     "points_against": 25.1,
+     "change_year": -14.7
+    }
+   }
+  },
+  {
    "id": "wr-a306df19-adee-44d2-8a3c-01e6c629c2de",
    "date": "2027-07-16T14:00:00+00:00",
    "league": "The Rugby Championship",
@@ -18956,6 +19151,201 @@
    }
   },
   {
+   "id": "wr-2ecb9dcf-1294-445e-aa70-90f92a7797fa",
+   "date": "2027-07-17T07:10:00+00:00",
+   "league": "The Rugby Championship",
+   "season": 2027,
+   "home": "New Zealand",
+   "away": "South Africa",
+   "neutral": false,
+   "p": [
+    0.4535,
+    0.0248,
+    0.5216
+   ],
+   "pred_score": [
+    29,
+    30
+   ],
+   "margin": -1.4,
+   "total": 59.0,
+   "bands": [
+    0.1607,
+    0.129,
+    0.1638,
+    0.0248,
+    0.1709,
+    0.1449,
+    0.2059
+   ],
+   "h2h": {
+    "games": [
+     {
+      "date": "2026-09-12",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 28,
+      "against": 43,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-09-05",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 24,
+      "against": 29,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-08-29",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 26,
+      "against": 33,
+      "result": "L",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2026-08-22",
+      "opponent": "South Africa",
+      "home": false,
+      "for": 33,
+      "against": 16,
+      "result": "W",
+      "league": "Rugby\u2019s Greatest Rivalry"
+     },
+     {
+      "date": "2025-09-13",
+      "opponent": "South Africa",
+      "home": true,
+      "for": 10,
+      "against": 43,
+      "result": "L",
+      "league": "The Rugby Championship"
+     }
+    ],
+    "wins": 1,
+    "draws": 0,
+    "losses": 4,
+    "avg_margin": -8.6
+   },
+   "market": null,
+   "teams": {
+    "home": {
+     "rating": 60.7,
+     "rank": 3,
+     "official_rank": 3,
+     "form": [
+      {
+       "date": "2026-11-28",
+       "opponent": "England",
+       "home": false,
+       "for": 26,
+       "against": 8,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "England",
+       "home": false,
+       "for": 12,
+       "against": 37,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-14",
+       "opponent": "Wales",
+       "home": false,
+       "for": 28,
+       "against": 35,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Scotland",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Australia",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.3,
+     "points_against": 26.2,
+     "change_year": 1.7
+    },
+    "away": {
+     "rating": 55.8,
+     "rank": 5,
+     "official_rank": 4,
+     "form": [
+      {
+       "date": "2026-11-29",
+       "opponent": "France",
+       "home": false,
+       "for": 34,
+       "against": 40,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Ireland",
+       "home": false,
+       "for": 17,
+       "against": 20,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-13",
+       "opponent": "France",
+       "home": false,
+       "for": 19,
+       "against": 21,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Italy",
+       "home": false,
+       "for": 66,
+       "against": 7,
+       "result": "W"
+      },
+      {
+       "date": "2026-09-27",
+       "opponent": "Australia",
+       "home": false,
+       "for": 38,
+       "against": 42,
+       "result": "L"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.2,
+     "points_against": 25.1,
+     "change_year": -14.7
+    }
+   }
+  },
+  {
    "id": "wr-888aa96b-be8f-41de-960b-c7ad3d55b16a",
    "date": "2027-07-30T14:00:00+00:00",
    "league": "Bledisloe Cup",
@@ -19147,6 +19537,378 @@
      "points_for": 31.3,
      "points_against": 26.2,
      "change_year": 1.7
+    }
+   }
+  },
+  {
+   "id": "wr-dc523b94-3b0c-4cd9-9e57-7b1a646b22c9",
+   "date": "2027-08-07T07:10:00+00:00",
+   "league": "Bledisloe Cup",
+   "season": 2027,
+   "home": "New Zealand",
+   "away": "Australia",
+   "neutral": false,
+   "p": [
+    0.9088,
+    0.0098,
+    0.0813
+   ],
+   "pred_score": [
+    40,
+    18
+   ],
+   "margin": 21.8,
+   "total": 58.3,
+   "bands": [
+    0.6767,
+    0.1382,
+    0.0939,
+    0.0098,
+    0.048,
+    0.0218,
+    0.0116
+   ],
+   "h2h": {
+    "games": [
+     {
+      "date": "2026-10-17",
+      "opponent": "Australia",
+      "home": false,
+      "for": 43,
+      "against": 21,
+      "result": "W",
+      "league": "Bledisloe Cup"
+     },
+     {
+      "date": "2026-10-10",
+      "opponent": "Australia",
+      "home": true,
+      "for": 50,
+      "against": 19,
+      "result": "W",
+      "league": "Bledisloe Cup"
+     },
+     {
+      "date": "2025-10-04",
+      "opponent": "Australia",
+      "home": false,
+      "for": 28,
+      "against": 14,
+      "result": "W",
+      "league": "The Rugby Championship"
+     },
+     {
+      "date": "2025-09-27",
+      "opponent": "Australia",
+      "home": true,
+      "for": 33,
+      "against": 24,
+      "result": "W",
+      "league": "The Rugby Championship"
+     },
+     {
+      "date": "2024-09-28",
+      "opponent": "Australia",
+      "home": true,
+      "for": 33,
+      "against": 13,
+      "result": "W",
+      "league": "Bledisloe Cup"
+     }
+    ],
+    "wins": 5,
+    "draws": 0,
+    "losses": 0,
+    "avg_margin": 19.2
+   },
+   "market": null,
+   "teams": {
+    "home": {
+     "rating": 60.7,
+     "rank": 3,
+     "official_rank": 3,
+     "form": [
+      {
+       "date": "2026-11-28",
+       "opponent": "England",
+       "home": false,
+       "for": 26,
+       "against": 8,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "England",
+       "home": false,
+       "for": 12,
+       "against": 37,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-14",
+       "opponent": "Wales",
+       "home": false,
+       "for": 28,
+       "against": 35,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Scotland",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Australia",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.3,
+     "points_against": 26.2,
+     "change_year": 1.7
+    },
+    "away": {
+     "rating": 44.1,
+     "rank": 8,
+     "official_rank": 8,
+     "form": [
+      {
+       "date": "2026-11-27",
+       "opponent": "Ireland",
+       "home": false,
+       "for": 14,
+       "against": 38,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Wales",
+       "home": false,
+       "for": 29,
+       "against": 26,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-15",
+       "opponent": "Scotland",
+       "home": false,
+       "for": 12,
+       "against": 15,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "England",
+       "home": false,
+       "for": 22,
+       "against": 45,
+       "result": "L"
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "New Zealand",
+       "home": true,
+       "for": 21,
+       "against": 43,
+       "result": "L"
+      }
+     ],
+     "record_year": {
+      "W": 6,
+      "D": 1,
+      "L": 7
+     },
+     "points_for": 27.0,
+     "points_against": 32.1,
+     "change_year": 2.0
+    }
+   }
+  },
+  {
+   "id": "wr-6b23506f-b152-4a40-809c-827c7f7b7cef",
+   "date": "2027-09-17T07:10:00+00:00",
+   "league": "Men's Internationals",
+   "season": 2027,
+   "home": "New Zealand",
+   "away": "Scotland",
+   "neutral": false,
+   "p": [
+    0.8823,
+    0.0119,
+    0.1058
+   ],
+   "pred_score": [
+    39,
+    20
+   ],
+   "margin": 19.5,
+   "total": 59.2,
+   "bands": [
+    0.6223,
+    0.1508,
+    0.1092,
+    0.0119,
+    0.06,
+    0.029,
+    0.0168
+   ],
+   "h2h": {
+    "games": [
+     {
+      "date": "2026-11-07",
+      "opponent": "Scotland",
+      "home": false,
+      "for": 43,
+      "against": 21,
+      "result": "W",
+      "league": "Nations Championship"
+     },
+     {
+      "date": "2025-11-08",
+      "opponent": "Scotland",
+      "home": false,
+      "for": 25,
+      "against": 17,
+      "result": "W",
+      "league": "Autumn Nations Series"
+     },
+     {
+      "date": "2022-11-13",
+      "opponent": "Scotland",
+      "home": false,
+      "for": 31,
+      "against": 23,
+      "result": "W",
+      "league": "Autumn Nations Series"
+     }
+    ],
+    "wins": 3,
+    "draws": 0,
+    "losses": 0,
+    "avg_margin": 12.7
+   },
+   "market": null,
+   "teams": {
+    "home": {
+     "rating": 60.7,
+     "rank": 3,
+     "official_rank": 3,
+     "form": [
+      {
+       "date": "2026-11-28",
+       "opponent": "England",
+       "home": false,
+       "for": 26,
+       "against": 8,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "England",
+       "home": false,
+       "for": 12,
+       "against": 37,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-14",
+       "opponent": "Wales",
+       "home": false,
+       "for": 28,
+       "against": 35,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Scotland",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Australia",
+       "home": false,
+       "for": 43,
+       "against": 21,
+       "result": "W"
+      }
+     ],
+     "record_year": {
+      "W": 8,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 31.3,
+     "points_against": 26.2,
+     "change_year": 1.7
+    },
+    "away": {
+     "rating": 51.9,
+     "rank": 6,
+     "official_rank": 6,
+     "form": [
+      {
+       "date": "2026-11-29",
+       "opponent": "Argentina",
+       "home": true,
+       "for": 26,
+       "against": 34,
+       "result": "L"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Japan",
+       "home": true,
+       "for": 67,
+       "against": 5,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-15",
+       "opponent": "Australia",
+       "home": true,
+       "for": 15,
+       "against": 12,
+       "result": "W"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "New Zealand",
+       "home": true,
+       "for": 21,
+       "against": 43,
+       "result": "L"
+      },
+      {
+       "date": "2026-07-18",
+       "opponent": "Fiji",
+       "home": false,
+       "for": 33,
+       "against": 17,
+       "result": "W"
+      }
+     ],
+     "record_year": {
+      "W": 7,
+      "D": 0,
+      "L": 5
+     },
+     "points_for": 33.4,
+     "points_against": 29.7,
+     "change_year": 2.7
     }
    }
   },
@@ -20962,631 +21724,6 @@
      "points_for": 27.6,
      "points_against": 37.6,
      "change_year": -4.4
-    }
-   }
-  },
-  {
-   "id": "wr-1c9c84d0-1127-44f8-bb97-62751b26252a",
-   "date": "2027-10-04T03:15:00+00:00",
-   "league": "Men's Rugby World Cup",
-   "season": 2027,
-   "home": "Fiji",
-   "away": "Spain",
-   "neutral": true,
-   "p": [
-    0.9641,
-    0.0047,
-    0.0312
-   ],
-   "pred_score": [
-    43,
-    13
-   ],
-   "margin": 29.3,
-   "total": 56.3,
-   "bands": [
-    0.8227,
-    0.0909,
-    0.0505,
-    0.0047,
-    0.0205,
-    0.0076,
-    0.0031
-   ],
-   "h2h": {
-    "games": [
-     {
-      "date": "2025-11-22",
-      "opponent": "Spain",
-      "home": false,
-      "for": 41,
-      "against": 33,
-      "result": "W",
-      "league": "Men's Internationals"
-     },
-     {
-      "date": "2024-11-16",
-      "opponent": "Spain",
-      "home": false,
-      "for": 33,
-      "against": 19,
-      "result": "W",
-      "league": "Men's Internationals"
-     }
-    ],
-    "wins": 2,
-    "draws": 0,
-    "losses": 0,
-    "avg_margin": 11.0
-   },
-   "market": null,
-   "teams": {
-    "home": {
-     "rating": 30.8,
-     "rank": 11,
-     "official_rank": 10,
-     "form": [
-      {
-       "date": "2026-11-27",
-       "opponent": "Italy",
-       "home": false,
-       "for": 21,
-       "against": 23,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-21",
-       "opponent": "Italy",
-       "home": false,
-       "for": 21,
-       "against": 16,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Ireland",
-       "home": false,
-       "for": 15,
-       "against": 43,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-07",
-       "opponent": "France",
-       "home": false,
-       "for": 17,
-       "against": 54,
-       "result": "L"
-      },
-      {
-       "date": "2026-10-24",
-       "opponent": "Japan",
-       "home": false,
-       "for": 34,
-       "against": 28,
-       "result": "W"
-      }
-     ],
-     "record_year": {
-      "W": 3,
-      "D": 0,
-      "L": 7
-     },
-     "points_for": 21.7,
-     "points_against": 35.8,
-     "change_year": -8.0
-    },
-    "away": {
-     "rating": 1.6,
-     "rank": 22,
-     "official_rank": 19,
-     "form": [
-      {
-       "date": "2026-11-21",
-       "opponent": "Samoa",
-       "home": true,
-       "for": 22,
-       "against": 90,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Chile",
-       "home": true,
-       "for": 20,
-       "against": 25,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-07",
-       "opponent": "Uruguay",
-       "home": true,
-       "for": 18,
-       "against": 12,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-18",
-       "opponent": "USA",
-       "home": false,
-       "for": 22,
-       "against": 29,
-       "result": "L"
-      },
-      {
-       "date": "2026-07-11",
-       "opponent": "Tonga",
-       "home": false,
-       "for": 32,
-       "against": 19,
-       "result": "W"
-      }
-     ],
-     "record_year": {
-      "W": 5,
-      "D": 1,
-      "L": 5
-     },
-     "points_for": 27.5,
-     "points_against": 32.2,
-     "change_year": -13.2
-    }
-   }
-  },
-  {
-   "id": "wr-a1af6a62-a45a-40e5-b76e-88238235a732",
-   "date": "2027-10-04T06:15:00+00:00",
-   "league": "Men's Rugby World Cup",
-   "season": 2027,
-   "home": "Ireland",
-   "away": "Portugal",
-   "neutral": true,
-   "p": [
-    0.9984,
-    0.0003,
-    0.0013
-   ],
-   "pred_score": [
-    50,
-    2
-   ],
-   "margin": 47.7,
-   "total": 51.6,
-   "bands": [
-    0.9811,
-    0.0129,
-    0.0044,
-    0.0003,
-    0.001,
-    0.0002,
-    0.0001
-   ],
-   "h2h": {
-    "games": [
-     {
-      "date": "2025-07-12",
-      "opponent": "Portugal",
-      "home": false,
-      "for": 106,
-      "against": 7,
-      "result": "W",
-      "league": "Men's Internationals"
-     }
-    ],
-    "wins": 1,
-    "draws": 0,
-    "losses": 0,
-    "avg_margin": 99.0
-   },
-   "market": null,
-   "teams": {
-    "home": {
-     "rating": 63.1,
-     "rank": 2,
-     "official_rank": 2,
-     "form": [
-      {
-       "date": "2026-11-27",
-       "opponent": "Australia",
-       "home": true,
-       "for": 38,
-       "against": 14,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-21",
-       "opponent": "South Africa",
-       "home": true,
-       "for": 20,
-       "against": 17,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Fiji",
-       "home": true,
-       "for": 43,
-       "against": 15,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-06",
-       "opponent": "Argentina",
-       "home": true,
-       "for": 42,
-       "against": 12,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-18",
-       "opponent": "New Zealand",
-       "home": false,
-       "for": 21,
-       "against": 40,
-       "result": "L"
-      }
-     ],
-     "record_year": {
-      "W": 10,
-      "D": 0,
-      "L": 2
-     },
-     "points_for": 34.5,
-     "points_against": 20.8,
-     "change_year": 2.9
-    },
-    "away": {
-     "rating": 17.0,
-     "rank": 15,
-     "official_rank": 15,
-     "form": [
-      {
-       "date": "2026-11-21",
-       "opponent": "Uruguay",
-       "home": true,
-       "for": 0,
-       "against": 0,
-       "result": "D"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Samoa",
-       "home": true,
-       "for": 5,
-       "against": 36,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-07",
-       "opponent": "Chile",
-       "home": true,
-       "for": 36,
-       "against": 15,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-18",
-       "opponent": "Tonga",
-       "home": false,
-       "for": 32,
-       "against": 28,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-12",
-       "opponent": "Canada",
-       "home": false,
-       "for": 38,
-       "against": 14,
-       "result": "W"
-      }
-     ],
-     "record_year": {
-      "W": 8,
-      "D": 1,
-      "L": 2
-     },
-     "points_for": 29.7,
-     "points_against": 16.6,
-     "change_year": 2.2
-    }
-   }
-  },
-  {
-   "id": "wr-62ce4521-5e70-449c-b175-4ff34f9e1ff6",
-   "date": "2027-10-04T08:45:00+00:00",
-   "league": "Men's Rugby World Cup",
-   "season": 2027,
-   "home": "Argentina",
-   "away": "Canada",
-   "neutral": true,
-   "p": [
-    0.9982,
-    0.0003,
-    0.0015
-   ],
-   "pred_score": [
-    51,
-    4
-   ],
-   "margin": 47.0,
-   "total": 54.5,
-   "bands": [
-    0.9789,
-    0.0143,
-    0.0049,
-    0.0003,
-    0.0012,
-    0.0003,
-    0.0001
-   ],
-   "h2h": {
-    "games": [],
-    "wins": 0,
-    "draws": 0,
-    "losses": 0,
-    "avg_margin": null
-   },
-   "market": null,
-   "teams": {
-    "home": {
-     "rating": 43.6,
-     "rank": 9,
-     "official_rank": 7,
-     "form": [
-      {
-       "date": "2026-11-29",
-       "opponent": "Scotland",
-       "home": false,
-       "for": 34,
-       "against": 26,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-21",
-       "opponent": "France",
-       "home": false,
-       "for": 17,
-       "against": 45,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Italy",
-       "home": false,
-       "for": 19,
-       "against": 14,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-06",
-       "opponent": "Ireland",
-       "home": false,
-       "for": 12,
-       "against": 42,
-       "result": "L"
-      },
-      {
-       "date": "2026-09-05",
-       "opponent": "Australia",
-       "home": true,
-       "for": 28,
-       "against": 28,
-       "result": "D"
-      }
-     ],
-     "record_year": {
-      "W": 3,
-      "D": 1,
-      "L": 6
-     },
-     "points_for": 23.8,
-     "points_against": 29.8,
-     "change_year": -7.6
-    },
-    "away": {
-     "rating": 11.3,
-     "rank": 19,
-     "official_rank": 21,
-     "form": [
-      {
-       "date": "2026-11-20",
-       "opponent": "Romania",
-       "home": false,
-       "for": 27,
-       "against": 26,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Hong Kong China",
-       "home": false,
-       "for": 38,
-       "against": 17,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-07",
-       "opponent": "Georgia",
-       "home": false,
-       "for": 14,
-       "against": 59,
-       "result": "L"
-      },
-      {
-       "date": "2026-09-19",
-       "opponent": "USA",
-       "home": true,
-       "for": 19,
-       "against": 16,
-       "result": "W"
-      },
-      {
-       "date": "2026-09-12",
-       "opponent": "Fiji",
-       "home": false,
-       "for": 29,
-       "against": 45,
-       "result": "L"
-      }
-     ],
-     "record_year": {
-      "W": 4,
-      "D": 1,
-      "L": 4
-     },
-     "points_for": 24.5,
-     "points_against": 35.2,
-     "change_year": 11.0
-    }
-   }
-  },
-  {
-   "id": "wr-ae86c24f-9489-4cfc-9678-a6c895fa87c4",
-   "date": "2027-10-08T07:15:00+00:00",
-   "league": "Men's Rugby World Cup",
-   "season": 2027,
-   "home": "Wales",
-   "away": "Tonga",
-   "neutral": true,
-   "p": [
-    0.8873,
-    0.0115,
-    0.1012
-   ],
-   "pred_score": [
-    39,
-    20
-   ],
-   "margin": 19.9,
-   "total": 59.0,
-   "bands": [
-    0.6321,
-    0.1487,
-    0.1065,
-    0.0115,
-    0.0578,
-    0.0276,
-    0.0158
-   ],
-   "h2h": {
-    "games": [],
-    "wins": 0,
-    "draws": 0,
-    "losses": 0,
-    "avg_margin": null
-   },
-   "market": null,
-   "teams": {
-    "home": {
-     "rating": 45.3,
-     "rank": 7,
-     "official_rank": 9,
-     "form": [
-      {
-       "date": "2026-11-28",
-       "opponent": "Japan",
-       "home": true,
-       "for": 40,
-       "against": 10,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-21",
-       "opponent": "Australia",
-       "home": true,
-       "for": 26,
-       "against": 29,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "New Zealand",
-       "home": true,
-       "for": 35,
-       "against": 28,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-07",
-       "opponent": "Japan",
-       "home": true,
-       "for": 28,
-       "against": 21,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-18",
-       "opponent": "South Africa",
-       "home": false,
-       "for": 0,
-       "against": 43,
-       "result": "L"
-      }
-     ],
-     "record_year": {
-      "W": 5,
-      "D": 0,
-      "L": 7
-     },
-     "points_for": 26.0,
-     "points_against": 26.0,
-     "change_year": 21.3
-    },
-    "away": {
-     "rating": 13.2,
-     "rank": 18,
-     "official_rank": 18,
-     "form": [
-      {
-       "date": "2026-11-21",
-       "opponent": "Hong Kong China",
-       "home": false,
-       "for": 55,
-       "against": 19,
-       "result": "W"
-      },
-      {
-       "date": "2026-11-14",
-       "opponent": "Georgia",
-       "home": false,
-       "for": 31,
-       "against": 55,
-       "result": "L"
-      },
-      {
-       "date": "2026-11-06",
-       "opponent": "Romania",
-       "home": false,
-       "for": 43,
-       "against": 38,
-       "result": "W"
-      },
-      {
-       "date": "2026-07-18",
-       "opponent": "Portugal",
-       "home": true,
-       "for": 28,
-       "against": 32,
-       "result": "L"
-      },
-      {
-       "date": "2026-07-11",
-       "opponent": "Spain",
-       "home": true,
-       "for": 19,
-       "against": 32,
-       "result": "L"
-      }
-     ],
-     "record_year": {
-      "W": 3,
-      "D": 0,
-      "L": 3
-     },
-     "points_for": 28.1,
-     "points_against": 37.6,
-     "change_year": 5.4
     }
    }
   }
@@ -28675,6 +28812,38 @@
      "points_now": 0,
      "expected_points": 0.2,
      "win": 0.0
+    }
+   ]
+  },
+  {
+   "league": "The Rugby Championship",
+   "season": 2027,
+   "games_left": 4,
+   "games_played": 0,
+   "table": [
+    {
+     "team": "New Zealand",
+     "points_now": 0,
+     "expected_points": 5.8,
+     "win": 0.422
+    },
+    {
+     "team": "Australia",
+     "points_now": 0,
+     "expected_points": 5.0,
+     "win": 0.3034
+    },
+    {
+     "team": "Argentina",
+     "points_now": 0,
+     "expected_points": 3.7,
+     "win": 0.1657
+    },
+    {
+     "team": "South Africa",
+     "points_now": 0,
+     "expected_points": 2.8,
+     "win": 0.1088
     }
    ]
   },
