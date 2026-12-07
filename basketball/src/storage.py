@@ -61,3 +61,16 @@ def put(bucket: str, path: str, data: bytes, content_type: str = "text/csv") -> 
 
 def get(bucket: str, path: str) -> bytes:
     return request("GET", f"/storage/v1/object/{bucket}/{urllib.parse.quote(path)}")
+
+
+def list_names(bucket: str, prefix: str = "") -> list[str]:
+    """Names of the files in a bucket folder (prefix like "snapshots/"), sorted, without the folder."""
+    folder = prefix.rstrip("/")
+    names: list[str] = []
+    while True:
+        body = json.dumps({"prefix": folder, "limit": 1000, "offset": len(names),
+                           "sortBy": {"column": "name", "order": "asc"}}).encode()
+        page = json.loads(request("POST", f"/storage/v1/object/list/{bucket}", body, "application/json"))
+        names += [item["name"] for item in page if item.get("id")]   # folders have no id
+        if len(page) < 1000:
+            return sorted(names)
