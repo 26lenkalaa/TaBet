@@ -12,6 +12,8 @@ A12 adds squad cost on the live D0 base (p0C, pEC); A13 adds squad cost on S2's 
 runs in its own handler, so a failure is stored as cost_error / s2c_error and the earlier candidates stand.
 A14 adds pED (secondary only): pE's stage plus the opponent's defensive XI from each source's predicted XI
 (tabet/defxi.py), on the live D0 base, same sources and averaging as pE; a failure is def_error.
+A15 adds pEN (secondary only): pE's stage plus min(f_xi_position, 0)^2 (tabet/lineup_nl.py), same sources and
+averaging as pE; a failure is nl_error.
 
 Inputs are the live run's own: the training rows and matches that `forecast()` used (kept in
 `forecast.LAST_CONTEXT`), and each live record's stored xG and XI features. Nothing is fetched again.
@@ -206,7 +208,26 @@ def build(records: list[dict], ctx: dict) -> list[dict]:
     add_cost(out, records, ctx)
     add_s2c(out, records, ctx, tr, log_s2, bases)
     add_def(out, records, ctx)
+    add_nl(out, records, ctx)
     return out
+
+
+def add_nl(out: list[dict], records: list[dict], ctx: dict) -> None:
+    """A15 (secondary): pEN, pE's stage plus f_xi_neg2 on each source's predicted XI, same averaging as pE;
+    added in place. A failure is stored as nl_error."""
+    try:
+        from . import lineup_nl
+        st = lineup_nl.fit(ctx["rows"])
+        for o, r in zip(out, records):
+            per = {src: lineup_nl.probs(r["components"], feats, st)[0] for src, feats in (r.get("xi_features") or {}).items()}
+            used = [s_ for s_ in r.get("pE_sources", []) if s_ in per]
+            if used:
+                o["candidates"]["pEN"] = {k: float(np.mean([per[s_][k] for s_ in used])) for k in ("p_home", "p_draw", "p_away")}
+            o["candidates"].update({f"{k}N": v for k, v in per.items()})
+            o["nl"] = {"stage2": st}
+    except Exception as e:  # noqa: BLE001
+        for o in out:
+            o["nl_error"] = f"{type(e).__name__}: {e}"[:300]
 
 
 def add_def(out: list[dict], records: list[dict], ctx: dict) -> None:

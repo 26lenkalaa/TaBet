@@ -66,6 +66,7 @@ jobs:
           key: tabet-data-${{ github.run_id }}
           restore-keys: tabet-data-
       - name: Run
+        id: run
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}   # amendment A7: benchmark odds at each record's cutoff
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}   # A8 item 6: raw odds go to a private bucket
@@ -135,6 +136,11 @@ jobs:
           if [ -n "$missed" ]; then reason="Fixture(s) $missed passed their logging window without a record."; fi
           if [ "$open_now" = "true" ] && [ -n "$gap_h" ] && [ "$gap_h" -ge 3 ]; then
             reason="$reason No successful run for ${gap_h} h before this one while a logging window is open; check the external trigger."
+          fi
+          # a failed run while a fixture's window is open loses records: say so at once, not after 3 h
+          primary_open=$(jq -r '(.primary_open_now // []) | join(", ")' heartbeat.json)
+          if [ "${{ steps.run.outcome }}" = "failure" ] && { [ "$open_now" = "true" ] || [ -n "$primary_open" ]; }; then
+            reason="$reason The logging run failed while a window is open (fixtures without a 24 h record: ${primary_open:-none}); see the Run step's log."
           fi
           # amendment A6 monitoring (benchmark data; never affects forecasts)
           if [ "$(jq -r '.results_behind // false' heartbeat.json)" = "true" ]; then

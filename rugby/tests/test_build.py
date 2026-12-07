@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 from test_model import simulate
+from model import Model, Params
 
 
 class Build(unittest.TestCase):
@@ -128,3 +129,96 @@ class Nations(unittest.TestCase):
             self.assertTrue(build.is_nation(n), n)
         for n in ("Barbarians", "French Barbarians", "Maori All Blacks", "Argentina B", "Australia B", "New Zealand A", "Munster", "Italy XV"):
             self.assertFalse(build.is_nation(n), n)
+
+
+class Sources(unittest.TestCase):
+    def test_world_rugby_used_when_healthy_else_api_rugby(self):
+        _, sim = __import__("test_model").simulate(n_years=3)
+        api = [dict(g, id=i, league="Test Cup", neutral=False, status="FT") for i, g in enumerate(sim)]
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "games.json").write_text(json.dumps({"games": api}))
+            self.assertTrue(build.load_source(d)[1].startswith("API-Rugby"))
+            (d / "worldrugby_games.json").write_text(json.dumps({"games": api[:10]}))      # too few: ignored
+            self.assertTrue(build.load_source(d)[1].startswith("API-Rugby"))
+            wr = [dict(g, id=f"wr-{i}") for i, g in enumerate(api)]
+            (d / "worldrugby_games.json").write_text(json.dumps({"games": wr}))
+            games, src = build.load_source(d)
+            self.assertEqual(src, "World Rugby")
+            self.assertTrue(str(games[0]["id"]).startswith("wr-"))
+
+    def test_official_rank_attached(self):
+        _, sim = __import__("test_model").simulate(n_years=2)
+        games = [dict(g, id=i, league="Test Cup", neutral=False, status="FT") for i, g in enumerate(sim)]
+        out = build.build(games, {}, now=datetime(2030, 1, 1, tzinfo=timezone.utc), source="World Rugby", official={"T0": {"position": 1, "points": 92.5}})
+        t0 = next(t for t in out["teams"] if t["team"] == "T0")
+        self.assertEqual((t0["official_rank"], t0["official_points"], out["source"], out["has_official"]), (1, 92.5, "World Rugby", True))
+
+
+class Anchoring(unittest.TestCase):
+    """Two regional "islands" that never meet: the anchor must keep the strong island on top."""
+    def islands(self):
+        import random
+        rnd = random.Random(3)
+        strong, weak = ["S1", "S2", "S3", "S4"], ["W1", "W2", "W3", "W4"]
+        games, gid = [], 0
+        for y in (2022, 2023, 2024, 2025):
+            for d in range(1, 29):
+                for pool in (strong, weak):
+                    h, a = rnd.sample(pool, 2)
+                    m = round(rnd.gauss(4 + (8 if h.endswith("1") else 0) - (8 if a.endswith("1") else 0), 12))
+                    hs = max(0, 25 + m // 2)
+                    games.append({"id": gid, "date": f"{y}-{(d % 12) + 1:02d}-{d:02d}T15:00:00+00:00", "home": h, "away": a,
+                                  "home_score": hs, "away_score": max(0, hs - m), "neutral": False, "league": "L", "status": "FT"}); gid += 1
+        games.sort(key=lambda g: g["date"])
+        current = {**{t: 85.0 for t in strong}, **{t: 45.0 for t in weak}}
+        return games, current
+
+    def test_without_an_anchor_the_islands_look_alike(self):
+        games, _ = self.islands()
+        m = Model(Params(k=0.1))
+        for g in games:
+            m.update(g["home"], g["away"], g["home_score"], g["away_score"], False, g["date"])
+        self.assertLess(abs(m.r("S1") - m.r("W1")), 10)   # the problem: the best weak side looks as good as the best strong one
+
+    def test_anchor_separates_the_islands(self):
+        games, current = self.islands()
+        anchors = build.Anchors(current, {})
+        m = Model(Params(k=0.06, beta=2.0, pull=0.1)); m.anchor_points = anchors
+        for g in games:
+            m.update(g["home"], g["away"], g["home_score"], g["away_score"], False, g["date"])
+        self.assertGreater(m.r("S4") - m.r("W1"), 50)
+        p = m.forecast("S4", "W1", neutral=True)["p"]
+        self.assertGreater(p[0], 0.99)
+
+    def test_snapshots_are_used_before_today(self):
+        a = build.Anchors({"X": 80.0}, {"2023-01-01": {"rankings": [{"team": "X", "points": 70.0}]}})
+        self.assertEqual(a("X", "2023-06-01T15:00:00"), 70.0)
+        self.assertEqual(a("X", None), 80.0)
+        self.assertTrue(a.honest())
+        a("X", "2022-06-01T15:00:00")           # before the first snapshot: falls back to today's, not honest
+        self.assertFalse(a.honest())
+
+    def test_fast_replay_matches_the_model(self):
+        games, current = self.islands()
+        anchors = build.Anchors(current, {})
+        p = Params(k=0.06, beta=2.0, pull=0.1, sigma=14.0, home=3.0, cap=80.0, new_season=1.0)
+        fast = build.replay_scores(games, p, anchors)
+        out = build.build(games, {}, params=p, now=datetime(2030, 1, 1, tzinfo=timezone.utc), anchors=anchors)
+        n = sum(len(v) for v in fast.values())
+        self.assertEqual(n, out["summary"]["scored"])
+        self.assertAlmostEqual(sum(r[0] for v in fast.values() for r in v) / n, out["summary"]["log_loss"], places=3)
+
+    def test_tuning_prefers_the_anchor_when_it_helps(self):
+        games, current = self.islands()
+        cross = {"id": 99999, "date": "2025-12-20T15:00:00+00:00", "home": "S4", "away": "W1", "home_score": 60, "away_score": 3,
+                 "neutral": True, "league": "L", "status": "FT"}
+        p, t = build.tune(games + [cross], build.Anchors(current, {}))
+        self.assertTrue(t["tuned_on"] and t["tested_on"])
+        self.assertIn("test_without_anchor", t)
+
+    def test_renamed_team_is_one_team(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "worldrugby_rankings.json").write_text(json.dumps({"rankings": [{"team": "Hong Kong China", "id": "725", "points": 60.0}]}))
+            self.assertEqual(build.current_names(d), {"725": "Hong Kong China"})

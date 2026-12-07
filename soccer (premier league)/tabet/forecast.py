@@ -46,7 +46,8 @@ def upcoming_fixtures(season: str = LIVE_SEASON, refresh: bool = True) -> pd.Dat
     boot = json.loads((d / "bootstrap.json").read_text())
     tid = {t["id"]: try_resolve_team(t["name"]) for t in boot["teams"]}
     fx = pd.DataFrame(json.loads((d / "fixtures.json").read_text()))
-    fx = fx[~fx["finished"].astype(bool) & fx["kickoff_time"].notna()]
+    # postponed fixtures have no kickoff time and, until rescheduled, no gameweek: not forecastable yet
+    fx = fx[~fx["finished"].astype(bool) & fx["kickoff_time"].notna() & fx["event"].notna()]
     out = pd.DataFrame({"fpl_fixture": fx["id"], "gameweek": fx["event"].astype(int),
                         "kickoff_utc": pd.to_datetime(fx["kickoff_time"], utc=True),
                         "home_id": fx["team_h"].map(tid), "away_id": fx["team_a"].map(tid)})

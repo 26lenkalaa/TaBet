@@ -191,6 +191,25 @@ amendment `results/prospective/log.jsonl` was empty.
   file updates about once a round, so on its own it can't give a market snapshot at our forecast time.
   The key was added as a repository secret the same day. The first A6 run (20:13 UTC) worked: the
   results file reached 100 matches and the first fixtures.csv copy was saved.
+- **2026-12-04: seven logger runs failed (10:00–12:30 UTC); Chelsea v Liverpool has no primary record.**
+  FPL marked Tottenham v Fulham (fixture 130, played 2026-12-03 20:00 UTC) finished at about 10:00, before
+  football-data published its result. The FPL loader stopped every run with "1 finished FPL fixtures not in
+  match table" until the result appeared; runs succeeded again from 13:00. The external trigger fired
+  throughout. Fixture 134 (Chelsea v Liverpool, kickoff 2026-12-05 12:30) missed its 24–26 h window
+  (10:30–12:30); its 26 h fallback record (logged 05:00) is scored under A4's rule. Not backfilled. Fix
+  (engineering only; no model, feature or rule change): a finished FPL fixture that kicked off within the
+  last 4 days and is not yet in the results file is skipped with a warning, so the run treats it as not yet
+  played, as the results-based stages already do. Older mismatches and the archive seasons still stop the
+  run (`tabet.fpl.RESULT_LAG`). The same 4-day allowance covers a just-corrected score (the results file is
+  kept), postponed fixtures without a gameweek are no longer forecast, and the alert now fires on the first
+  failed run while a fixture's 24 h window is open. Edge cases: `tests/test_logger_edge_cases.py`.
+- **2026-12-05: Man United v Coventry (fixture 137) kicked off at 16:35 UTC, not 15:00.** Its primary
+  (logged 2026-12-04 13:30) and fallback records are keyed to the 15:00 kickoff. FPL moved the kickoff on
+  match day, after the 24–26 h window for 16:35 had closed, so no record for the played kickoff was possible.
+  Under section 2 (moved kickoffs) the records are superseded and the fixture is not scored in the primary
+  test. Not backfilled; no rule changed. The heartbeat had reported it as missed, which opened alerts #146
+  and #148 although every run succeeded. Fix (reporting only): a fixture with a record under an earlier
+  kickoff is now listed as "kickoff moved after logging" in the job summary and no longer counts as missed.
 
 ## Amendment A3 (2026-11-05, before any record was logged)
 
@@ -844,3 +863,150 @@ test set shared by S2SH, SC, S2C and F8 (quota 4). No 2027-28 data exists, so no
   current player list; a placeholder for an unresolved name is left out of the block. pKD is added in
   `tabet/kickoff.py` (`add_pkd`), pED and the per-source `*D` candidates in `tabet/shadow.py` (`add_def`),
   each in its own handler (`def_error`). No backfill.
+
+## Amendment A15 (2026-12-01, written before any code for it exists and before any 2026-27 value of the candidate is computed): a nonlinear penalty for a much weaker XI (LM2-C1)
+
+Source: `docs/MARKET_GAP_RESEARCH.md` §4. The market gap is concentrated in matches with heavy lineup
+disruption, where the lineup stage barely moves the forecast. Six lineup-disruption features were added one at a
+time to V2x on PL 2022-26. Those seasons are already spent, so this was development only (ledger family MG).
+Only C1 improved in both periods: dev 2022-24 −0.0023 [−0.0043, −0.0004], 2024-26 −0.0012 [−0.0040, +0.0017].
+Its gain sat in the most-weakened-XI quartile (about −0.008 in both). No unspent historical PL season with
+lineups exists, and SEALED2 has no XIs, so the test is prospective. **Nothing about the live record, A10–A14 or
+their decisions changes.**
+
+### Feature (fixed now)
+
+- `f_xi_neg2` = min(`f_xi_position`, 0)², for the scoring team. `f_xi_position` is the existing XI-strength term:
+  log of the XI's summed attacking rating over the usual XI's. The new term is zero when the XI is at least as
+  strong as usual and grows quadratically as it weakens. It adds an extra penalty that the linear term cannot
+  give.
+- It is computed from the same `f_xi_position` the live record already stores, so it needs no new data.
+
+### Logged candidates (from the first record after the code is merged; no backfill)
+
+- **pKN** (in `kickoff.jsonl`): pK's stage (V2x: adjusted xG + XI features, L2 = 100, on the live D0 base) plus
+  `f_xi_neg2`, refitted at each run on the same training rows, with the confirmed XIs.
+- **pEN** (in `shadow.jsonl`, secondary): pE's stage plus `f_xi_neg2` from each source's predicted XI, with the
+  same sources and averaging as pE. Per-source candidates are stored as `<source>N`.
+- Each is computed after the earlier candidates in its own error handler. A failure is stored as `nl_error`, and
+  pK, pKD and every shadow candidate stand. Each record stores the stage coefficients. Kickoff records also store
+  the training-row 25th percentile of `f_xi_position`, for the subgroup below.
+
+### Decision
+
+- **Primary: pKN − pK**, log-loss, one kickoff record per fixture, 14-day calendar blocks, 2,000 resamples,
+  seed 0, from the first record with pKN through the end of 2027-28. The end of 2026-27 is reported
+  descriptively only.
+- **Rule** (A12/A14's thresholds): **adopt** if the mean is ≤ −0.0005 and the upper bound is below 0. **Reject**
+  if not adopted and the lower bound is above −0.0015. **Otherwise extend once** through 2028-29 and apply the
+  same two rules. If still neither, C1 is not adopted.
+- **Coverage, reported:** as in A14.
+- **Power, stated in advance:** the development per-match SD of C1 − V2x is about 0.028. About 700 kickoff
+  records give an SE of about 0.001, enough to see the development-sized gain (about 0.002), not 0.0005.
+- **Adopt** means `f_xi_neg2` joins the lineup stage (pE and V2x) from the next season, on whichever base A10
+  and A13 have chosen, through an amendment written before that season.
+- **Secondary, never decisive:**
+  - pEN − pE (24-hour shadow);
+  - pKN − pK where either team's `f_xi_position` is below the stored training 25th percentile;
+  - the first 10 matches of each season.
+- **Ledger:** family C1. Development: E0 2022-23 → 2025-26 (family MG, already recorded). Test: the 2026-27
+  records are part of the live test (family `live`). 2027-28 and the possible 2028-29 extension join the closed
+  prospective test set, now shared by S2SH, SC, S2C, F8 and C1, with quota 5. They all score different
+  candidates in the same prospective records. No 2027-28 data exists, so no decision is affected.
+
+## Amendment A16 (2026-12-01, written before any code for it exists and before any 2026-27 non-PL data is analysed; primary set fixed 2026-12-04 before the first record): S2 under the xG stage in eleven other divisions (multi-league shadow)
+
+A10 asks whether the full model built on S2 is at least as good as the live model built on D0. The
+Premier League gives about 640 fixtures by the end of 2027-28, an SE of about 0.0045. S2's results-only edge
+is already confirmed twice (TS on 13 leagues, S2PL on the PL), so the open question is whether it survives
+the xG stage. football-data's 2026-27 files now carry team xG (`HxG`/`AxG`) for most divisions, so that
+question can be logged live outside the PL, on many more matches. **Nothing about the live record, A10–A15 or
+their decisions changes.** A16 is evidence reported beside A10. It is not Premier League evidence (brief §6.1)
+and cannot trigger an adoption on its own.
+
+### Divisions (fixed now)
+
+E1, E2, E3, SC0, D1, I1, SP1, F1, N1, B1, P1: the eleven football-data divisions that:
+- appear in football-data's `fixtures.csv`;
+- carry `HxG`/`AxG` in their 2026-27 file (checked from file headers only on 2026-12-01; no rows read);
+- have no cell reserved in `docs/data_ledger.csv`.
+
+**Primary set (decided 2026-12-04, before the first record): E1, E2, E3, SC0, N1, B1, P1.** Building the code
+showed that D1, I1, SP1 and F1 have 2026-27 marked *used* in the ledger: family B's pooling study trained on their
+first 2026-27 matches. A16 only scores matches played after its first record, which no earlier study could have
+seen, but the ledger works by season and is not bent here. These four are logged and reported as a **secondary**
+set (each record carries `primary_set`) and never enter the primary contrast.
+
+D2, I2, SP2, F2, T1 and G1 also carry xG but are left out: their 2020-21 → 2025-26 cells are still reserved
+under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
+
+### Models (one goal model throughout: Poisson with the Dixon-Coles ρ; each division's ratings fitted on its own matches only)
+
+- **D0:** the live Dixon-Coles settings, refitted at each run on all earlier matches of the division
+  (football-data history from 2015-16 plus the 2026-27 file).
+- **S2:** `tabet/dynamic.py` with A10's settings. Static parameters are fitted once per division, at the first
+  A16 record, on all earlier matches of that division, and cached. The filter then runs to each cutoff.
+- **xG stage:** opponent-adjusted xG strength per division (`tabet.xg_strength`, half-life 90 days) from the
+  division's 2026-27 team xG. Stage 2 is the live p0's: Poisson on [att, −def of the opponent], standardised,
+  L2 = 1. It is **pooled over the eleven divisions**, refitted at each run on all 2026-27 matches completed
+  before the cutoff. Each training row's offset is the base model's walk-forward rate for that match.
+- **Candidates:**
+  - **m0** = D0 + xG stage (the analogue of p0);
+  - **m0S2** = S2 + xG stage (the analogue of p0S2);
+  - D0 and S2 alone.
+
+  There is no lineup stage, since no live lineup source covers these divisions.
+
+### What is logged
+
+- **Where:** a separate append-only file, `results/prospective/multileague.jsonl`. `log.jsonl`, `shadow.jsonl` and
+  `kickoff.jsonl` are never touched.
+- **When:** one record per fixture, at the first logger run that finds it in football-data's `fixtures.csv` with
+  kickoff between 2 and 48 hours ahead. It uses only results present in the division's file at that moment.
+  Each record stores:
+  - the fixture, the kickoff and the cutoff;
+  - `results_through` (the division file's last result date);
+  - all four candidates' probabilities and rates, the xG features, the stage-2 coefficients and S2's static parameters;
+  - `eligible` (with the reasons when not) and `primary_set`.
+  - the git commit.
+- **Data access:** A16 fetches `fixtures.csv` itself, at most hourly, and reads and keeps only its Div, Date,
+  Time and team columns (the odds archive is never read). Each division's 2026-27 file is downloaded at most
+  once every 6 hours. History comes from the private football-data cache (`tabet/fd_cache.py`). No odds are stored
+  or used.
+- **Isolation:** a separate step after the live, shadow and kickoff steps, inside its own error handler, with a
+  time limit of 300 seconds per run. A failure writes an error record and never opens a logger alert.
+
+### Eligibility and scoring
+
+- **Eligible:** both teams have at least 5 earlier matches in the division's data and at least 3 completed
+  2026-27 matches with xG, and the match is played within 3 days of the logged kickoff. Every exclusion is counted
+  and reported.
+- **Results:** from the division files (full-time score), scored after the period ends.
+
+### Decision (a single look)
+
+- **Primary: m0S2 − m0**, mean log-loss over all eligible records of the seven primary divisions, pooled. 14-day calendar blocks
+  shared by all divisions, 2,000 resamples, seed 0, 95% interval.
+- **Period:** from the first record through **2027-05-31**. 2027-03-31 is reported descriptively only.
+- **Power, stated in advance:** A10's per-fixture SD of about 0.115 is a conservative stand-in. About 1,600
+  eligible primary records by 2027-05-31 (seven divisions, winter breaks allowed for) give an SE of about 0.0029.
+  That is enough to rule out a harm as large as A10's +0.005 margin only if the paired SD is well below the stand-in.
+  Not enough to detect a gain of 0.001; an inconclusive result is a likely outcome and is reported as such.
+- **Rule:**
+  - **S2 not worse under the xG stage** if the upper bound is below +0.003;
+  - **S2 worse** if the lower bound is above 0;
+  - **inconclusive** otherwise.
+
+  "Not worse" is reported with the mean and interval and is not called a gain unless the upper bound is also
+  below 0.
+- **Use:** reported beside A10's PL result. Any proposal to change the PL base before A10 decides would need its
+  own amendment, written before the season it would apply to.
+- **Secondary, never decisive:**
+  - S2 − D0 (a live replication of TS and S2PL);
+  - each division, and the secondary set (D1, I1, SP1, F1) on its own and pooled with the primary set;
+  - English against continental divisions;
+  - records where both teams' latest match is in `results_through`;
+  - the first 56 days after A16's first record.
+- **Ledger:** family S2ML.
+  - Test: the seven primary divisions' 2026-27 records from the first record to 2027-05-31, reserved, quota 1.
+  - Training: each division's 2015-16 → 2025-26 history, and its 2026-27 matches before the first record.

@@ -369,13 +369,21 @@ def heartbeat(now: pd.Timestamp, fixtures: pd.DataFrame | None = None, logged: s
     have = {(f, k) for f, h, k in done}
     have_primary = {(f, k) for f, h, k in done if h == HORIZON_H}
     fx["any"] = [k in have for k in key]
+    # a kickoff moved after the fixture was logged (e.g. delayed on the day): the record stands under the old
+    # kickoff (superseded, protocol section 2); report it, but it is not a logger failure, so it never alerts
+    logged_ids = {f for f, h, k in done}
+    fx["moved"] = [(not a) and f in logged_ids for a, (f, k) in zip(fx["any"], key)]
     fx["primary"] = [k in have_primary for k in key]
     recent = (fx["kickoff_utc"] > now - pd.Timedelta(days=3)) & (fx["kickoff_utc"] >= A4_EFFECTIVE)
     pending = fx[~fx["any"] & (fx["closes"] > now)].sort_values("opens")
     out = {"now": now.isoformat(), "window_open_now": bool((pending["opens"] <= now).any()),
-           "missed": [int(i) for i in fx.loc[~fx["any"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
+           "missed": [int(i) for i in fx.loc[~fx["any"] & ~fx["moved"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
+           "moved_after_logging": [int(i) for i in fx.loc[fx["moved"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "fallback_only": [int(i) for i in fx.loc[fx["any"] & ~fx["primary"] & (fx["closes"] <= now) & recent, "fpl_fixture"]],
            "next": None}
+    # fixtures inside their 24-26 h window right now with no primary record yet (a failing run here costs records)
+    in_primary = (fx["primary_opens"] <= now) & (fx["closes"] > now) & ~fx["primary"]
+    out["primary_open_now"] = [int(i) for i in fx.loc[in_primary, "fpl_fixture"]]
     if len(pending):
         n = pending.iloc[0]
         out["next"] = {"fpl_fixture": int(n["fpl_fixture"]), "match": f"{n['home_id']} v {n['away_id']}",
@@ -399,6 +407,9 @@ def heartbeat_markdown(hb: dict, last_record: str | None) -> str:
         lines.append("- Next fixture to log: none scheduled")
     if hb.get("fallback_only"):
         lines.append(f"- Fallback record only (primary window passed): FPL fixtures {hb['fallback_only']}")
+    if hb.get("moved_after_logging"):
+        lines.append(f"- Kickoff moved after logging (old record superseded, not a miss): FPL fixtures "
+                     f"{hb['moved_after_logging']}")
     if hb["missed"]:
         lines.append(f"- **Missed (window closed, no record): FPL fixtures {hb['missed']}**")
     return "\n".join(lines) + "\n"

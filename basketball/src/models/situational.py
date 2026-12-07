@@ -13,7 +13,7 @@ season are fitted on the seasons before it, so a prediction never uses that
 game's result or any later one. The first season has no earlier seasons, so its
 predictions are plain v2.
 
-Injuries ("key players out") are not included: there is no injury data in the project yet.
+Injuries ("key players out") are not included here; v4 (availability.py) adds them on top of this model.
 """
 
 from __future__ import annotations

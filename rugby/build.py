@@ -22,7 +22,9 @@ import statistics
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from model import Model, Params, brier, log_loss, ncdf, result_index
+import itertools
+
+from model import Model, Params, brier, log_loss, ncdf, outcome_probs, result_index
 
 HERE = Path(__file__).resolve().parent
 DRAW_IF_TWO_WAY = 0.02
@@ -42,12 +44,157 @@ def is_nation(name: str) -> bool:
     return not low.endswith((" a", " b", " xv", " u20", " u18", " 7s", " sevens"))
 
 
-def load_games(data: Path) -> list[dict]:
+def _read_games(path: Path) -> list[dict]:
     try:
-        games = json.loads((data / "games.json").read_text()).get("games", [])
+        games = json.loads(path.read_text()).get("games", [])
     except (OSError, ValueError):
         return []
     return [g for g in games if is_nation(g.get("home")) and is_nation(g.get("away"))]
+
+
+MIN_WR_RESULTS = 100   # below this, World Rugby's file is treated as missing or broken
+
+
+def current_names(data: Path) -> dict:
+    """World Rugby team id -> the name in its latest rankings, so a renamed side ("Hong Kong" and
+    "Hong Kong China") stays one team."""
+    try:
+        rows = json.loads((data / "worldrugby_rankings.json").read_text()).get("rankings", [])
+    except (OSError, ValueError):
+        return {}
+    return {str(r["id"]): r["team"] for r in rows if r.get("id") is not None and r.get("team")}
+
+
+def load_source(data: Path) -> tuple[list[dict], str]:
+    """World Rugby's results and fixtures (worldrugby.py) when they're there and look healthy,
+    otherwise API-Rugby's (fetch.py: free plan, 2022 to 2024)."""
+    wr = _read_games(data / "worldrugby_games.json")
+    names = current_names(data)
+    for g in wr:
+        g["home"] = names.get(str(g.get("home_wr_id")), g["home"])
+        g["away"] = names.get(str(g.get("away_wr_id")), g["away"])
+    if sum(1 for g in wr if g.get("home_score") is not None) >= MIN_WR_RESULTS:
+        return wr, "World Rugby"
+    return _read_games(data / "games.json"), "API-Rugby (free plan, 2022 to 2024)"
+
+
+def load_games(data: Path) -> list[dict]:
+    return load_source(data)[0]
+
+
+class Anchors:
+    """World Rugby ranking points for a team on a date: from the latest 1 January snapshot before
+    that date when there is one, else from today's rankings (which know later results, so a
+    backtest anchored to them is optimistic; `honest` says which was used)."""
+
+    def __init__(self, current: dict, snapshots: dict):
+        self.current = current                                   # team -> points today
+        self.snaps = sorted((d, {r["team"]: r["points"] for r in s.get("rankings", []) if isinstance(r.get("points"), (int, float))})
+                            for d, s in snapshots.items())
+        self.used_current_for_past = 0
+
+    def __call__(self, team: str, date: str | None):
+        if date:
+            best = None
+            for d, table in self.snaps:
+                if d <= date[:10]:
+                    best = table
+            if best is not None and team in best:
+                return best[team]
+            self.used_current_for_past += 1
+        return self.current.get(team)
+
+    def honest(self) -> bool:
+        return bool(self.snaps) and self.used_current_for_past == 0
+
+
+def load_anchors(data: Path, names: dict | None = None) -> Anchors | None:
+    try:
+        cur = json.loads((data / "worldrugby_rankings.json").read_text()).get("rankings", [])
+    except (OSError, ValueError):
+        return None
+    try:
+        snaps = json.loads((data / "worldrugby_rankings_history.json").read_text()).get("snapshots", {})
+    except (OSError, ValueError):
+        snaps = {}
+    names = names or {}
+    def fix(rows):   # same team names as the games
+        return [dict(r, team=names.get(str(r.get("id")), r["team"])) for r in rows]
+    snaps = {d: dict(s, rankings=fix(s.get("rankings", []))) for d, s in snaps.items()}
+    current = {r["team"]: r["points"] for r in fix(cur) if isinstance(r.get("points"), (int, float))}
+    return Anchors(current, snaps) if current else None
+
+
+GRID = {"beta": [0.0, 1.2, 1.6, 2.0, 2.4], "k": [0.03, 0.06, 0.1, 0.2, 0.3], "pull": [0.0, 0.05, 0.1, 0.2, 0.3],
+        "sigma": [12.0, 14.0, 16.0, 18.0, 22.0]}
+
+
+def replay_scores(games: list[dict], p: Params, anchors) -> dict:
+    """The walk-forward backtest for one set of settings, fast: year -> [(log-loss, winner right, margin error)].
+    The same maths as Model.forecast/update (a test checks they agree)."""
+    m = Model(p); m.anchor_points = anchors
+    played: dict = {}
+    out: dict = {}
+    for g in games:
+        h, a, d = g["home"], g["away"], g["date"]
+        margin = m.expected_margin(h, a, g.get("neutral", False), d)
+        hs, as_ = g["home_score"], g["away_score"]
+        if played.get(h, 0) >= 3 and played.get(a, 0) >= 3:
+            pr = outcome_probs(margin, p.sigma)
+            i = result_index(hs, as_)
+            out.setdefault(d[:4], []).append((log_loss(pr, i), max(range(3), key=lambda q: pr[q]) == i, abs((hs - as_) - margin)))
+        real = max(-p.cap, min(p.cap, hs - as_))
+        sur = real - margin
+        keep = 1.0 - p.pull
+        m.rating[h] = keep * m.rating.get(h, 0.0) + p.k * sur
+        m.rating[a] = keep * m.rating.get(a, 0.0) - p.k * sur
+        played[h] = played.get(h, 0) + 1; played[a] = played.get(a, 0) + 1
+    return out
+
+
+def summarise(rows: list) -> dict | None:
+    if not rows:
+        return None
+    n = len(rows)
+    return {"games": n, "log_loss": round(sum(r[0] for r in rows) / n, 4), "winner_right": round(sum(r[1] for r in rows) / n, 3),
+            "margin_error": round(sum(r[2] for r in rows) / n, 1)}
+
+
+def tune(games: list[dict], anchors) -> tuple[Params, dict]:
+    """Choose the settings on every year but the last two (lowest log-loss), then report how they do on
+    those last two, which the choice never saw. Without anchors, only the no-anchor settings are tried."""
+    done = sorted((g for g in games if g.get("home_score") is not None and g.get("date")), key=lambda g: (g["date"], str(g["id"])))
+    years = sorted({g["date"][:4] for g in done})
+    if len(years) < 3:
+        return Params(), {}
+    tune_years, test_years = years[:-2], years[-2:]
+    best = None
+    for beta, k, pull, sigma in itertools.product(*GRID.values()):
+        if (beta == 0.0 and pull) or (beta and anchors is None):
+            continue
+        p = Params(beta=beta, k=k, pull=pull, sigma=sigma, home=3.0, cap=80.0, new_season=1.0)
+        res = replay_scores(done, p, anchors)
+        tr = summarise([r for y in tune_years for r in res.get(y, [])])
+        if tr and (best is None or tr["log_loss"] < best[1]["log_loss"]):
+            best = (p, tr, summarise([r for y in test_years for r in res.get(y, [])]))
+    if best is None:
+        return Params(), {}
+    p, tr, te = best
+    plain = min((Params(beta=0.0, k=k, sigma=sg, home=3.0, cap=80.0, new_season=1.0) for k in GRID["k"] for sg in GRID["sigma"]),
+                key=lambda q: summarise([r for y in tune_years for r in replay_scores(done, q, None).get(y, [])])["log_loss"])
+    pres = replay_scores(done, plain, None)
+    return p, {"tuned_on": f"{tune_years[0]}–{tune_years[-1]}", "tested_on": f"{test_years[0]}–{test_years[-1]}",
+               "tune": tr, "test": te, "test_without_anchor": summarise([r for y in test_years for r in pres.get(y, [])]),
+               "honest": bool(anchors and anchors.honest()) if p.beta else True}
+
+
+def load_official(data: Path) -> dict:
+    """World Rugby's official men's rankings by team name, if worldrugby.py has read them."""
+    try:
+        rows = json.loads((data / "worldrugby_rankings.json").read_text()).get("rankings", [])
+    except (OSError, ValueError):
+        return {}
+    return {r["team"]: {"position": r.get("position"), "points": r.get("points")} for r in rows if r.get("team")}
 
 
 def load_odds(data: Path) -> dict:
@@ -155,10 +302,12 @@ def tournament(group: list[dict], finished: list[dict], model: Model, sims: int 
     return sorted(rows, key=lambda r: (-r["win"], -r["expected_points"]))
 
 
-def build(games: list[dict], odds: dict, params: Params | None = None, now: datetime | None = None) -> dict:
+def build(games: list[dict], odds: dict, params: Params | None = None, now: datetime | None = None,
+          source: str = "API-Rugby", official: dict | None = None, anchors=None, tuning: dict | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     model = Model(params or Params())
+    model.anchor_points = anchors
     done = sorted((g for g in games if g.get("home_score") is not None and g.get("away_score") is not None and g.get("date")),
                   key=lambda g: (g["date"], g["id"]))
     upcoming = sorted((g for g in games if g.get("home_score") is None and g.get("date") and g["date"] >= stamp
@@ -191,7 +340,7 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
         played.append(rec)
         model.update(g["home"], g["away"], hs, as_, g.get("neutral", False), g["date"])
         for t in (g["home"], g["away"]):
-            history.setdefault(t, []).append((g["date"], model.r(t)))
+            history.setdefault(t, []).append((g["date"], model.r(t, g["date"])))
 
     def h2h(a: str, b: str) -> dict:
         meet = [x for x in done if {x["home"], x["away"]} == {a, b}][-5:][::-1]
@@ -220,7 +369,8 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
     last_date = done[-1]["date"] if done else stamp
     year_ago = (datetime.fromisoformat(last_date.replace("Z", "+00:00")) - timedelta(days=365)).isoformat()
     teams = []
-    for t, r in model.rating.items():
+    for t in model.rating:
+        r = model.r(t)   # the full rating: official anchor (today's) plus the adjustment
         games_t = [x for x in done if t in (x["home"], x["away"])]
         if len(games_t) < 5:
             continue
@@ -236,11 +386,15 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
                       "points_against": round(sum(x["against"] for x in recent_rows) / len(recent_rows), 1),
                       "home_win": round(sum(x["result"] == "W" for x in homes) / len(homes), 3) if homes else None})
     teams.sort(key=lambda x: -x["rating"])
+    official = official or {}
     for k, x in enumerate(teams):
         x["rank"] = k + 1
+        o = official.get(x["team"])
+        x["official_rank"] = o["position"] if o else None
+        x["official_points"] = round(o["points"], 2) if o and isinstance(o.get("points"), (int, float)) else None
     rank = {x["team"]: x for x in teams}
     for g in ahead:
-        g["teams"] = {side: ({k: rank[g[side]][k] for k in ("rating", "rank", "form", "record_year", "points_for", "points_against", "change_year")}
+        g["teams"] = {side: ({k: rank[g[side]][k] for k in ("rating", "rank", "official_rank", "form", "record_year", "points_for", "points_against", "change_year")}
                              if g[side] in rank else None) for side in ("home", "away")}
 
     # ---- how reliable: calibration, by competition, by year, biggest misses ----
@@ -330,9 +484,9 @@ def build(games: list[dict], odds: dict, params: Params | None = None, now: date
     games_compact = [[g["date"][:10], g.get("league"), g["home"], g["away"], g["home_score"], g["away_score"]] for g in done]
 
     p = model.p
-    return {"as_of": stamp, "matchup": matchup, "games": games_compact, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season},
+    return {"as_of": stamp, "source": source, "tuning": tuning or {}, "has_official": bool(official), "matchup": matchup, "games": games_compact, "model": {"k": p.k, "home": p.home, "sigma": p.sigma, "cap": p.cap, "new_season": p.new_season, "beta": p.beta, "pull": p.pull},
             "summary": summary, "insights": insights, "upcoming": ahead[:60], "recent": played[-60:][::-1],
-            "teams": teams[:40], "ratings": [{"team": t["team"], "rating": t["rating"], "games": t["games"]} for t in teams[:30]],
+            "teams": teams, "ratings": [{"team": t["team"], "rating": t["rating"], "games": t["games"]} for t in teams[:30]],
             "reliability": reliability, "facts": facts, "tournaments": tournaments}
 
 
@@ -342,11 +496,22 @@ def main() -> int:
     ap.add_argument("--out", default=str(HERE.parent / "site" / "data" / "rugby.json"))
     a = ap.parse_args()
     data = Path(a.data)
-    out = build(load_games(data), load_odds(data))
+    games, source = load_source(data)
+    names = current_names(data)
+    anchors = load_anchors(data, names) if source == "World Rugby" else None
+    params, tuning = tune(games, anchors)
+    official = load_official(data)   # already under World Rugby's current names
+    out = build(games, load_odds(data), params=params, source=source, official=official, anchors=anchors, tuning=tuning)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     s = out["summary"]
-    print(f"{s['games']} finished games ({s['scored']} scored), {len(out['upcoming'])} upcoming -> {a.out}")
+    print(f"Source: {source}. {s['games']} finished games ({s['scored']} scored), {len(out['upcoming'])} upcoming -> {a.out}")
+    if tuning:
+        t = tuning
+        print(f"Settings tuned on {t['tuned_on']}: beta {params.beta}, k {params.k}, pull {params.pull}, sigma {params.sigma}. "
+              f"On {t['tested_on']} (unseen): winner right {t['test']['winner_right']:.0%}, log-loss {t['test']['log_loss']} "
+              f"(without the anchor: {t['test_without_anchor']['winner_right']:.0%}, {t['test_without_anchor']['log_loss']}). "
+              f"Anchored to {'the rankings at the time' if t['honest'] else 'today' + chr(39) + 's rankings (optimistic until the yearly snapshots arrive)'}.")
     if s["scored"]:
         print(f"log-loss {s['log_loss']}, winner right {s['winner_right']:.0%}, margin off by {s['margin_error']} points on average")
     return 0

@@ -8,6 +8,10 @@ home and away teams, scores, box-score columns and is_playoffs.
 Run it from the repo root:
 
     python basketball/src/clean.py
+    python basketball/src/clean.py --update   # raw folder has only some seasons: keep the others
+
+--update is for the daily site job, which downloads only the current season: the seasons it did not
+download are kept from the games.csv already in the repository.
 """
 
 from __future__ import annotations
@@ -20,6 +24,9 @@ import pandas as pd
 
 BASKETBALL_DIR = Path(__file__).resolve().parents[1]
 RAW_DIR = BASKETBALL_DIR / "data" / "raw"
+# fetch_games.py names its files games_<season>_<type>.csv. Other scripts keep files in the same folder
+# (schedule.csv, live_odds.csv, ...), so only these are read.
+RAW_PATTERN = "games_*.csv"
 PROCESSED_DIR = BASKETBALL_DIR / "data" / "processed"
 OUTPUT_FILE = PROCESSED_DIR / "games.csv"
 
@@ -45,10 +52,10 @@ KEPT_GAME_TYPES = ["regular", "play_in", "playoffs"]
 
 
 def load_raw(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Read every CSV in raw_dir into one table of team rows."""
-    files = sorted(Path(raw_dir).glob("*.csv"))
+    """Read every game log fetch_games.py saved in raw_dir into one table of team rows."""
+    files = sorted(Path(raw_dir).glob(RAW_PATTERN))
     if not files:
-        raise FileNotFoundError(f"No CSV files in {raw_dir}. Run fetch_games.py first.")
+        raise FileNotFoundError(f"No {RAW_PATTERN} files in {raw_dir}. Run fetch_games.py first.")
     frames = []
     for file in files:
         frame = pd.read_csv(file, dtype={"GAME_ID": str})
@@ -159,13 +166,41 @@ def season_summary(games: pd.DataFrame) -> pd.DataFrame:
     return counts.reindex(columns=[column for column in KEPT_GAME_TYPES if column in counts.columns])
 
 
+def keep_other_seasons(games: pd.DataFrame, previous: Path) -> pd.DataFrame:
+    """`games` plus the seasons of `previous` (an earlier games.csv) that `games` does not have.
+
+    A season in `games` replaces the earlier copy only if it still has every game that copy had. A download
+    that came back short (NBA.com cut it off, say) passes every other check, so here the earlier copy is
+    kept instead, with a warning, rather than losing games from the site until the next good run.
+    """
+    if not previous.exists():
+        return games
+    old = pd.read_csv(previous, dtype={"game_id": str, "date": str})[games.columns]
+    keep_old = []
+    for season, new_season in games.groupby("season"):
+        missing = set(old.loc[old["season"] == season, "game_id"]) - set(new_season["game_id"])
+        if missing:
+            print(f"Warning: the download for {season} is missing {len(missing)} game(s) already in "
+                  f"{previous.name} (e.g. {sorted(missing)[0]}), so the earlier copy of {season} is kept.",
+                  file=sys.stderr)
+            keep_old.append(season)
+    games = games[~games["season"].isin(keep_old)]
+    old = old[~old["season"].isin(set(games["season"]))]
+    combined = pd.concat([old, games], ignore_index=True)
+    return combined.sort_values(["date", "game_id"]).reset_index(drop=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Combine raw NBA team game logs into one row per game.")
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="folder with the raw CSVs")
     parser.add_argument("--output", type=Path, default=OUTPUT_FILE, help="where to write games.csv")
+    parser.add_argument("--update", action="store_true",
+                        help="keep the seasons already in --output that the raw folder does not have")
     args = parser.parse_args(argv)
 
     games, dropped = clean_games(load_raw(args.raw_dir))
+    if args.update:
+        games = keep_other_seasons(games, args.output)
     check_games(games)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

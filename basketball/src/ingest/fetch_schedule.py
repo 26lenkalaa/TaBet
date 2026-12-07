@@ -30,7 +30,7 @@ SCHEDULE_FILE = BASKETBALL_DIR / "data" / "raw" / "schedule.csv"
 KEPT_PREFIXES = {"002": "regular", "004": "playoffs", "005": "play_in"}
 NEEDED_COLUMNS = ["gameId", "gameStatus", "gameDateEst", "homeTeam_teamId", "homeTeam_teamTricode",
                   "awayTeam_teamId", "awayTeam_teamTricode"]
-COLUMNS = ["game_id", "date", "game_type", "home_team_id", "home", "away_team_id", "away", "played"]
+COLUMNS = ["game_id", "date", "game_type", "home_team_id", "home", "away_team_id", "away", "played", "tipoff"]
 
 
 def download(season: str | None = None) -> pd.DataFrame:
@@ -50,8 +50,24 @@ def download(season: str | None = None) -> pd.DataFrame:
     raise RuntimeError("unreachable")
 
 
+def tipoffs(raw: pd.DataFrame) -> pd.Series:
+    """Each game's tip-off in UTC ("2026-12-06T23:00:00Z"), or "" when it is not set yet.
+
+    NBA.com puts the time in the status text of a game still to play ("7:00 pm ET"); "TBD" or "PPD" there
+    means no time yet, whatever the timestamp says. Older layouts without the columns get no times.
+    """
+    if "gameDateTimeUTC" not in raw.columns:
+        return pd.Series("", index=raw.index)
+    when = pd.to_datetime(raw["gameDateTimeUTC"], format="mixed", utc=True, errors="coerce")
+    text = raw["gameStatusText"].fillna("").astype(str) if "gameStatusText" in raw.columns else pd.Series("", index=raw.index)
+    scheduled = pd.to_numeric(raw["gameStatus"], errors="coerce") == 1
+    unset = when.isna() | (scheduled & ~text.str.contains(r"\d:\d\d", regex=True))
+    return when.dt.strftime("%Y-%m-%dT%H:%M:%SZ").where(~unset, "")
+
+
 def parse_schedule(raw: pd.DataFrame) -> pd.DataFrame:
-    """NBA.com's schedule table -> one row per game: id, date, type, teams, and whether it was played.
+    """NBA.com's schedule table -> one row per game: id, date, type, teams, whether it was played, and its
+    tip-off time (UTC, blank when not set yet).
 
     Preseason and All-Star games are left out, and so are playoff slots whose teams are not known yet.
     """
@@ -71,6 +87,7 @@ def parse_schedule(raw: pd.DataFrame) -> pd.DataFrame:
         "away_team_id": pd.to_numeric(raw["awayTeam_teamId"], errors="coerce").fillna(0).astype("int64"),
         "away": raw["awayTeam_teamTricode"].fillna("").astype(str).str.strip(),
         "played": pd.to_numeric(raw["gameStatus"], errors="coerce") == 3,   # 1 scheduled, 2 in progress, 3 final
+        "tipoff": tipoffs(raw),
     })
     known = (schedule["game_type"].notna() & (schedule["home"] != "") & (schedule["away"] != "")
              & (schedule["home_team_id"] > 0) & (schedule["away_team_id"] > 0))

@@ -9,14 +9,16 @@ then the model and the market are scored on the same games:
 The market's win probability comes from the moneylines with the bookmaker's
 margin removed; its margin comes from the closing spread.
 
-It reads games and odds from the database and stores the model's predictions there.
+It reads games and odds from the database and stores the models' predictions there. The availability
+model (v4) also needs the player game logs from fetch_player_logs.py; without them it is left out.
 
-Run from the repo root, after clean.py, fetch_odds.py and db.py:
+Run from the repo root, after clean.py, fetch_odds.py and db.py (and fetch_player_logs.py for v4):
 
-    python3 basketball/src/backtest.py                      # Elo (v1) against the market
-    python3 basketball/src/backtest.py --model efficiency   # efficiency ratings (v2) against the market
-    python3 basketball/src/backtest.py --model situational  # v2 plus rest and travel (v3)
-    python3 basketball/src/backtest.py --compare            # every model and the market side by side
+    python3 basketball/src/backtest.py                       # every model and the market side by side
+    python3 basketball/src/backtest.py --model elo           # one model, season by season: Elo (v1),
+    python3 basketball/src/backtest.py --model efficiency    #   efficiency ratings (v2),
+    python3 basketball/src/backtest.py --model situational   #   v2 plus rest and travel (v3),
+    python3 basketball/src/backtest.py --model availability  #   v3 plus missing players (v4, the site's model)
 """
 
 from __future__ import annotations
@@ -32,17 +34,21 @@ BASKETBALL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASKETBALL_DIR))
 
 from src import db, market  # noqa: E402
-from src.models import elo, ratings, situational  # noqa: E402
+from src.ingest.fetch_games import RAW_DIR  # noqa: E402
+from src.models import availability, elo, ratings, situational  # noqa: E402
 
 SUMMARY_FILE = BASKETBALL_DIR / "data" / "processed" / "backtest_summary.csv"
 
 SITUATIONAL_VERSION = "sit-v3"
+AVAILABILITY_VERSION = "avail-v4"
 
-# name on the command line -> (version stored in the database, function that replays the games)
+# name on the command line -> (version stored in the database, function that replays the games).
+# availability's function also takes the player game logs (see build_table).
 MODELS = {
     "elo": (db.ELO_VERSION, elo.rate_games),
     "efficiency": (db.EFFICIENCY_VERSION, ratings.rate_games),
     "situational": (SITUATIONAL_VERSION, situational.rate_games),
+    "availability": (AVAILABILITY_VERSION, availability.rate_games),
 }
 
 WARMUP_SEASONS = 1   # every team starts at 1500, so the first season only teaches the ratings
@@ -70,13 +76,20 @@ def margin_error(predicted: pd.Series, actual: pd.Series) -> float:
     return float((predicted - actual).abs().mean())
 
 
-def build_table(games: pd.DataFrame, odds: pd.DataFrame, model: str = "elo") -> pd.DataFrame:
+def build_table(games: pd.DataFrame, odds: pd.DataFrame, model: str = "elo",
+                players: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per game with the model's and the market's predictions side by side.
 
     Model columns: home_win_prob, predicted_margin (made before each game).
     Market columns: market_home_win_prob, market_margin (empty where a game has no odds).
+    `players`: the player game logs (availability.load_players()), needed by the availability model only.
     """
-    rated, fitted = MODELS[model][1](games)
+    if model == "availability":
+        if players is None:
+            raise ValueError("The availability model needs the player game logs (fetch_player_logs.py).")
+        rated, fitted = MODELS[model][1](games, players)
+    else:
+        rated, fitted = MODELS[model][1](games)
     keep = ["game_id"] + [column for column in ODDS_COLUMNS if column in odds.columns]
     table = rated.merge(odds[keep].drop_duplicates("game_id"), on="game_id", how="left")
 
@@ -181,6 +194,13 @@ def describe_effects(fitted: situational.Situational) -> str:
     return "\n".join(lines)
 
 
+def describe_availability(fitted: availability.Availability) -> str:
+    """The missing-player effects the v4 model has learned."""
+    return (f"What {AVAILABILITY_VERSION} has learned: each point of a team's missing offense (Game Score above a "
+            f"bench player) is worth {fitted.effects['off_missing']:+.2f} points to it, and each point of its "
+            f"opponent's missing defense {fitted.effects['opp_def_missing']:+.2f}.")
+
+
 def describe_comparison(comparison: pd.DataFrame) -> str:
     titles = {"regular": "Regular season", "playoffs": "Playoffs (including play-in)"}
     blocks = []
@@ -193,10 +213,13 @@ def describe_comparison(comparison: pd.DataFrame) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Grade a model against the betting market.")
-    parser.add_argument("--model", choices=MODELS, default="elo", help="model to grade (default elo)")
-    parser.add_argument("--compare", action="store_true", help="grade every model and print them side by side")
+    parser = argparse.ArgumentParser(description="Grade the models against the betting market.")
+    parser.add_argument("--model", choices=MODELS,
+                        help="grade one model, season by season (default: every model side by side)")
+    parser.add_argument("--compare", action="store_true", help="every model side by side (the default)")
     parser.add_argument("--db", type=Path, default=db.DB_FILE, help="database file built by db.py")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR,
+                        help="folder with fetch_player_logs.py's files, for the availability model")
     parser.add_argument("--output", type=Path, help="where to write the summary")
     parser.add_argument("--warmup-seasons", type=int, default=WARMUP_SEASONS,
                         help=f"seasons replayed but not graded (default {WARMUP_SEASONS})")
@@ -210,13 +233,24 @@ def main(argv: list[str] | None = None) -> int:
     games = db.read_games(engine, possessions=True)
     odds = db.read_odds(engine)
 
-    names = list(MODELS) if args.compare else [args.model]
+    comparing = args.compare or args.model is None
+    names = list(MODELS) if comparing else [args.model]
+    players = None
+    if "availability" in names:
+        try:
+            players = availability.load_players(args.raw_dir)
+        except (FileNotFoundError, ValueError) as error:
+            if not comparing:
+                print(f"Error: {error}", file=sys.stderr)
+                return 1
+            print(f"Note: {AVAILABILITY_VERSION} left out. {error}\n", file=sys.stderr)
+            names.remove("availability")
     tables = {}
     for name in names:
-        tables[name] = build_table(games, odds, name)
+        tables[name] = build_table(games, odds, name, players)
         db.save_predictions(engine, tables[name], MODELS[name][0])
 
-    if args.compare:
+    if comparing:
         result = compare(tables, args.warmup_seasons)
         default_name = "backtest_comparison.csv"
     else:
@@ -236,15 +270,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Warm-up (replayed, not graded): {', '.join(warmup)}")
     print("Lower is better in every column. Brier and log loss grade the win probability;")
     print("margin_err is the average miss in points.\n")
-    if args.compare:
+    if comparing:
         print(describe_comparison(result))
-        print(f"\nVerdict: {verdict(result)}")
-        print(f"Verdict: {verdict(result, SITUATIONAL_VERSION, db.EFFICIENCY_VERSION)}")
+        steps = [("efficiency", "elo"), ("situational", "efficiency"), ("availability", "situational")]
+        print()
+        for new, old in steps:
+            if new in tables and old in tables:
+                print(f"Verdict: {verdict(result, MODELS[new][0], MODELS[old][0])}")
     else:
         print(f"Model: {MODELS[args.model][0]}\n")
         print(describe(result))
     if "situational" in tables:
         print("\n" + describe_effects(tables["situational"].attrs["fitted"]))
+    if "availability" in tables:
+        print("\n" + describe_availability(tables["availability"].attrs["fitted"]))
     print(f"\nSaved to {output}")
     return 0
 

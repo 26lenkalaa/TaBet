@@ -11,6 +11,7 @@
 <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=20261201">
 <link rel="stylesheet" href="sport.css?v=20261201">
+<link rel="stylesheet" href="nba-game.css?v=20261207">
 </head>
 <body>
 <div id="shell" data-sport="basketball" data-page="home"></div>
@@ -35,7 +36,7 @@
   </section>
   <details class="how">
     <summary>How to read the forecasts</summary>
-    <div><p><b>The model</b> rates each team’s offense, defense and pace per 100 possessions, then adjusts for back-to-backs, rest and travel. It gives a win chance, a predicted margin and a predicted score. Past forecasts are replayed using only games played before.</p><p><b>The market.</b> The closing moneyline with the bookmaker’s margin removed, or the closing spread when a game has no moneyline. It’s a comparison only and never feeds the model.</p><p><b>Brier score</b> measures how far a forecast was from what happened: lower is better.</p></div>
+    <div><p><b>The model</b> rates each team’s offense, defense and pace per 100 possessions, then adjusts for back-to-backs, rest and travel, and for players the NBA’s injury report lists as out (each worth what he usually adds, from his recent box scores). It gives a win chance, a predicted margin and a predicted score. Past forecasts are replayed using only games played before.</p><p><b>The market.</b> The closing moneyline with the bookmaker’s margin removed, or the closing spread when a game has no moneyline. It’s a comparison only and never feeds the model.</p><p><b>Brier score</b> measures how far a forecast was from what happened: lower is better.</p></div>
   </details>
   <p class="built" id="built"></p>
   <footer class="site-foot">
@@ -44,6 +45,8 @@
   </footer>
 </main>
 <script src="basketball.js?v=20261201"></script>
-<script src="us-sports.js?v=20261201"></script>
+<script src="nba-game.js?v=20261206"></script>
+<script src="nba-next.js?v=20261207"></script>
+<script src="us-sports.js?v=20261207"></script>
 </body>
 </html>

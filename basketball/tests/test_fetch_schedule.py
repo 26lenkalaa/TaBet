@@ -64,6 +64,15 @@ def test_a_game_listed_twice_is_kept_once(raw):
     assert fs.parse_schedule(pd.concat([raw, raw]))["game_id"].is_unique
 
 
+def test_tip_off_times_are_kept_in_utc_unless_not_set(raw):
+    raw.loc[raw["gameId"] == "0052600001", "gameStatusText"] = "TBD"
+    schedule = fs.parse_schedule(raw).set_index("game_id")
+    assert schedule.loc["0022600300", "tipoff"] == "2026-11-18T23:30:00Z"
+    assert schedule.loc["0022600250", "tipoff"] == "2026-11-16T23:30:00Z"     # played: the text says "Final"
+    assert schedule.loc["0052600001", "tipoff"] == ""
+    assert (fs.parse_schedule(raw.drop(columns=["gameDateTimeUTC"]))["tipoff"] == "").all()
+
+
 def test_a_changed_layout_is_reported_clearly(raw):
     with pytest.raises(ValueError, match="missing columns: homeTeam_teamTricode"):
         fs.parse_schedule(raw.drop(columns="homeTeam_teamTricode"))

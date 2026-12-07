@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=20261201">
+<link rel="stylesheet" href="site.css?v=20261130">
 <style>
 main.page { padding-top: 28px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 40px; }
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -208,7 +208,7 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
 <script src="common.js?v=20261130"></script>
 <script src="teams.js?v=20261116"></script>
 <script src="rugby-teams.js?v=20261130"></script>
-<script src="shell.js?v=20261202"></script>
+<script src="shell.js?v=20261201"></script>
 
 <main class="wrap page">
   <section id="picker" aria-labelledby="picker-title" hidden>
@@ -236,13 +236,13 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   <details class="how">
     <summary>How the rugby forecasts work</summary>
     <div>
-      <p><b>Team ratings in points.</b> Every national side has a rating: how many points better than an average international team in our data it is. After each test both ratings move towards the result, by about a third of the surprise, so a side that improves quickly is picked up within a few games. A single result counts for at most an 80-point margin, so a cricket score against a much weaker side doesn’t swamp everything else.</p>
-      <p><b>From ratings to chances.</b> The expected margin is the difference in ratings plus 3 points for playing at home (none at a World Cup, which is played at a neutral host). Real margins spread around that by about 22 points, which turns the expected margin into a chance of a home win, a draw (rare in rugby, under 2% of tests) and an away win.</p>
-      <p><b>How the settings were chosen.</b> The four settings above were tuned on the 2022 and 2023 tests, then checked on 2024, which they never saw: the model picked the winner of 75% of 2024 tests.</p>
+      <p><b>Team ratings in points.</b> Every national side has a rating in points, made of two parts. The first is an anchor from World Rugby’s official ranking points as they stood before each game. It puts all 114 ranked nations on one scale, which matters because most teams only play inside their own region: without it, a side that beats its neighbours by 50 would look as strong as one that runs New Zealand close. The second part is what results say on top, judged against what the model expected: losing narrowly to a much stronger side barely costs anything (and can even help), while thrashing a much weaker side earns very little. After every test that adjustment is also eased back towards the anchor, so a few results against weak opposition can’t lift a team ten places.</p>
+      <p><b>From ratings to chances.</b> The expected margin is the difference in ratings plus 3 points for playing at home (none at a World Cup, which is played at a neutral host). Real margins spread around that, which turns the expected margin into a chance of a home win, a draw (rare in rugby) and an away win.</p>
+      <p><b>How the settings are chosen.</b> Every day, the settings (how much the anchor counts, how fast results move a rating, how quickly it eases back, and the spread of margins) are re-chosen on all but the last two years of tests, then checked on those last two years, which the choice never saw. The track record above says how that check went.</p>
       <p><b>The predicted score.</b> Each side’s recent points for and against give the expected total, which is split around the expected margin.</p>
       <p><b>Scoring.</b> Every past game is replayed in date order: the forecast is made before the result is known, scored, and only then used to update the ratings. Games where a side had played fewer than three tests in our data aren’t scored.</p>
       <p><b>The market.</b> The last bookmaker odds read before kickoff, with the bookmakers’ margin removed, then the middle value across bookmakers. Odds are a benchmark only; they never go into the model. We only have odds from the day we started collecting them, so this comparison grows over time.</p>
-      <p><b>Data.</b> Men’s international tests from API-Rugby (api-sports.io). Our free plan covers 2022 to 2024, so the ratings stop at the last result of 2024 and there are no upcoming fixtures or odds yet; a paid plan would add both with no code changes. Games against invitational, second-string and club sides (the Barbarians, “A” and “B” teams) are left out. API-Rugby doesn’t provide line-ups, so the forecasts don’t use them.</p>
+      <p id="data-note"><b>Data.</b> Men’s international tests between ranked nations, read once a day. Games against invitational, second-string and club sides are left out.</p>
     </div>
   </details>
   <p class="built" id="built"></p>
@@ -303,14 +303,19 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
     var el = $("next"), g = cur();
     if (!g) { el.innerHTML = ""; return; }
     var h = R.team(g.home), a = R.team(g.away), cols = TM.barColours(h, a, true), p = g.p, gp = gap(g), n = [h.short, "a draw", a.short], note;
-    if (g.custom) note = "Ratings as they stood after the last result in our data, " + day(D.matchup.ratings_as_of) + ".";
+    if (g.custom) {
+      note = "Ratings as they stood after the last result in our data, " + day(D.matchup.ratings_as_of) + ".";
+      var few = [g.home, g.away].filter(function (t) { var x = D.matchup.teams[t]; return x && x.n < 8; });
+      if (few.length) note += " Limited data: " + few.map(function (t) { return R.team(t).short + " has " + D.matchup.teams[t].n + " tests"; }).join(" and ") + " in our data, so this leans mostly on World Rugby’s ranking.";
+    }
     else if (!g.market) note = "Betting odds appear here about a week before kickoff.";
     else if (gp.pts >= GAP) note = "We differ from the market here: we give " + n[gp.i] + " " + gp.pts + " points " + (gp.more ? "more" : "less") + ".";
     else note = "We agree with the market here, to within " + GAP + " points on every outcome.";
     note += " Expected margin: " + (g.margin >= 0 ? h.short : a.short) + " by " + Math.max(1, Math.round(Math.abs(g.margin))) + " points.";
     var nav = !g.custom && UP.length > 1;
     el.innerHTML = '<div class="kicker"><span class="dot" aria-hidden="true"></span><span class="px">' + (g.custom ? "YOUR MATCHUP" : pick === 0 ? "NEXT UP" : "COMING UP") + '</span><span class="sub">' + esc(g.custom ? (g.neutral ? "Neutral ground" : "At " + R.team(g.home).short) : (g.league || "International") + (g.neutral ? ", neutral venue" : "")) + "</span>" +
-        (nav ? '<span class="count" aria-live="polite">Test ' + (pick + 1) + " of " + UP.length + "</span>" : "") + "</div>" +
+        (nav ? '<span class="count" aria-live="polite">Test ' + (pick + 1) + " of " + UP.length + "</span>" : "") +
+        (g.custom && UP.length ? '<button class="btn back" type="button" style="margin-left:auto;min-height:36px;font-size:13px">Back to upcoming tests</button>' : "") + "</div>" +
       '<div class="pitch' + (nav ? " nav" : "") + '">' + PITCH +
         (nav ? '<button class="navbtn prev" type="button" aria-label="Previous test"' + (pick === 0 ? " disabled" : "") + '>◀</button><button class="navbtn next" type="button" aria-label="Next test"' + (pick === UP.length - 1 ? " disabled" : "") + ">▶</button>" : "") +
         '<div class="feat"><div class="row1"><h2 id="next-title">' + (g.custom ? esc(R.team(g.home).short + " v " + R.team(g.away).short) : esc(when(g.date, true)) + " UK time") + '</h2><span class="countdown">' + (g.custom ? "If they played today" : countdown(g.date)) + "</span></div>" +
@@ -320,7 +325,8 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
         '<div class="cmp"><div class="r"><span class="who">TaBet</span>' + bar(p, cols, "big") + '<span class="nums">' + trio(p) + "</span></div>" +
           (g.market ? '<div class="r"><span class="who">Market</span>' + bar(g.market.p, cols, "big mkt") + '<span class="nums">' + trio(g.market.p) + "</span></div>" : "") + "</div>" +
         '<p class="foot">' + esc(note) + "</p></div></div>";
-    var pb = el.querySelector(".navbtn.prev"), nb = el.querySelector(".navbtn.next");
+    var pb = el.querySelector(".navbtn.prev"), nb = el.querySelector(".navbtn.next"), bb = el.querySelector(".btn.back");
+    if (bb) bb.addEventListener("click", function () { choose(0, ".navbtn.next"); });
     if (pb) pb.addEventListener("click", function () { choose(pick - 1, ".navbtn.prev"); });
     if (nb) nb.addEventListener("click", function () { choose(pick + 1, ".navbtn.next"); });
   }
@@ -373,8 +379,8 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   function setupPicker() {
     var M = D.matchup;
     if (!M || !M.teams || Object.keys(M.teams).length < 2) return false;
-    var ranked = (D.teams || []).map(function (t) { return t.team; }).filter(function (t) { return M.teams[t]; });
-    var names = ranked.length >= 2 ? ranked : Object.keys(M.teams);
+    /* every nation with enough tests, strongest first */
+    var names = Object.keys(M.teams).sort(function (x, y) { return M.teams[y].r - M.teams[x].r; });
     var opts = names.map(function (t) { return '<option value="' + esc(t) + '">' + esc(R.team(t).short) + "</option>"; }).join("");
     $("p-home").innerHTML = opts; $("p-away").innerHTML = opts;
     $("p-home").value = names[0]; $("p-away").value = names[1];   /* open on the two strongest sides */
@@ -426,7 +432,8 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
       var id = function (x) { return x; }, sign = function (x) { return x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1); };
       var rec = function (r) { return r.W + "–" + r.D + "–" + r.L; };
       cmp = '<table class="vs"><thead><tr><th>' + badge(h, "sm") + "</th><th></th><th>" + badge(a, "sm") + "</th></tr></thead><tbody>" +
-        row("World rank (ours)", th.rank, ta.rank, false, function (x) { return "#" + x; }) +
+        row("Our ranking", th.rank, ta.rank, false, function (x) { return "#" + x; }) +
+        (th.official_rank && ta.official_rank ? row("World Rugby ranking", th.official_rank, ta.official_rank, false, function (x) { return "#" + x; }) : "") +
         row("Rating, points", th.rating, ta.rating, true, sign) +
         row("Change in a year", th.change_year == null ? -999 : th.change_year, ta.change_year == null ? -999 : ta.change_year, true, function (x) { return x === -999 ? "–" : sign(x); }) +
         row("Points scored a game", th.points_for, ta.points_for, true, id) +
@@ -453,6 +460,16 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   }
 
   /* ---------- how the model has done ---------- */
+  function tuningNote() {
+    var t = D && D.tuning;
+    if (!t || !t.test) return "";
+    var plain = t.test_without_anchor;
+    return '<p class="built" style="margin-top:12px">Settings chosen on the ' + esc(t.tuned_on) + " tests, then checked on the " + t.test.games + " tests of " + esc(t.tested_on) +
+      ", which the choice never saw: winner right in <b>" + r100(t.test.winner_right) + "%</b>, off on the margin by " + t.test.margin_error + " points" +
+      (plain ? " (without the World Rugby anchor: " + r100(plain.winner_right) + "%, " + plain.margin_error + " points)" : "") + "." +
+      (t.honest ? " Each game was anchored to the official rankings as they stood before it." :
+        " For now each game is anchored to today’s official rankings, which already reflect some of those results, so this check is a little optimistic until the yearly ranking snapshots are in.") + "</p>";
+  }
   function renderTiles(s) {
     var el = $("tiles");
     if (!s || !s.scored) { el.innerHTML = ""; return; }
@@ -462,8 +479,8 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
       '<div class="tile"><span class="k">We picked the winner</span><span class="v">' + r100(s.winner_right) + '<small>%</small></span><span class="s">The outcome we gave the biggest chance</span></div>' +
       '<div class="tile"><span class="k">Off on the winning margin</span><span class="v">' + s.margin_error + '<small> points</small></span><span class="s">On average; each side’s score is off by ' + s.score_error + "</span></div>" +
       '<div class="tile"><span class="k">Against the market</span>' + (vm.games ? '<span class="v">' + vm.closer + "<small> of " + vm.games + '</small></span><span class="s">Closer than the odds. Average score: ours ' + vm.ours.toFixed(3) + ", market " + vm.market.toFixed(3) + " (lower is better)</span>" :
-        '<span class="v"><small>Starting now</small></span><span class="s">We only have odds from the day we began collecting them, so this fills in test by test.</span>') + "</div>" +
-      "</div>";
+        '<span class="v"><small>No odds yet</small></span><span class="s">There’s no free source of rugby betting odds, so this stays empty until one is added.</span>') + "</div>" +
+      "</div>" + tuningNote();
   }
 
   /* ---------- tournaments: who wins it, from 10,000 simulations ---------- */
@@ -498,7 +515,9 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
   function renderComing() {
     var el = $("coming");
     if (!UP.length) {
-      el.innerHTML = head("COMING UP", "coming-title", "Upcoming tests") + '<div class="empty">Our free data plan covers results from 2022 to 2024, so there are no upcoming tests to forecast yet. Use the match predictor at the top to forecast any two nations from the latest ratings.</div>';
+      el.innerHTML = head("COMING UP", "coming-title", "Upcoming tests") + '<div class="empty">' + (D && D.source === "World Rugby"
+        ? "No upcoming men’s tests are in World Rugby’s fixture list yet. They appear here as soon as they’re published."
+        : "Our free data plan covers results from 2022 to 2024, so there are no upcoming tests to forecast yet.") + " Use the match predictor at the top to forecast any two nations from the latest ratings.</div>";
       return;
     }
     el.innerHTML = head("COMING UP", "coming-title", "Upcoming tests", "Bars: home win, draw, away win. Big gap: we differ from the market by " + GAP + "+ points.") +
@@ -533,13 +552,14 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
     if (!rows || !rows.length) { el.innerHTML = ""; return; }
     var top = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.rating); })) || 1;
     el.innerHTML = head("TEAMS", "ratings-title", "Our international rankings", "Rating: points better than an average international side, at a neutral ground") +
-      '<div class="card scroll"><table class="rt"><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" style="width:22%">Rating</th><th scope="col" class="n">Points</th><th scope="col" class="n">In a year</th><th scope="col">Form</th><th scope="col" class="n">Last 12 months</th><th scope="col" class="n">Scored</th><th scope="col" class="n">Conceded</th></tr></thead><tbody>' +
+      '<div class="card scroll"><table class="rt"><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" style="width:22%">Rating</th><th scope="col" class="n">Points</th>' + (D.has_official ? '<th scope="col" class="n">World Rugby</th>' : "") + '<th scope="col" class="n">In a year</th><th scope="col">Form</th><th scope="col" class="n">Last 12 months</th><th scope="col" class="n">Scored</th><th scope="col" class="n">Conceded</th></tr></thead><tbody>' +
       rows.slice(0, 25).map(function (r) {
         var t = R.team(r.team), w = Math.max(0, r.rating) / top * 100, c = r.change_year;
         var chg = c == null ? "–" : '<span class="chg ' + (c > 0.05 ? "up" : c < -0.05 ? "down" : "") + '">' + (c > 0.05 ? "▲ " : c < -0.05 ? "▼ " : "") + Math.abs(c).toFixed(1) + "</span>";
         var form = '<span class="mini" aria-label="' + esc(r.form.map(function (f) { return f.result; }).join(" ")) + '">' + r.form.map(function (f) { return '<b class="' + f.result + '">' + f.result + "</b>"; }).join("") + "</span>";
         return '<tr><td class="rank">' + r.rank + '</td><th scope="row"><span class="team">' + badge(t, "sm") + esc(t.short) + "</span></th>" +
-          '<td><div class="rbar" style="width:' + w + '%"></div></td><td class="n">' + (r.rating > 0 ? "+" : "") + r.rating.toFixed(1) + '</td><td class="n">' + chg + "</td><td>" + form + "</td>" +
+          '<td><div class="rbar" style="width:' + w + '%"></div></td><td class="n">' + (r.rating > 0 ? "+" : "") + r.rating.toFixed(1) + "</td>" +
+          (D.has_official ? '<td class="n">' + (r.official_rank ? "#" + r.official_rank : "–") + "</td>" : "") + '<td class="n">' + chg + "</td><td>" + form + "</td>" +
           '<td class="n">' + r.record_year.W + "–" + r.record_year.D + "–" + r.record_year.L + '</td><td class="n">' + r.points_for + '</td><td class="n">' + r.points_against + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
@@ -591,7 +611,13 @@ table.sm tbody tr { border-top: 1px solid var(--soft); }
     renderInsights(d.insights); renderTiles(d.summary); renderTournaments(d.tournaments);
     renderComing(); renderLatest(d.recent || []); renderTeams(d.teams || []); renderReliability(d.reliability); renderFacts(d.facts);
     if (!UP.length && !picker && !(d.recent || []).length) $("next").innerHTML = '<div class="empty">No rugby games in our data yet. They arrive with the first daily download.</div>';
-    $("built").textContent = "Forecasts rebuilt " + when(d.as_of, true) + " (UK time)" + (d.matchup && d.matchup.ratings_as_of ? ", from results up to " + day(d.matchup.ratings_as_of) : "") + ". Data from API-Rugby (free plan: 2022 to 2024).";
+    var wr = d.source === "World Rugby";
+    $("built").textContent = "Forecasts rebuilt " + when(d.as_of, true) + " (UK time)" + (d.matchup && d.matchup.ratings_as_of ? ", from results up to " + day(d.matchup.ratings_as_of) : "") +
+      (wr ? ". Results, fixtures and rankings: World Rugby." : ". Data from API-Rugby (free plan: 2022 to 2024).");
+    $("data-note").innerHTML = "<b>Data.</b> " + (wr
+      ? "Men’s international tests from World Rugby’s official fixtures and results, read once a day, with its official world rankings shown next to ours. Only matches between two ranked nations count, so invitational, “A” and club sides are left out."
+      : "Men’s international tests from API-Rugby (api-sports.io). Its free plan covers 2022 to 2024, so the ratings stop at the last result of 2024 and there are no upcoming fixtures. Games against invitational, second-string and club sides are left out.") +
+      " There’s no free source of rugby betting odds or line-ups, so the forecasts don’t use them.";
   }).catch(function () {
     $("next").innerHTML = '<div class="empty">The rugby forecasts aren’t available yet. They appear after the first daily data download; if that has run, refresh the page.</div>';
   });

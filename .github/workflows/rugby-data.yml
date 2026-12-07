@@ -1,25 +1,28 @@
 name: Rugby data
 
-# International rugby data from API-Rugby (v1.rugby.api-sports.io), for the rugby predictor in rugby/.
-# Uses its own key (secret RUGBY_API_KEY), so it never shares a quota with the other sports.
+# International rugby data for the rugby predictor in rugby/.
 #
-# fetch (daily, or by hand): reads new and changed games and the coming week's odds (at most
-#        `budget` requests, always leaving 10 of the day's 100 unused), rebuilds the forecasts, and
-#        commits rugby/data/ and site/data/rugby.json to main.
-# probe (by hand): about 15 requests, commits nothing. Shows the plan, the international competitions
-#        and their seasons, which seasons the free key can read, and whether odds come back.
+# fetch (daily, or by hand):
+#   1. World Rugby (worldrugby.py): every men's test from 2022 to the end of next year, results and
+#      fixtures, plus the official rankings. No key; about one request every 2 seconds, and finished
+#      years are read once. Agreed with the course liaison; credited on the site.
+#   2. API-Rugby (fetch.py, secret RUGBY_API_KEY): the free plan's 2022-2024 seasons, kept as a fallback.
+#   3. build.py rebuilds site/data/rugby.json from World Rugby's data when it looks healthy, otherwise
+#      from API-Rugby's, then everything is committed to main.
+#   A source that fails doesn't stop the run: the build uses whatever is there.
+# probe (by hand): what the API-Rugby key can see (about 15 requests). Commits nothing.
 on:
   schedule:
     - cron: "23 7 * * *"   # 07:23 UTC daily
   workflow_dispatch:
     inputs:
       mode:
-        description: "fetch (download and rebuild) | probe (what the free key can see)"
+        description: "fetch (download and rebuild) | probe (what the API-Rugby key can see)"
         type: choice
         options: [fetch, probe]
         default: fetch
       budget:
-        description: "Most requests this run may use (free plan: 100 a day)"
+        description: "Most API-Rugby requests this run may use (free plan: 100 a day)"
         default: "60"
 
 permissions:
@@ -45,11 +48,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Download
+      - name: World Rugby (results, fixtures, rankings)
+        if: env.MODE == 'fetch'
+        continue-on-error: true   # if it fails, build.py falls back to API-Rugby's data
         run: |
-          set -o pipefail   # a crash must fail the run, even through tee
+          set -o pipefail
+          python worldrugby.py | tee wr.json
+          { echo '### World Rugby'; echo '```json'; cat wr.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: API-Rugby
+        continue-on-error: ${{ env.MODE == 'fetch' }}   # a fallback when fetching; the probe should fail loudly
+        run: |
+          set -o pipefail   # a crash must fail the step, even through tee
           python fetch.py "$MODE" | tee result.json
-          { echo '```json'; cat result.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '### API-Rugby'; echo '```json'; cat result.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Rebuild forecasts
         if: env.MODE == 'fetch'
         run: |

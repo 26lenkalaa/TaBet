@@ -142,7 +142,7 @@ tbody tr:hover td { background: rgba(255, 210, 63, .06); }
 td.num, th.num { text-align: right; white-space: nowrap; }
 td.num { font-family: var(--px); font-size: 9px; line-height: 1.9; }
 td.name { font-weight: 600; min-width: 180px; }
-td.name .note { display: block; font-weight: 400; color: var(--faint); font-size: 13px; margin-top: 3px; }
+td.name .note, td.num .note { display: block; font-weight: 400; color: var(--faint); font-size: 13px; margin-top: 3px; }
 td.num .ci { display: block; font-weight: 400; color: var(--faint); font-size: 12px; }
 .table-note { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
 .mobile-only { display: none; }
@@ -339,6 +339,19 @@ blockquote { border-left-color: var(--accent); }
 .tracker tr.tk-total td { border-top-color: var(--line-2); }
 .kv { border-top-color: var(--line); }
 .foot-in { color: var(--muted); text-shadow: none; border-top: 1px solid var(--line); max-width: 1200px; }
+.strat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+.strat-tabs button { font: inherit; font-size: 14px; cursor: pointer; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.strat-tabs button:hover { border-color: var(--line-2); }
+.strat-tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.strat-tabs button .sp { font-variant-numeric: tabular-nums; opacity: .8; margin-left: 6px; font-size: 13px; }
+.strat-tabs button[aria-selected="true"] .sp { color: #fff; opacity: .9; }
+.strat-rule { margin: 12px 0 14px; color: var(--muted); max-width: 80ch; }
+.strat-chart { display: block; width: 100%; max-width: 900px; height: 140px; margin: 0 0 14px; }
+.strat-chart .base { stroke: var(--line-2); stroke-dasharray: 4 4; }
+.strat-chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.strat-chart text { fill: var(--muted); font-size: 12px; }
+.strat-panel h3 { font-size: 17px; margin: 22px 0 8px; }
+.strat-panel td .best { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -393,34 +406,11 @@ blockquote { border-left-color: var(--accent); }
   </section>
 
   <section class="live" id="paper" aria-labelledby="paper-title">
-    <span class="ctx ctx-live">PAPER BETTING · FROM GAMEWEEK 12 · IMAGINARY MONEY</span>
+    <span class="ctx ctx-live">PAPER BETTING · IMAGINARY MONEY</span>
     <h2 id="paper-title">What if we bet on our own forecasts?</h2>
-    <p>From gameweek 12, every logged forecast places an imaginary bet: 10% of the bankroll on the result TaBet thinks is most likely, at Pinnacle's real price from the same moment, bookmaker's cut included. The bankroll starts at $100. Each stake is 10% of what the bankroll was when that forecast was logged, so a full gameweek puts about the whole bankroll on the line. This is an experiment to watch, not a strategy: no real money, and nothing here changes a forecast.</p>
-    <div id="paper-bets" class="tracker" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
-
-    <details class="acc">
-      <summary><span class="lab">The same rules on past seasons <span class="sub">Every strategy would have lost money</span></span><span class="chev" aria-hidden="true"></span></summary>
-      <div class="acc-body">
-        <p>We replayed three rules on our frozen backtest forecasts. Each season starts at $100, every bet stakes 10% of the bankroll, and the price is Pinnacle's from a day or two before kickoff, margin included.</p>
-        <ul>
-          <li><strong>Favourite:</strong> back the result the model thinks is most likely, every match. This is the rule used live from gameweek 12.</li>
-          <li><strong>Value:</strong> back a result only when the model's chance times the price is above 1, meaning the bet should profit by the model's own numbers. If more than one result qualifies, take the biggest edge. Otherwise, no bet.</li>
-          <li><strong>5% edge:</strong> the value rule, but only when the expected profit is at least 5 cents per dollar. This is meant to skip the marginal calls.</li>
-        </ul>
-        <p>The baseline always backs the bookmakers' favourite.</p>
-        <div class="panel"><div class="scroll"><table>
-          <thead><tr><th>Strategy</th><th class="num">2022-23</th><th class="num">2023-24</th><th class="num">2024-25</th><th class="num">2025-26</th><th class="num">2026-27 GW 1-9</th><th class="num">$1 a bet, 2022-26</th></tr></thead>
-          <tbody><tr><td class="name">Favourite: V0: results only</td><td class="num">$10.98<span class="note">201 of 380 won</span></td><td class="num">$35.63<span class="note">220 of 380 won</span></td><td class="num">$0.74<span class="note">196 of 380 won</span></td><td class="num">$0.09<span class="note">178 of 380 won</span></td><td class="num">$12.94<span class="note">40 of 90 won</span></td><td class="num">−4.9%</td></tr><tr><td class="name">Favourite: V1x: chances created</td><td class="num">$8.90<span class="note">200 of 380 won</span></td><td class="num">$40.57<span class="note">221 of 380 won</span></td><td class="num">$0.91<span class="note">197 of 380 won</span></td><td class="num">$0.26<span class="note">182 of 380 won</span></td><td class="num">$12.94<span class="note">40 of 90 won</span></td><td class="num">−4.2%</td></tr><tr><td class="name">Favourite: V2x: lineups</td><td class="num">$10.98<span class="note">201 of 380 won</span></td><td class="num">$22.74<span class="note">220 of 380 won</span></td><td class="num">$3.69<span class="note">202 of 380 won</span></td><td class="num">$0.12<span class="note">181 of 380 won</span></td><td class="num">$7.63<span class="note">39 of 90 won</span></td><td class="num">−3.6%</td></tr><tr><td class="name">Market favourite (baseline)</td><td class="num">$48.43<span class="note">212 of 380 won</span></td><td class="num">$29.10<span class="note">224 of 380 won</span></td><td class="num">$3.40<span class="note">205 of 380 won</span></td><td class="num">$0.36<span class="note">188 of 380 won</span></td><td class="num">$15.32<span class="note">43 of 90 won</span></td><td class="num">−2.3%</td></tr><tr><td class="name">Value: V0: results only</td><td class="num">$1.06<span class="note">111 of 368 won</span></td><td class="num">$0.05<span class="note">90 of 362 won</span></td><td class="num">$0.05<span class="note">106 of 357 won</span></td><td class="num">$0.04<span class="note">91 of 345 won</span></td><td class="num">$4.41<span class="note">16 of 72 won</span></td><td class="num">−6.7%</td></tr><tr><td class="name">Value: V1x: chances created</td><td class="num">$0.85<span class="note">113 of 371 won</span></td><td class="num">$0.03<span class="note">105 of 358 won</span></td><td class="num">$0.19<span class="note">120 of 353 won</span></td><td class="num">$0.05<span class="note">93 of 336 won</span></td><td class="num">$7.39<span class="note">16 of 67 won</span></td><td class="num">−4.3%</td></tr><tr><td class="name">Value: V2x: lineups</td><td class="num">$0.74<span class="note">112 of 371 won</span></td><td class="num">$0.03<span class="note">99 of 359 won</span></td><td class="num">$4.31<span class="note">123 of 349 won</span></td><td class="num">$0.39<span class="note">96 of 333 won</span></td><td class="num">$25.65<span class="note">22 of 74 won</span></td><td class="num">−3.9%</td></tr><tr><td class="name">5% edge: V0: results only</td><td class="num">$12.27<span class="note">89 of 297 won</span></td><td class="num">$0.05<span class="note">65 of 306 won</span></td><td class="num">$0.18<span class="note">77 of 286 won</span></td><td class="num">$0.05<span class="note">70 of 281 won</span></td><td class="num">$13.83<span class="note">12 of 54 won</span></td><td class="num">−7.2%</td></tr><tr><td class="name">5% edge: V1x: chances created</td><td class="num">$7.96<span class="note">89 of 294 won</span></td><td class="num">$0.04<span class="note">81 of 302 won</span></td><td class="num">$0.64<span class="note">88 of 273 won</span></td><td class="num">$0.28<span class="note">67 of 260 won</span></td><td class="num">$17.05<span class="note">14 of 55 won</span></td><td class="num">−4.9%</td></tr><tr><td class="name">5% edge: V2x: lineups</td><td class="num">$8.53<span class="note">88 of 295 won</span></td><td class="num">$0.02<span class="note">72 of 290 won</span></td><td class="num">$7.62<span class="note">92 of 273 won</span></td><td class="num">$0.90<span class="note">67 of 257 won</span></td><td class="num">$10.19<span class="note">13 of 54 won</span></td><td class="num">−2.6%</td></tr></tbody>
-        </table></div></div>
-        <p class="table-note">Bankroll at the end of each season, from $100. The last column is the return per dollar if every bet had been a flat $1 instead, over 2022-23 to 2025-26 (about 1,100 to 1,500 bets). That's the fairer way to compare rules. Pinnacle's price covers every match to 2024-25, 210 of 380 in 2025-26 and none of 2026-27. The rest use the bookmaker average, whose margin is bigger.</p>
-        <ul>
-          <li><strong>Every strategy lost over the four seasons.</strong> With flat stakes, our models lost 2.6 to 7.2 cents per dollar. Backing the market's favourite lost the least (2.3 cents), roughly the bookmaker's margin. The closest of ours was the lineup model with a 5% edge (2.6 cents).</li>
-          <li><strong>The value rule bets on almost every match</strong> (about 94%), because our probabilities never exactly match the market's. Its bets are mostly underdogs and draws, so results swing more: it was ahead in 2022-23 (about +5 cents per dollar), then lost it back. Asking for a 5% edge still leaves about three matches in four, and swings harder: +10 cents per dollar in 2022-23, −16 to −23 cents in 2023-24.</li>
-          <li><strong>10% a bet is far too much.</strong> Over about 380 bets a season, the bankroll compounds down to a few dollars or less, even when the loss per bet is small. With long-shot value bets it falls fastest.</li>
-          <li><strong>The favourite rule barely separates the models.</strong> They pick the same most likely result in 96–100% of matches. Our edge, where we have one, is in the probabilities, and those aren't sharper than Pinnacle's.</li>
-        </ul>
-      </div>
-    </details>
+    <p>Each method starts with $100 and bets on our forecasts at Pinnacle's real prices, bookmaker's cut included. Pick a method to see how it has done.</p>
+    <div class="strat-tabs" role="tablist" aria-label="Betting method" id="strat-tabs"></div>
+    <div id="strat-panel" class="tracker" role="tabpanel" aria-live="polite"><p class="tk-note">Loading the bets…</p></div>
   </section>
 
   <section class="sec" id="judged">
@@ -925,45 +915,113 @@ away goals ~ Poisson( exp(base + attack[away] − defence[home]) )</pre>
 </script>
 
 <script>
-/* Paper betting: read site/data/paper-bets.json (built by tabet/paper_bets.py with the site data). */
+/* Paper betting: every staking method on the same bets (site/data/paper-bets-strategies.json, built by
+   tabet/paper_bets.py) and on earlier seasons (paper-bets-backtest.json). Both are kept in localStorage so a
+   return visit draws at once, then refreshed in the background. */
 (function () {
-  var el = document.getElementById("paper-bets");
-  if (!el) return;
+  var tabsEl = document.getElementById("strat-tabs"), el = document.getElementById("strat-panel");
+  if (!tabsEl || !el) return;
+  var KEY = "tabet-bets-v1", SEASONS = ["2022-23", "2023-24", "2024-25", "2025-26"];
+  var MODELS = [["V2x: lineups", "Lineup model"], ["V1x: chances created", "Chances-created model"], ["V0: results only", "Results-only model"]];
+  var state = { live: null, seasons: null, sel: null };
+  function store(get, k, v) { try { if (get) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function money(x) { return x == null ? "–" : (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(2); }
   function signedMoney(x) { return x == null ? "–" : (x > 0 ? "+" : "") + money(x); }
+  function pct(x) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(100 * x).toFixed(1) + "%"; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  fetch("data/paper-bets.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-    var bets = (d.bets || []).slice().sort(function (a, b) { return a.kickoff < b.kickoff ? -1 : a.kickoff > b.kickoff ? 1 : 0; });
-    if (!bets.length) {
-      el.innerHTML = '<p class="tk-note">No bets yet. The first ones are placed when the gameweek-12 forecasts are logged, about a day before each kickoff.</p>';
-      return;
-    }
-    var profit = d.bankroll - d.start;
-    var stats = [
-      [money(d.bankroll), "Bankroll (started at " + money(d.start) + ")"],
-      [signedMoney(profit), "Profit so far"],
-      [d.n_won + " of " + d.n_settled, "Bets won"],
-      [d.roi == null ? "–" : (d.roi > 0 ? "+" : d.roi < 0 ? "−" : "") + Math.abs(100 * d.roi).toFixed(1) + "%", "Return per $ staked"]
-    ];
-    function pickName(b) { return b.pick === "H" ? b.home : b.pick === "A" ? b.away : "Draw"; }
-    function outcome(b) {
-      if (b.status === "won") return '<span class="tag t-green">Won</span>';
-      if (b.status === "lost") return '<span class="tag t-red">Lost</span>';
-      if (b.status === "no price") return '<span class="tag t-gray">No price, no bet</span>';
-      return '<span class="tag t-yellow">Pending</span>';
-    }
-    var rows = bets.map(function (b) {
-      var o = b.odds ? b.odds[["H", "D", "A"].indexOf(b.pick)] : null;
-      return "<tr><td>GW " + b.gameweek + '</td><td class="name">' + esc(b.home) + " v " + esc(b.away) +
-        '</td><td>' + esc(pickName(b)) + ' <span class="muted small">(' + Math.round(100 * b.p_pick) + '%)</span></td><td class="num">' + (o ? o.toFixed(2) : "–") +
-        '</td><td class="num">' + money(b.stake) + '</td><td>' + outcome(b) + '</td><td class="num">' + signedMoney(b.pnl) + "</td></tr>";
+  var TAG = { won: '<span class="tag t-green">Won</span>', lost: '<span class="tag t-red">Lost</span>',
+    "no price": '<span class="tag t-gray">No price, no bet</span>', "no edge": '<span class="tag t-gray">No edge, no bet</span>',
+    "under 50%": '<span class="tag t-gray">Under 50%, no bet</span>', pending: '<span class="tag t-yellow">Pending</span>' };
+
+  function chart(points) {
+    if (points.length < 2) return "";
+    var W = 900, H = 140, pad = 34, lo = Math.min(100, Math.min.apply(null, points)), hi = Math.max(100, Math.max.apply(null, points));
+    if (hi - lo < 1) { hi += 1; lo -= 1; }
+    function x(i) { return pad + (W - pad - 8) * i / (points.length - 1); }
+    function y(v) { return 8 + (H - 24) * (hi - v) / (hi - lo); }
+    var d = points.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join("");
+    return '<svg class="strat-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Bankroll after each bet, from $100 to ' + money(points[points.length - 1]) + '">' +
+      '<line class="base" x1="' + pad + '" x2="' + W + '" y1="' + y(100) + '" y2="' + y(100) + '"/>' +
+      '<text x="0" y="' + (y(100) + 4) + '">$100</text><path class="line" d="' + d + '"/></svg>';
+  }
+
+  function seasonsTable(key) {
+    var d = state.seasons;
+    if (!d) return "";
+    var rows = key === "market" ? [[(d.favourite || {})["Market favourite (baseline)"], "Bookmaker's favourite"]]
+      : MODELS.map(function (m) { return [(d[key] || {})[m[0]], m[1]]; });
+    rows = rows.filter(function (r) { return r[0]; });
+    if (!rows.length) return "";
+    return '<h3>Earlier seasons</h3><div class="panel"><div class="scroll"><table><thead><tr><th>Forecasts</th>' +
+      SEASONS.map(function (s) { return '<th class="num">' + s + "</th>"; }).join("") + '<th class="num">Per $1 bet</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td class="name">' + r[1] + "</td>" + SEASONS.map(function (s) {
+          var v = r[0][s]; return '<td class="num">' + (v ? money(v.bankroll) + '<span class="note">' + v.n_won + " of " + v.n_settled + " won</span>" : "–") + "</td>";
+        }).join("") + '<td class="num">' + (r[0].per_dollar == null ? "–" : pct(r[0].per_dollar)) + "</td></tr>";
+      }).join("") + '</tbody></table></div></div><p class="table-note">Bankroll at the end of each season, starting from $100. The last column is the profit or loss per $1 bet across the four seasons, with stakes that don\'t compound.</p>';
+  }
+
+  function panel() {
+    var live = state.live, list = (live && live.strategies) || [];
+    var st = list.filter(function (s) { return s.key === state.sel; })[0] || list[0];
+    if (!st) { el.innerHTML = '<p class="tk-note">No bets yet.</p>'; return; }
+    state.sel = st.key;
+    [].forEach.call(tabsEl.children, function (b) { b.setAttribute("aria-selected", b.dataset.key === st.key ? "true" : "false"); b.tabIndex = b.dataset.key === st.key ? 0 : -1; });
+    var m = {}; live.matches.forEach(function (x) { m[x.fixture] = x; });
+    var bank = live.start, path = [bank];
+    st.bets.forEach(function (r) { if (r[3] != null) { bank += r[3]; path.push(Math.round(bank * 100) / 100); } });
+    var stats = [[money(st.bankroll), "Bankroll (from " + money(st.start) + ")"], [signedMoney(st.bankroll - st.start), "Profit"],
+                 [st.n_won + " of " + st.n_settled, "Bets won"], [pct(st.roi), "Return per $ staked"]];
+    var bets = st.bets.slice().reverse().map(function (r) {
+      var x = m[r[0]] || {}, i = r[1] ? ["H", "D", "A"].indexOf(r[1]) : -1;
+      var pick = i < 0 ? "No bet" : i === 0 ? x.home : i === 2 ? x.away : "Draw";
+      var chance = i < 0 || !x.p ? "" : ' <span class="muted small">(' + Math.round(100 * x.p[i]) + "%)</span>";
+      return "<tr><td>GW " + x.gameweek + '</td><td class="name">' + esc(x.home) + " v " + esc(x.away) + "</td><td>" + esc(pick) + chance +
+        '</td><td class="num">' + (i >= 0 && x.odds ? x.odds[i].toFixed(2) : "–") + '</td><td class="num">' + money(r[2]) + "</td><td>" + (TAG[r[4]] || TAG.pending) +
+        '</td><td class="num">' + signedMoney(r[3]) + "</td></tr>";
     }).join("");
-    el.innerHTML =
+    el.innerHTML = '<div class="strat-panel"><p class="strat-rule"><b>' + esc(st.label) + ".</b> " + esc(st.rule) + "</p>" +
+      "<h3>This season, from gameweek " + live.first_gameweek + "</h3>" +
       '<div class="tk-stats">' + stats.map(function (s) { return '<div class="tk-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("") + "</div>" +
-      '<div class="panel"><div class="scroll"><table><thead><tr><th>Week</th><th>Match</th><th>Our pick (our chance)</th><th class="num">Odds</th><th class="num">Stake</th><th>Result</th><th class="num">Profit</th></tr></thead><tbody>' +
-      rows + "</tbody></table></div></div>" +
-      '<p class="tk-note">Odds are Pinnacle\'s decimal prices in the snapshot saved with our forecast: a winning $10 bet at 2.50 returns $25, so $15 profit. A bet waits as pending until its result is in, and a later stake waits for any earlier result it depends on. Backing the favourite at bookmaker prices usually loses a little over time, because the price already includes the bookmaker\'s cut. To make money, the forecast has to be better than the market on the matches it picks.</p>';
-  }).catch(function () { el.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; });
+      chart(path) +
+      '<details class="acc"><summary><span class="lab">Every bet <span class="sub">' + st.bets.length + ' matches, newest first</span></span><span class="chev" aria-hidden="true"></span></summary>' +
+      '<div class="panel"><div class="scroll"><table><thead><tr><th>Week</th><th>Match</th><th>Bet (our chance)</th><th class="num">Odds</th><th class="num">Stake</th><th>Result</th><th class="num">Profit</th></tr></thead><tbody>' +
+      bets + "</tbody></table></div></div></details>" + seasonsTable(st.key) + "</div>";
+  }
+
+  function draw() {
+    var list = (state.live && state.live.strategies) || [];
+    if (!list.length) return;
+    tabsEl.innerHTML = list.map(function (s) {
+      var up = s.bankroll - s.start;
+      return '<button type="button" role="tab" data-key="' + esc(s.key) + '">' + esc(s.label) +
+        '<span class="sp ' + (up > 0 ? "t-green" : up < 0 ? "t-red" : "") + '">' + money(s.bankroll).replace(/\.\d\d$/, "") + "</span></button>";
+    }).join("");
+    panel();
+  }
+  tabsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-key]"); if (!b) return;
+    state.sel = b.dataset.key; store(false, KEY + "-sel", state.sel); panel();
+  });
+  tabsEl.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var bs = [].slice.call(tabsEl.children), i = bs.findIndex(function (b) { return b.dataset.key === state.sel; });
+    var n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; if (!n) return;
+    state.sel = n.dataset.key; store(false, KEY + "-sel", state.sel); panel(); n.focus();
+  });
+
+  state.sel = store(true, KEY + "-sel");
+  var cached = null;
+  try { cached = JSON.parse(store(true, KEY) || "null"); } catch (e) { cached = null; }
+  if (cached && cached.live) { state.live = cached.live; state.seasons = cached.seasons; draw(); }
+  function get(f) { return fetch(f).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  Promise.all([get("data/paper-bets-strategies.json"), get("data/paper-bets-backtest.json")]).then(function (res) {
+    if (!res[0]) { if (!state.live) el.innerHTML = '<p class="tk-note">The paper bets could not be loaded right now.</p>'; return; }
+    var fresh = JSON.stringify({ live: res[0], seasons: res[1] || state.seasons });
+    if (cached && JSON.stringify(cached) === fresh) return;
+    state.live = res[0]; state.seasons = res[1] || state.seasons;
+    store(false, KEY, fresh); draw();
+  });
 })();
 </script>
 
