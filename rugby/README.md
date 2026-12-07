@@ -27,14 +27,24 @@ teams, clubs) are filtered out in `build.py`. No line-ups: API-Rugby doesn't pro
 
 ## Data
 
-[API-Rugby](https://api-sports.io/sports/rugby) from API-Sports, free plan (100 requests a day, seasons
-2022 to 2024 only, so no upcoming fixtures or odds yet; the paid plan adds both with no code changes). The
-key is the repo secret `RUGBY_API_KEY`, used only for `v1.rugby.api-sports.io`, so rugby never shares
-a quota with the other sports.
+**World Rugby** (`worldrugby.py`), the main source: every men's test from 2022 to the end of next year,
+results and fixtures, plus the official men's world rankings, from the public feed behind world.rugby's
+own fixtures pages (`api.wr-rims-prod.pulselive.com/rugby/v3`). It isn't an advertised API, so it's
+used lightly and with the course liaison's agreement: one run a day, about one request every 2 seconds,
+finished years read once. Only matches between two nations in World Rugby's rankings are kept. Credited
+on the site as "Results, fixtures and rankings: World Rugby".
 
-`data/` is written by the workflow and committed: `games.json` (every international game seen),
-`odds.jsonl` (append-only, one line each time a game's odds are read) and `state.json` (seasons that
-are finished or refused, and the season range the plan allows, so they aren't asked for again).
+**API-Rugby** (`fetch.py`), the fallback: [API-Rugby](https://api-sports.io/sports/rugby) free plan
+(100 requests a day, seasons 2022 to 2024 only). The key is the repo secret `RUGBY_API_KEY`, used only
+for `v1.rugby.api-sports.io`. `build.py` uses it only if World Rugby's file is missing or has fewer than
+100 results.
+
+Neither source gives line-ups, and there's no free source of rugby betting odds, so the market comparison
+stays empty unless odds are added (`fetch.py` already stores them if the API-Rugby plan allows).
+
+`data/` is written by the workflow and committed: `worldrugby_games.json`, `worldrugby_rankings.json` and
+`worldrugby_state.json` (years already complete), plus API-Rugby's `games.json`, `odds.jsonl` (append-only)
+and `state.json` (finished or refused seasons, and the season range the plan allows).
 
 ## Run it
 
@@ -42,12 +52,13 @@ GitHub: **Actions > Rugby data > Run workflow**. It also runs every day at 07:23
 
 | Mode | Requests | What it does |
 | --- | --- | --- |
-| `fetch` | at most `budget` (default 60) | New and changed games, odds for the coming week, then rebuilds `site/data/rugby.json` and commits |
+| `fetch` | World Rugby: about 10; API-Rugby: at most `budget` (default 60) | Both downloads (either may fail without stopping the run), then rebuilds `site/data/rugby.json` and commits |
 | `probe` | about 15 | Plan and usage, the international competitions and their seasons, which seasons the key can read, and whether odds come back. Commits nothing. |
 
 Locally (key in your shell, never in a file):
 
     cd rugby
+    python worldrugby.py
     python fetch.py probe
     python fetch.py fetch
     python build.py
