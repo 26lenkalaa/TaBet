@@ -94,8 +94,18 @@ def table(led, price, rule) -> dict:
             per[season]["picks"] = {k: sum(b["pick"] == k for b in bets) for k in PICK}
             flat = [(b["odds"][PICK.index(b["pick"])] - 1) if b["result"] == b["pick"] else -1.0 for b in bets]
             per[season]["flat_roi"] = round(float(np.mean(flat)), 4) if flat else None   # $1 on every bet
+            fx = [(b["stake_fraction"], b["stake_fraction"] * f) for b, f in zip(bets, flat)]
+            per[season]["fixed_staked"] = round(sum(x[0] for x in fx), 4)    # stakes as shares of $1, no compounding
+            per[season]["fixed_profit"] = round(sum(x[1] for x in fx), 4)
+            day = {}                                                          # bankroll after each match day
+            bank = 100.0
+            for b in sorted([b for b in s["bets"] if b["pnl"] is not None], key=lambda b: b["kickoff"]):
+                bank += b["pnl"]
+                day[str(b["kickoff"])[:10]] = round(bank, 2)
+            per[season]["path"] = [100.0] + list(day.values())
+            per[season]["first"], per[season]["last"] = (min(day), max(day)) if day else (None, None)
             if season != "2026-27":
-                fixed += [(b["stake_fraction"], b["stake_fraction"] * f) for b, f in zip(bets, flat)]
+                fixed += fx
         per["per_dollar"] = round(sum(x[1] for x in fixed) / sum(x[0] for x in fixed), 4) if fixed else None
         rows[label] = per
     return rows
