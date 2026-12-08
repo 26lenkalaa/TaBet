@@ -1,5 +1,5 @@
 {
- "fetched_utc": "2026-12-07T20:52:26Z",
+ "fetched_utc": "2026-12-08T19:37:22Z",
  "source": "World Rugby",
  "games": [
   {
@@ -18981,6 +18981,44 @@
    "away_wr_id": "39",
    "venue": "Allianz Stadium",
    "venue_country": "England",
+   "source": "worldrugby"
+  },
+  {
+   "id": "wr-cb2fdf9b-c7fb-4484-8e9d-d0cc0f6cfb60",
+   "date": "2026-12-09T05:00:00+00:00",
+   "status": "NS",
+   "league": "Asia Rugby Championship",
+   "league_id": null,
+   "season": 2026,
+   "week": "Semi-Finals",
+   "home": "Kazakhstan",
+   "away": "Qatar",
+   "home_score": null,
+   "away_score": null,
+   "neutral": true,
+   "home_wr_id": "734",
+   "away_wr_id": "3224",
+   "venue": "Cobra Rugby Club",
+   "venue_country": "Malaysia",
+   "source": "worldrugby"
+  },
+  {
+   "id": "wr-657b0a17-82b9-4ceb-86f4-876e567034c9",
+   "date": "2026-12-09T08:00:00+00:00",
+   "status": "NS",
+   "league": "Asia Rugby Championship",
+   "league_id": null,
+   "season": 2026,
+   "week": "Semi-Finals",
+   "home": "Malaysia",
+   "away": "India",
+   "home_score": null,
+   "away_score": null,
+   "neutral": false,
+   "home_wr_id": "741",
+   "away_wr_id": "727",
+   "venue": "Cobra Rugby Club",
+   "venue_country": "Malaysia",
    "source": "worldrugby"
   },
   {
