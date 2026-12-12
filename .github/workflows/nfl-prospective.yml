@@ -1,0 +1,47 @@
+name: NFL forecasts (log before kickoff)
+
+# NFL (Football/), every 3 hours:
+#   1. Download nflverse's games.csv (results, schedule, rest days, expected quarterbacks).
+#   2. Log every game kicking off in the next 12 hours that isn't logged yet, to
+#      Football/results/prospective/log.jsonl. The log is append-only: entries are never edited.
+#   3. Rebuild site/data/football.json (forecasts, results, the model comparison, the logged record).
+#   4. Commit to main if anything changed.
+# A run that fails leaves the previous log and site data in place; the run summary shows why.
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nfl-prospective
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test
+        working-directory: Football
+        run: python -m unittest discover -s tests
+      - name: Download, log and rebuild
+        run: |
+          set -o pipefail
+          season=$(python -c 'from datetime import date; d=date.today(); print(d.year-(d.month<8))')
+          python Football/refresh.py "$((season-2))" "$((season-1))" "$season" --log | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Football/results/prospective site/data/football.json
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "NFL: forecasts and data at $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main
+          git push origin HEAD:main

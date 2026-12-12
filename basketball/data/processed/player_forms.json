@@ -1,0 +1,2139 @@
+{
+ "results_through": "2026-12-10",
+ "bench": [
+  0.228,
+  0.046
+ ],
+ "teams": {
+  "BOS": [
+   {
+    "name": "Jayson Tatum",
+    "off": 7.25,
+    "def": 1.26,
+    "minutes": 35.5
+   },
+   {
+    "name": "Paul George",
+    "off": 2.54,
+    "def": 0.56,
+    "minutes": 31.4
+   },
+   {
+    "name": "Neemias Queta",
+    "off": 2.58,
+    "def": 0.26,
+    "minutes": 24.2
+   },
+   {
+    "name": "Payton Pritchard",
+    "off": 3.04,
+    "def": -0.54,
+    "minutes": 29.6
+   },
+   {
+    "name": "Derrick White",
+    "off": 1.87,
+    "def": 0.2,
+    "minutes": 30.5
+   },
+   {
+    "name": "Mitchell Robinson",
+    "off": 0.59,
+    "def": 0.61,
+    "minutes": 18.1
+   },
+   {
+    "name": "Mike Conley",
+    "off": 0.66,
+    "def": 0.04,
+    "minutes": 11.5
+   },
+   {
+    "name": "Luka Garza",
+    "off": 1.02,
+    "def": -0.34,
+    "minutes": 11.3
+   },
+   {
+    "name": "Sam Hauser",
+    "off": 0.3,
+    "def": -0.02,
+    "minutes": 19.6
+   },
+   {
+    "name": "Baylor Scheierman",
+    "off": 0.09,
+    "def": 0.07,
+    "minutes": 17.7
+   },
+   {
+    "name": "Jordan Walsh",
+    "off": 0.06,
+    "def": -0.02,
+    "minutes": 14.1
+   },
+   {
+    "name": "Ron Harper Jr.",
+    "off": -0.03,
+    "def": 0.02,
+    "minutes": 7.5
+   },
+   {
+    "name": "Chris Cenac Jr.",
+    "off": -0.26,
+    "def": 0.02,
+    "minutes": 7.8
+   },
+   {
+    "name": "Hugo Gonz\u00e1lez",
+    "off": -0.38,
+    "def": 0.08,
+    "minutes": 14.1
+   }
+  ],
+  "PHI": [
+   {
+    "name": "Joel Embiid",
+    "off": 6.74,
+    "def": 1.08,
+    "minutes": 31.7
+   },
+   {
+    "name": "Tyrese Maxey",
+    "off": 6.95,
+    "def": -0.01,
+    "minutes": 34.7
+   },
+   {
+    "name": "LeBron James",
+    "off": 5.64,
+    "def": 0.87,
+    "minutes": 33.2
+   },
+   {
+    "name": "VJ Edgecombe",
+    "off": 2.25,
+    "def": 0.22,
+    "minutes": 33.8
+   },
+   {
+    "name": "Dominick Barlow",
+    "off": 1.02,
+    "def": 0.3,
+    "minutes": 18.4
+   },
+   {
+    "name": "Anfernee Simons",
+    "off": 1.08,
+    "def": -0.56,
+    "minutes": 22.4
+   },
+   {
+    "name": "Jabari Walker",
+    "off": 0.47,
+    "def": 0.01,
+    "minutes": 15.6
+   },
+   {
+    "name": "Tacko Fall",
+    "off": -0.06,
+    "def": 0.21,
+    "minutes": 7.3
+   },
+   {
+    "name": "Labaron Philon Jr.",
+    "off": 0.14,
+    "def": -0.01,
+    "minutes": 8.7
+   },
+   {
+    "name": "Adem Bona",
+    "off": -0.12,
+    "def": 0.1,
+    "minutes": 15.0
+   },
+   {
+    "name": "Justin Edwards",
+    "off": -0.01,
+    "def": -0.03,
+    "minutes": 9.9
+   },
+   {
+    "name": "Kentavious Caldwell-Pope",
+    "off": -0.63,
+    "def": -0.19,
+    "minutes": 25.0
+   }
+  ],
+  "GSW": [
+   {
+    "name": "Yaxel Lendeborg",
+    "off": 3.92,
+    "def": 0.28,
+    "minutes": 31.7
+   },
+   {
+    "name": "Brandin Podziemski",
+    "off": 3.73,
+    "def": 0.18,
+    "minutes": 33.6
+   },
+   {
+    "name": "Charles Bassey",
+    "off": 2.6,
+    "def": 0.52,
+    "minutes": 19.7
+   },
+   {
+    "name": "Brandon Williams",
+    "off": 2.55,
+    "def": 0.05,
+    "minutes": 16.3
+   },
+   {
+    "name": "Gui Santos",
+    "off": 1.77,
+    "def": 0.08,
+    "minutes": 20.7
+   },
+   {
+    "name": "De'Anthony Melton",
+    "off": 0.67,
+    "def": 0.67,
+    "minutes": 24.2
+   },
+   {
+    "name": "Gary Payton II",
+    "off": 0.75,
+    "def": 0.15,
+    "minutes": 14.9
+   },
+   {
+    "name": "Al Horford",
+    "off": -0.04,
+    "def": 0.57,
+    "minutes": 16.5
+   },
+   {
+    "name": "LJ Cryer",
+    "off": 0.83,
+    "def": -0.39,
+    "minutes": 11.2
+   },
+   {
+    "name": "Malevy Leons",
+    "off": -0.14,
+    "def": 0.03,
+    "minutes": 6.6
+   },
+   {
+    "name": "Will Richard",
+    "off": -0.2,
+    "def": -0.18,
+    "minutes": 17.1
+   },
+   {
+    "name": "Georges Niang",
+    "off": -0.06,
+    "def": -0.38,
+    "minutes": 18.6
+   },
+   {
+    "name": "Draymond Green",
+    "off": -0.74,
+    "def": 0.25,
+    "minutes": 25.7
+   }
+  ],
+  "OKC": [
+   {
+    "name": "Shai Gilgeous-Alexander",
+    "off": 11.19,
+    "def": 0.09,
+    "minutes": 35.2
+   },
+   {
+    "name": "Ajay Mitchell",
+    "off": 4.01,
+    "def": -0.11,
+    "minutes": 31.2
+   },
+   {
+    "name": "Aday Mara",
+    "off": 2.89,
+    "def": 0.33,
+    "minutes": 23.7
+   },
+   {
+    "name": "Isaiah Hartenstein",
+    "off": 1.35,
+    "def": 1.14,
+    "minutes": 28.1
+   },
+   {
+    "name": "Alex Caruso",
+    "off": 1.28,
+    "def": 0.61,
+    "minutes": 23.9
+   },
+   {
+    "name": "Bennett Stirtz",
+    "off": 1.25,
+    "def": 0.12,
+    "minutes": 19.7
+   },
+   {
+    "name": "Jared McCain",
+    "off": 1.54,
+    "def": -0.37,
+    "minutes": 29.8
+   },
+   {
+    "name": "Kenrich Williams",
+    "off": 0.94,
+    "def": 0.17,
+    "minutes": 23.4
+   },
+   {
+    "name": "Brooks Barnhizer",
+    "off": -0.02,
+    "def": 0.07,
+    "minutes": 6.0
+   },
+   {
+    "name": "Nique Clifford",
+    "off": -0.3,
+    "def": -0.08,
+    "minutes": 14.1
+   },
+   {
+    "name": "Micah Peavy",
+    "off": -1.07,
+    "def": 0.01,
+    "minutes": 16.0
+   }
+  ],
+  "CHA": [
+   {
+    "name": "Coby White",
+    "off": 4.71,
+    "def": -0.42,
+    "minutes": 26.7
+   },
+   {
+    "name": "Moussa Diabat\u00e9",
+    "off": 2.85,
+    "def": 0.75,
+    "minutes": 31.7
+   },
+   {
+    "name": "Grayson Allen",
+    "off": 3.03,
+    "def": -0.19,
+    "minutes": 28.5
+   },
+   {
+    "name": "Brandon Miller",
+    "off": 2.36,
+    "def": -0.36,
+    "minutes": 31.5
+   },
+   {
+    "name": "Naz Reid",
+    "off": 1.29,
+    "def": 0.58,
+    "minutes": 34.2
+   },
+   {
+    "name": "Ryan Kalkbrenner",
+    "off": 0.94,
+    "def": 0.29,
+    "minutes": 16.6
+   },
+   {
+    "name": "Christian Anderson",
+    "off": 0.73,
+    "def": -0.24,
+    "minutes": 16.3
+   },
+   {
+    "name": "Tidjane Sala\u00fcn",
+    "off": 0.04,
+    "def": 0.09,
+    "minutes": 11.3
+   },
+   {
+    "name": "Grant Williams",
+    "off": 0.15,
+    "def": -0.06,
+    "minutes": 20.4
+   },
+   {
+    "name": "Royce O'Neale",
+    "off": -0.5,
+    "def": 0.02,
+    "minutes": 19.6
+   },
+   {
+    "name": "Sion James",
+    "off": -1.46,
+    "def": -0.19,
+    "minutes": 21.6
+   }
+  ],
+  "MIL": [
+   {
+    "name": "Tyler Herro",
+    "off": 5.96,
+    "def": -0.0,
+    "minutes": 33.3
+   },
+   {
+    "name": "Kel'el Ware",
+    "off": 2.72,
+    "def": 1.31,
+    "minutes": 25.3
+   },
+   {
+    "name": "Jaime Jaquez Jr.",
+    "off": 3.22,
+    "def": -0.23,
+    "minutes": 27.7
+   },
+   {
+    "name": "Brayden Burries",
+    "off": 2.29,
+    "def": 0.15,
+    "minutes": 24.2
+   },
+   {
+    "name": "Ryan Rollins",
+    "off": 1.62,
+    "def": 0.27,
+    "minutes": 26.7
+   },
+   {
+    "name": "Kyle Kuzma",
+    "off": 1.43,
+    "def": 0.06,
+    "minutes": 26.8
+   },
+   {
+    "name": "Kasparas Jaku\u010dionis",
+    "off": 1.34,
+    "def": -0.18,
+    "minutes": 14.3
+   },
+   {
+    "name": "Myles Turner",
+    "off": 0.02,
+    "def": 0.69,
+    "minutes": 24.9
+   },
+   {
+    "name": "Ousmane Dieng",
+    "off": 0.55,
+    "def": -0.15,
+    "minutes": 19.9
+   },
+   {
+    "name": "Caris LeVert",
+    "off": 0.16,
+    "def": 0.03,
+    "minutes": 12.1
+   },
+   {
+    "name": "AJ Green",
+    "off": 0.6,
+    "def": -0.5,
+    "minutes": 15.3
+   },
+   {
+    "name": "Pete Nance",
+    "off": 0.16,
+    "def": -0.3,
+    "minutes": 20.2
+   },
+   {
+    "name": "Nate Ament",
+    "off": -0.4,
+    "def": -0.26,
+    "minutes": 18.3
+   }
+  ],
+  "DET": [
+   {
+    "name": "Ausar Thompson",
+    "off": 2.56,
+    "def": 1.47,
+    "minutes": 31.2
+   },
+   {
+    "name": "Paul Reed",
+    "off": 3.06,
+    "def": 0.75,
+    "minutes": 23.0
+   },
+   {
+    "name": "Isaiah Joe",
+    "off": 3.14,
+    "def": 0.14,
+    "minutes": 25.4
+   },
+   {
+    "name": "John Collins",
+    "off": 2.05,
+    "def": 0.11,
+    "minutes": 25.4
+   },
+   {
+    "name": "Daniss Jenkins",
+    "off": 2.35,
+    "def": -0.47,
+    "minutes": 32.9
+   },
+   {
+    "name": "Tolu Smith",
+    "off": 0.5,
+    "def": 0.08,
+    "minutes": 8.6
+   },
+   {
+    "name": "Javonte Green",
+    "off": 0.13,
+    "def": 0.31,
+    "minutes": 16.8
+   },
+   {
+    "name": "Ronald Holland II",
+    "off": 0.28,
+    "def": 0.13,
+    "minutes": 16.4
+   },
+   {
+    "name": "Kevin Huerter",
+    "off": -0.15,
+    "def": 0.29,
+    "minutes": 28.7
+   },
+   {
+    "name": "Elijah Harkless",
+    "off": -0.17,
+    "def": 0.05,
+    "minutes": 16.9
+   },
+   {
+    "name": "Chaz Lanier",
+    "off": -0.11,
+    "def": -0.17,
+    "minutes": 8.4
+   }
+  ],
+  "BKN": [
+   {
+    "name": "Michael Porter Jr.",
+    "off": 4.51,
+    "def": 0.55,
+    "minutes": 35.3
+   },
+   {
+    "name": "Julius Randle",
+    "off": 5.19,
+    "def": -0.17,
+    "minutes": 34.9
+   },
+   {
+    "name": "Day'Ron Sharpe",
+    "off": 3.21,
+    "def": 0.85,
+    "minutes": 27.0
+   },
+   {
+    "name": "Mikel Brown Jr.",
+    "off": 2.06,
+    "def": -0.58,
+    "minutes": 26.8
+   },
+   {
+    "name": "Danny Wolf",
+    "off": 1.33,
+    "def": -0.02,
+    "minutes": 25.1
+   },
+   {
+    "name": "Josh Minott",
+    "off": 0.23,
+    "def": 0.18,
+    "minutes": 7.0
+   },
+   {
+    "name": "Noah Clowney",
+    "off": 0.33,
+    "def": -0.11,
+    "minutes": 24.5
+   },
+   {
+    "name": "Grant Nelson",
+    "off": 0.18,
+    "def": 0.03,
+    "minutes": 13.4
+   },
+   {
+    "name": "Egor D\u00ebmin",
+    "off": 0.13,
+    "def": -0.18,
+    "minutes": 21.5
+   },
+   {
+    "name": "Terance Mann",
+    "off": -0.34,
+    "def": -0.24,
+    "minutes": 11.1
+   },
+   {
+    "name": "Keon Ellis",
+    "off": -0.75,
+    "def": -0.05,
+    "minutes": 18.2
+   }
+  ],
+  "IND": [
+   {
+    "name": "Pascal Siakam",
+    "off": 6.37,
+    "def": 0.23,
+    "minutes": 30.5
+   },
+   {
+    "name": "Ivica Zubac",
+    "off": 2.97,
+    "def": 0.5,
+    "minutes": 26.6
+   },
+   {
+    "name": "T.J. McConnell",
+    "off": 2.6,
+    "def": 0.34,
+    "minutes": 15.8
+   },
+   {
+    "name": "Obi Toppin",
+    "off": 2.24,
+    "def": 0.18,
+    "minutes": 19.8
+   },
+   {
+    "name": "Andrew Nembhard",
+    "off": 2.88,
+    "def": -0.58,
+    "minutes": 31.3
+   },
+   {
+    "name": "Kelly Oubre Jr.",
+    "off": 2.02,
+    "def": 0.18,
+    "minutes": 28.3
+   },
+   {
+    "name": "Quenton Jackson",
+    "off": 1.61,
+    "def": 0.26,
+    "minutes": 20.3
+   },
+   {
+    "name": "Jay Huff",
+    "off": 1.24,
+    "def": 0.16,
+    "minutes": 14.2
+   },
+   {
+    "name": "Jalen Slawson",
+    "off": 0.28,
+    "def": 0.52,
+    "minutes": 13.3
+   },
+   {
+    "name": "Jarace Walker",
+    "off": 0.08,
+    "def": 0.31,
+    "minutes": 14.4
+   },
+   {
+    "name": "Larry Nance Jr.",
+    "off": 0.19,
+    "def": 0.12,
+    "minutes": 11.8
+   },
+   {
+    "name": "Aaron Nesmith",
+    "off": 0.7,
+    "def": -0.44,
+    "minutes": 30.6
+   },
+   {
+    "name": "Braden Smith",
+    "off": 0.15,
+    "def": 0.02,
+    "minutes": 14.2
+   }
+  ],
+  "MEM": [
+   {
+    "name": "Ty Jerome",
+    "off": 5.48,
+    "def": 0.02,
+    "minutes": 27.7
+   },
+   {
+    "name": "Cam Spencer",
+    "off": 4.93,
+    "def": -0.12,
+    "minutes": 28.0
+   },
+   {
+    "name": "Cedric Coward",
+    "off": 3.08,
+    "def": 0.75,
+    "minutes": 29.6
+   },
+   {
+    "name": "Zach Edey",
+    "off": 1.84,
+    "def": 0.3,
+    "minutes": 19.9
+   },
+   {
+    "name": "Javon Small",
+    "off": 1.66,
+    "def": 0.07,
+    "minutes": 17.0
+   },
+   {
+    "name": "Isaiah Stewart",
+    "off": 1.51,
+    "def": -0.24,
+    "minutes": 18.7
+   },
+   {
+    "name": "Taylor Hendricks",
+    "off": 0.89,
+    "def": 0.37,
+    "minutes": 21.7
+   },
+   {
+    "name": "Olivier-Maxence Prosper",
+    "off": 1.15,
+    "def": -0.1,
+    "minutes": 13.8
+   },
+   {
+    "name": "Jaylen Wells",
+    "off": 1.22,
+    "def": -0.36,
+    "minutes": 25.6
+   },
+   {
+    "name": "Quinten Post",
+    "off": 0.08,
+    "def": -0.04,
+    "minutes": 8.9
+   },
+   {
+    "name": "Kris Murray",
+    "off": -0.58,
+    "def": 0.29,
+    "minutes": 22.5
+   },
+   {
+    "name": "Lawson Lovering",
+    "off": -0.52,
+    "def": -0.09,
+    "minutes": 12.2
+   },
+   {
+    "name": "Jahmai Mashack",
+    "off": -1.2,
+    "def": 0.07,
+    "minutes": 15.9
+   }
+  ],
+  "ORL": [
+   {
+    "name": "Franz Wagner",
+    "off": 7.37,
+    "def": 0.42,
+    "minutes": 36.0
+   },
+   {
+    "name": "Desmond Bane",
+    "off": 3.84,
+    "def": -0.43,
+    "minutes": 34.3
+   },
+   {
+    "name": "Wendell Carter Jr.",
+    "off": 1.93,
+    "def": 0.32,
+    "minutes": 31.9
+   },
+   {
+    "name": "Anthony Black",
+    "off": 0.93,
+    "def": 0.5,
+    "minutes": 30.2
+   },
+   {
+    "name": "Tristan da Silva",
+    "off": 1.73,
+    "def": -0.43,
+    "minutes": 28.7
+   },
+   {
+    "name": "Goga Bitadze",
+    "off": 0.7,
+    "def": 0.29,
+    "minutes": 20.3
+   },
+   {
+    "name": "Nikola Vu\u010devi\u0107",
+    "off": 0.54,
+    "def": 0.19,
+    "minutes": 14.3
+   },
+   {
+    "name": "Jevon Carter",
+    "off": 0.2,
+    "def": -0.05,
+    "minutes": 12.1
+   },
+   {
+    "name": "Jalen Suggs",
+    "off": -0.5,
+    "def": 0.35,
+    "minutes": 28.0
+   },
+   {
+    "name": "Jamal Cain",
+    "off": -0.18,
+    "def": -0.15,
+    "minutes": 11.0
+   }
+  ],
+  "MIA": [
+   {
+    "name": "Giannis Antetokounmpo",
+    "off": 11.52,
+    "def": 1.55,
+    "minutes": 31.6
+   },
+   {
+    "name": "Bam Adebayo",
+    "off": 6.32,
+    "def": 1.45,
+    "minutes": 32.8
+   },
+   {
+    "name": "Davion Mitchell",
+    "off": 3.83,
+    "def": -0.5,
+    "minutes": 34.4
+   },
+   {
+    "name": "Klay Thompson",
+    "off": 2.33,
+    "def": -0.26,
+    "minutes": 24.7
+   },
+   {
+    "name": "Pelle Larsson",
+    "off": 1.82,
+    "def": -0.41,
+    "minutes": 26.7
+   },
+   {
+    "name": "Bobby Portis Jr.",
+    "off": 0.87,
+    "def": 0.48,
+    "minutes": 18.1
+   },
+   {
+    "name": "Andrew Wiggins",
+    "off": 1.31,
+    "def": 0.01,
+    "minutes": 23.5
+   },
+   {
+    "name": "Simone Fontecchio",
+    "off": 0.93,
+    "def": -0.08,
+    "minutes": 11.6
+   },
+   {
+    "name": "Ryan Conwell",
+    "off": 0.77,
+    "def": -0.28,
+    "minutes": 20.9
+   },
+   {
+    "name": "Nikola Jovi\u0107",
+    "off": 0.15,
+    "def": 0.11,
+    "minutes": 13.8
+   },
+   {
+    "name": "Myron Gardner",
+    "off": 0.17,
+    "def": -0.1,
+    "minutes": 10.5
+   }
+  ],
+  "NYK": [
+   {
+    "name": "Karl-Anthony Towns",
+    "off": 7.27,
+    "def": 1.4,
+    "minutes": 33.5
+   },
+   {
+    "name": "Jalen Brunson",
+    "off": 7.6,
+    "def": -0.58,
+    "minutes": 35.9
+   },
+   {
+    "name": "Mikal Bridges",
+    "off": 1.12,
+    "def": 0.1,
+    "minutes": 31.4
+   },
+   {
+    "name": "Josh Hart",
+    "off": 0.12,
+    "def": 0.66,
+    "minutes": 31.8
+   },
+   {
+    "name": "Landry Shamet",
+    "off": 1.28,
+    "def": -0.65,
+    "minutes": 30.2
+   },
+   {
+    "name": "Andre Drummond",
+    "off": 0.09,
+    "def": 0.44,
+    "minutes": 13.4
+   },
+   {
+    "name": "Tyler Kolek",
+    "off": 0.68,
+    "def": -0.18,
+    "minutes": 10.9
+   },
+   {
+    "name": "James Wiseman",
+    "off": 0.41,
+    "def": 0.07,
+    "minutes": 11.9
+   },
+   {
+    "name": "Jose Alvarado",
+    "off": 0.45,
+    "def": -0.11,
+    "minutes": 12.0
+   },
+   {
+    "name": "Pac\u00f4me Dadiet",
+    "off": 0.04,
+    "def": -0.09,
+    "minutes": 9.6
+   },
+   {
+    "name": "Miles McBride",
+    "off": -0.01,
+    "def": -0.22,
+    "minutes": 18.6
+   },
+   {
+    "name": "Mohamed Diawara",
+    "off": -0.23,
+    "def": -0.11,
+    "minutes": 12.1
+   }
+  ],
+  "ATL": [
+   {
+    "name": "Jalen Johnson",
+    "off": 5.44,
+    "def": 0.76,
+    "minutes": 34.6
+   },
+   {
+    "name": "Dyson Daniels",
+    "off": 2.28,
+    "def": 1.55,
+    "minutes": 34.3
+   },
+   {
+    "name": "Nickeil Alexander-Walker",
+    "off": 4.0,
+    "def": -0.27,
+    "minutes": 32.1
+   },
+   {
+    "name": "Onyeka Okongwu",
+    "off": 2.14,
+    "def": 0.66,
+    "minutes": 32.0
+   },
+   {
+    "name": "Corey Kispert",
+    "off": 1.61,
+    "def": -0.23,
+    "minutes": 16.2
+   },
+   {
+    "name": "Aaron Wiggins",
+    "off": 1.17,
+    "def": 0.05,
+    "minutes": 25.7
+   },
+   {
+    "name": "Zuby Ejiofor",
+    "off": 0.52,
+    "def": -0.07,
+    "minutes": 14.3
+   },
+   {
+    "name": "Luguentz Dort",
+    "off": -0.23,
+    "def": -0.26,
+    "minutes": 23.3
+   },
+   {
+    "name": "Kingston Flemings",
+    "off": -0.48,
+    "def": -0.39,
+    "minutes": 24.2
+   }
+  ],
+  "TOR": [
+   {
+    "name": "Scottie Barnes",
+    "off": 8.79,
+    "def": 1.04,
+    "minutes": 36.7
+   },
+   {
+    "name": "Immanuel Quickley",
+    "off": 4.83,
+    "def": -0.25,
+    "minutes": 33.0
+   },
+   {
+    "name": "Jakob Poeltl",
+    "off": 2.67,
+    "def": 0.47,
+    "minutes": 27.3
+   },
+   {
+    "name": "Collin Murray-Boyles",
+    "off": 1.76,
+    "def": 0.63,
+    "minutes": 23.7
+   },
+   {
+    "name": "Jamison Battle",
+    "off": 1.37,
+    "def": -0.44,
+    "minutes": 21.6
+   },
+   {
+    "name": "Trayce Jackson-Davis",
+    "off": 0.46,
+    "def": 0.34,
+    "minutes": 8.4
+   },
+   {
+    "name": "Allen Graves",
+    "off": 0.61,
+    "def": -0.08,
+    "minutes": 23.2
+   },
+   {
+    "name": "Jamal Shead",
+    "off": 0.95,
+    "def": -0.51,
+    "minutes": 23.9
+   },
+   {
+    "name": "Alijah Martin",
+    "off": 0.09,
+    "def": -0.09,
+    "minutes": 13.1
+   },
+   {
+    "name": "Ja'Kobe Walter",
+    "off": -0.05,
+    "def": -0.38,
+    "minutes": 31.2
+   }
+  ],
+  "CLE": [
+   {
+    "name": "Donovan Mitchell",
+    "off": 7.28,
+    "def": 0.23,
+    "minutes": 34.0
+   },
+   {
+    "name": "Jarrett Allen",
+    "off": 4.07,
+    "def": 1.05,
+    "minutes": 29.3
+   },
+   {
+    "name": "James Harden",
+    "off": 4.39,
+    "def": 0.14,
+    "minutes": 33.4
+   },
+   {
+    "name": "Meleek Thomas",
+    "off": 1.59,
+    "def": -0.05,
+    "minutes": 21.9
+   },
+   {
+    "name": "Peyton Watson",
+    "off": 0.85,
+    "def": 0.42,
+    "minutes": 27.1
+   },
+   {
+    "name": "Thomas Bryant",
+    "off": 1.02,
+    "def": 0.19,
+    "minutes": 14.3
+   },
+   {
+    "name": "Norchad Omier",
+    "off": 0.83,
+    "def": -0.02,
+    "minutes": 9.7
+   },
+   {
+    "name": "Mario Hezonja",
+    "off": 0.32,
+    "def": 0.06,
+    "minutes": 15.7
+   },
+   {
+    "name": "Sam Merrill",
+    "off": 0.82,
+    "def": -0.62,
+    "minutes": 23.0
+   },
+   {
+    "name": "Tyrese Proctor",
+    "off": 0.54,
+    "def": -0.48,
+    "minutes": 21.4
+   },
+   {
+    "name": "Craig Porter Jr.",
+    "off": -0.17,
+    "def": 0.14,
+    "minutes": 9.6
+   },
+   {
+    "name": "Jaylon Tyson",
+    "off": -0.76,
+    "def": -0.35,
+    "minutes": 24.2
+   }
+  ],
+  "HOU": [
+   {
+    "name": "Alperen Sengun",
+    "off": 8.48,
+    "def": 0.42,
+    "minutes": 33.6
+   },
+   {
+    "name": "Kevin Durant",
+    "off": 6.76,
+    "def": 0.23,
+    "minutes": 32.9
+   },
+   {
+    "name": "Amen Thompson",
+    "off": 4.75,
+    "def": 0.38,
+    "minutes": 32.2
+   },
+   {
+    "name": "Jabari Smith Jr.",
+    "off": 2.39,
+    "def": 0.22,
+    "minutes": 31.3
+   },
+   {
+    "name": "Fred VanVleet",
+    "off": 2.34,
+    "def": -0.17,
+    "minutes": 29.7
+   },
+   {
+    "name": "Reed Sheppard",
+    "off": 1.35,
+    "def": 0.38,
+    "minutes": 19.9
+   },
+   {
+    "name": "Tari Eason",
+    "off": 0.86,
+    "def": 0.6,
+    "minutes": 22.6
+   },
+   {
+    "name": "Steven Adams",
+    "off": 0.59,
+    "def": 0.22,
+    "minutes": 16.7
+   },
+   {
+    "name": "Isaiah Crawford",
+    "off": 0.14,
+    "def": -0.02,
+    "minutes": 4.8
+   },
+   {
+    "name": "Bruce Thornton",
+    "off": 0.06,
+    "def": -0.05,
+    "minutes": 3.6
+   },
+   {
+    "name": "Bogdan Bogdanovi\u0107",
+    "off": 0.18,
+    "def": -0.18,
+    "minutes": 11.8
+   },
+   {
+    "name": "Jae'Sean Tate",
+    "off": -0.02,
+    "def": -0.06,
+    "minutes": 4.3
+   },
+   {
+    "name": "Marcus Smart",
+    "off": -1.02,
+    "def": 0.01,
+    "minutes": 23.1
+   }
+  ],
+  "NOP": [
+   {
+    "name": "Zion Williamson",
+    "off": 8.46,
+    "def": 0.39,
+    "minutes": 34.2
+   },
+   {
+    "name": "Trey Murphy III",
+    "off": 4.29,
+    "def": 0.62,
+    "minutes": 34.0
+   },
+   {
+    "name": "Derik Queen",
+    "off": 1.78,
+    "def": 1.07,
+    "minutes": 21.6
+   },
+   {
+    "name": "Saddiq Bey",
+    "off": 2.71,
+    "def": 0.1,
+    "minutes": 31.5
+   },
+   {
+    "name": "Jeremiah Fears",
+    "off": 2.47,
+    "def": 0.23,
+    "minutes": 31.4
+   },
+   {
+    "name": "Jordan Poole",
+    "off": 2.8,
+    "def": -0.61,
+    "minutes": 21.7
+   },
+   {
+    "name": "Bryce McGowens",
+    "off": 0.96,
+    "def": -0.17,
+    "minutes": 18.1
+   },
+   {
+    "name": "Yves Missi",
+    "off": 0.17,
+    "def": 0.59,
+    "minutes": 20.1
+   },
+   {
+    "name": "Trendon Watford",
+    "off": 0.51,
+    "def": 0.02,
+    "minutes": 15.9
+   },
+   {
+    "name": "Karlo Matkovi\u0107",
+    "off": 0.1,
+    "def": 0.1,
+    "minutes": 13.7
+   },
+   {
+    "name": "Herbert Jones",
+    "off": -1.98,
+    "def": -0.23,
+    "minutes": 26.3
+   }
+  ],
+  "SAS": [
+   {
+    "name": "Victor Wembanyama",
+    "off": 11.54,
+    "def": 3.56,
+    "minutes": 33.1
+   },
+   {
+    "name": "Stephon Castle",
+    "off": 5.27,
+    "def": 0.02,
+    "minutes": 32.5
+   },
+   {
+    "name": "Dylan Harper",
+    "off": 4.95,
+    "def": -0.08,
+    "minutes": 27.7
+   },
+   {
+    "name": "De'Aaron Fox",
+    "off": 2.39,
+    "def": -0.06,
+    "minutes": 30.6
+   },
+   {
+    "name": "Devin Vassell",
+    "off": 1.1,
+    "def": 0.8,
+    "minutes": 32.2
+   },
+   {
+    "name": "Julian Champagnie",
+    "off": 0.56,
+    "def": 0.38,
+    "minutes": 28.9
+   },
+   {
+    "name": "Luke Kornet",
+    "off": 0.79,
+    "def": -0.02,
+    "minutes": 14.8
+   },
+   {
+    "name": "Keldon Johnson",
+    "off": 0.75,
+    "def": -0.16,
+    "minutes": 21.7
+   },
+   {
+    "name": "Jordan McLaughlin",
+    "off": 0.24,
+    "def": 0.21,
+    "minutes": 10.5
+   },
+   {
+    "name": "Harrison Barnes",
+    "off": 0.13,
+    "def": -0.31,
+    "minutes": 12.9
+   },
+   {
+    "name": "Tarris Reed Jr.",
+    "off": -0.17,
+    "def": -0.02,
+    "minutes": 7.2
+   },
+   {
+    "name": "Carter Bryant",
+    "off": -0.43,
+    "def": -0.21,
+    "minutes": 16.2
+   }
+  ],
+  "MIN": [
+   {
+    "name": "Ayo Dosunmu",
+    "off": 3.6,
+    "def": -0.07,
+    "minutes": 33.7
+   },
+   {
+    "name": "Bones Hyland",
+    "off": 3.45,
+    "def": 0.05,
+    "minutes": 21.1
+   },
+   {
+    "name": "Jaden McDaniels",
+    "off": 3.08,
+    "def": 0.33,
+    "minutes": 34.2
+   },
+   {
+    "name": "Joan Beringer",
+    "off": 1.41,
+    "def": 1.01,
+    "minutes": 19.4
+   },
+   {
+    "name": "Terrence Shannon Jr",
+    "off": 2.75,
+    "def": -0.55,
+    "minutes": 26.7
+   },
+   {
+    "name": "Jonathan Kuminga",
+    "off": 1.56,
+    "def": -0.0,
+    "minutes": 32.5
+   },
+   {
+    "name": "Rudy Gobert",
+    "off": 0.43,
+    "def": 1.0,
+    "minutes": 30.7
+   },
+   {
+    "name": "Trey Lyles",
+    "off": 0.56,
+    "def": 0.26,
+    "minutes": 23.0
+   },
+   {
+    "name": "Zyon Pullin",
+    "off": 0.67,
+    "def": -0.09,
+    "minutes": 9.6
+   }
+  ],
+  "SAC": [
+   {
+    "name": "Domantas Sabonis",
+    "off": 4.63,
+    "def": 0.43,
+    "minutes": 30.2
+   },
+   {
+    "name": "Darius Acuff Jr.",
+    "off": 4.59,
+    "def": -0.46,
+    "minutes": 37.2
+   },
+   {
+    "name": "Precious Achiuwa",
+    "off": 1.48,
+    "def": 0.59,
+    "minutes": 21.7
+   },
+   {
+    "name": "Malik Monk",
+    "off": 1.39,
+    "def": -0.15,
+    "minutes": 16.9
+   },
+   {
+    "name": "De'Andre Hunter",
+    "off": 1.18,
+    "def": -0.45,
+    "minutes": 35.2
+   },
+   {
+    "name": "Dylan Cardwell",
+    "off": 0.22,
+    "def": 0.23,
+    "minutes": 13.7
+   },
+   {
+    "name": "Keegan Murray",
+    "off": -0.43,
+    "def": 0.49,
+    "minutes": 33.1
+   },
+   {
+    "name": "Daeqwon Plowden",
+    "off": 0.1,
+    "def": -0.3,
+    "minutes": 13.2
+   },
+   {
+    "name": "Leaky Black",
+    "off": -0.82,
+    "def": 0.43,
+    "minutes": 17.3
+   },
+   {
+    "name": "Emanuel Sharp",
+    "off": -0.43,
+    "def": -0.44,
+    "minutes": 16.8
+   },
+   {
+    "name": "Gabe Vincent",
+    "off": -0.51,
+    "def": -0.39,
+    "minutes": 14.1
+   }
+  ],
+  "UTA": [
+   {
+    "name": "Keyonte George",
+    "off": 6.3,
+    "def": -0.23,
+    "minutes": 35.7
+   },
+   {
+    "name": "Jusuf Nurki\u0107",
+    "off": 2.46,
+    "def": 0.97,
+    "minutes": 23.8
+   },
+   {
+    "name": "Jaxson Hayes",
+    "off": 2.73,
+    "def": 0.31,
+    "minutes": 23.5
+   },
+   {
+    "name": "Darryn Peterson",
+    "off": 2.61,
+    "def": 0.27,
+    "minutes": 32.3
+   },
+   {
+    "name": "Brice Sensabaugh",
+    "off": 2.72,
+    "def": -0.04,
+    "minutes": 24.8
+   },
+   {
+    "name": "Ace Bailey",
+    "off": 1.8,
+    "def": 0.35,
+    "minutes": 32.1
+   },
+   {
+    "name": "Kyle Filipowski",
+    "off": 1.19,
+    "def": 0.27,
+    "minutes": 13.2
+   },
+   {
+    "name": "Mo Bamba",
+    "off": 0.76,
+    "def": 0.56,
+    "minutes": 17.5
+   },
+   {
+    "name": "Svi Mykhailiuk",
+    "off": 0.79,
+    "def": -0.42,
+    "minutes": 23.6
+   },
+   {
+    "name": "Josh Okogie",
+    "off": -1.16,
+    "def": 0.09,
+    "minutes": 15.1
+   },
+   {
+    "name": "Josh Green",
+    "off": -1.08,
+    "def": -0.42,
+    "minutes": 19.5
+   }
+  ],
+  "LAC": [
+   {
+    "name": "Darius Garland",
+    "off": 5.04,
+    "def": -0.67,
+    "minutes": 31.5
+   },
+   {
+    "name": "Brandon Ingram",
+    "off": 3.3,
+    "def": 0.29,
+    "minutes": 31.8
+   },
+   {
+    "name": "Brook Lopez",
+    "off": 2.12,
+    "def": 0.32,
+    "minutes": 24.5
+   },
+   {
+    "name": "Isaiah Jackson",
+    "off": 1.74,
+    "def": 0.26,
+    "minutes": 15.0
+   },
+   {
+    "name": "Rui Hachimura",
+    "off": 1.67,
+    "def": 0.24,
+    "minutes": 30.7
+   },
+   {
+    "name": "Derrick Jones Jr.",
+    "off": 0.8,
+    "def": 0.46,
+    "minutes": 27.6
+   },
+   {
+    "name": "Keaton Wagler",
+    "off": 1.4,
+    "def": -0.34,
+    "minutes": 19.6
+   },
+   {
+    "name": "Baba Miller",
+    "off": 0.54,
+    "def": 0.13,
+    "minutes": 9.3
+   },
+   {
+    "name": "Yanic Konan Niederh\u00e4user",
+    "off": 0.36,
+    "def": 0.12,
+    "minutes": 13.4
+   },
+   {
+    "name": "Kris Dunn",
+    "off": -0.38,
+    "def": 0.59,
+    "minutes": 22.4
+   },
+   {
+    "name": "Kobe Sanders",
+    "off": 0.07,
+    "def": -0.13,
+    "minutes": 14.9
+   },
+   {
+    "name": "Max Strus",
+    "off": 0.11,
+    "def": -0.37,
+    "minutes": 25.0
+   }
+  ],
+  "DEN": [
+   {
+    "name": "Nikola Joki\u0107",
+    "off": 10.27,
+    "def": 1.81,
+    "minutes": 36.4
+   },
+   {
+    "name": "Jamal Murray",
+    "off": 8.26,
+    "def": 0.34,
+    "minutes": 36.1
+   },
+   {
+    "name": "DeMar DeRozan",
+    "off": 2.57,
+    "def": -0.26,
+    "minutes": 21.6
+   },
+   {
+    "name": "Christian Braun",
+    "off": 1.61,
+    "def": 0.15,
+    "minutes": 32.6
+   },
+   {
+    "name": "Marvin Bagley III",
+    "off": 1.62,
+    "def": -0.01,
+    "minutes": 13.0
+   },
+   {
+    "name": "Aaron Gordon",
+    "off": 1.79,
+    "def": -0.2,
+    "minutes": 27.1
+   },
+   {
+    "name": "Cameron Johnson",
+    "off": 1.42,
+    "def": -0.06,
+    "minutes": 28.0
+   },
+   {
+    "name": "Julian Strawther",
+    "off": 1.18,
+    "def": -0.24,
+    "minutes": 17.8
+   },
+   {
+    "name": "Trevon Brazile",
+    "off": 0.51,
+    "def": 0.2,
+    "minutes": 16.4
+   },
+   {
+    "name": "Ryan Nembhard",
+    "off": 0.4,
+    "def": -0.22,
+    "minutes": 16.9
+   },
+   {
+    "name": "Tyus Jones",
+    "off": -0.39,
+    "def": -0.04,
+    "minutes": 9.8
+   },
+   {
+    "name": "Spencer Jones",
+    "off": -1.1,
+    "def": -0.3,
+    "minutes": 18.6
+   }
+  ],
+  "PHX": [
+   {
+    "name": "Devin Booker",
+    "off": 7.53,
+    "def": -0.8,
+    "minutes": 36.0
+   },
+   {
+    "name": "Miles Bridges",
+    "off": 2.84,
+    "def": 0.4,
+    "minutes": 28.3
+   },
+   {
+    "name": "Dillon Brooks",
+    "off": 3.52,
+    "def": -1.06,
+    "minutes": 30.8
+   },
+   {
+    "name": "Jordan Goodwin",
+    "off": 0.99,
+    "def": 0.37,
+    "minutes": 21.2
+   },
+   {
+    "name": "Collin Gillespie",
+    "off": 1.16,
+    "def": 0.15,
+    "minutes": 26.3
+   },
+   {
+    "name": "Khaman Maluach",
+    "off": 0.96,
+    "def": 0.22,
+    "minutes": 20.4
+   },
+   {
+    "name": "Luke Kennard",
+    "off": 0.63,
+    "def": -0.24,
+    "minutes": 18.1
+   },
+   {
+    "name": "Ryan Dunn",
+    "off": 0.01,
+    "def": 0.3,
+    "minutes": 14.7
+   },
+   {
+    "name": "Oso Ighodaro",
+    "off": 0.19,
+    "def": -0.05,
+    "minutes": 23.5
+   },
+   {
+    "name": "Koa Peat",
+    "off": 0.15,
+    "def": -0.06,
+    "minutes": 3.8
+   }
+  ],
+  "DAL": [
+   {
+    "name": "Cooper Flagg",
+    "off": 8.38,
+    "def": 1.42,
+    "minutes": 35.5
+   },
+   {
+    "name": "Kyrie Irving",
+    "off": 5.65,
+    "def": 0.13,
+    "minutes": 32.4
+   },
+   {
+    "name": "Daniel Gafford",
+    "off": 3.36,
+    "def": 0.97,
+    "minutes": 25.8
+   },
+   {
+    "name": "P.J. Washington",
+    "off": 1.3,
+    "def": 0.5,
+    "minutes": 30.2
+   },
+   {
+    "name": "Santi Aldama",
+    "off": 1.47,
+    "def": 0.26,
+    "minutes": 17.7
+   },
+   {
+    "name": "Naji Marshall",
+    "off": 1.41,
+    "def": 0.25,
+    "minutes": 20.9
+   },
+   {
+    "name": "Caleb Martin",
+    "off": 0.27,
+    "def": 0.31,
+    "minutes": 21.4
+   },
+   {
+    "name": "Zaccharie Risacher",
+    "off": 0.12,
+    "def": 0.32,
+    "minutes": 22.2
+   },
+   {
+    "name": "Walter Clayton Jr.",
+    "off": 0.48,
+    "def": -0.11,
+    "minutes": 15.3
+   },
+   {
+    "name": "Moussa Ciss\u00e9",
+    "off": 0.08,
+    "def": 0.21,
+    "minutes": 6.4
+   },
+   {
+    "name": "Morez Johnson Jr.",
+    "off": 0.17,
+    "def": -0.22,
+    "minutes": 18.1
+   },
+   {
+    "name": "Max Christie",
+    "off": -0.11,
+    "def": 0.04,
+    "minutes": 16.4
+   }
+  ],
+  "CHI": [
+   {
+    "name": "Tre Jones",
+    "off": 4.3,
+    "def": 0.25,
+    "minutes": 21.9
+   },
+   {
+    "name": "Josh Giddey",
+    "off": 2.85,
+    "def": 0.76,
+    "minutes": 29.6
+   },
+   {
+    "name": "Jalen Smith",
+    "off": 3.19,
+    "def": 0.38,
+    "minutes": 25.5
+   },
+   {
+    "name": "Matas Buzelis",
+    "off": 2.67,
+    "def": 0.33,
+    "minutes": 28.9
+   },
+   {
+    "name": "Buddy Hield",
+    "off": 2.44,
+    "def": 0.13,
+    "minutes": 22.1
+   },
+   {
+    "name": "Nic Claxton",
+    "off": 1.44,
+    "def": 0.25,
+    "minutes": 21.2
+   },
+   {
+    "name": "Zach Collins",
+    "off": 0.82,
+    "def": -0.04,
+    "minutes": 13.0
+   },
+   {
+    "name": "Jordan Hawkins",
+    "off": 0.34,
+    "def": -0.05,
+    "minutes": 16.8
+   },
+   {
+    "name": "Noa Essengue",
+    "off": 0.32,
+    "def": -0.28,
+    "minutes": 14.0
+   },
+   {
+    "name": "Isaac Okoro",
+    "off": -0.2,
+    "def": -0.38,
+    "minutes": 26.6
+   },
+   {
+    "name": "Patrick Williams",
+    "off": -0.91,
+    "def": 0.25,
+    "minutes": 19.2
+   }
+  ],
+  "WAS": [
+   {
+    "name": "Anthony Davis",
+    "off": 7.81,
+    "def": 2.09,
+    "minutes": 35.4
+   },
+   {
+    "name": "Trae Young",
+    "off": 6.66,
+    "def": -0.26,
+    "minutes": 32.6
+   },
+   {
+    "name": "Kyshawn George",
+    "off": 3.06,
+    "def": 0.19,
+    "minutes": 34.1
+   },
+   {
+    "name": "AJ Dybantsa",
+    "off": 1.86,
+    "def": 0.54,
+    "minutes": 34.7
+   },
+   {
+    "name": "Alex Sarr",
+    "off": 0.99,
+    "def": 0.81,
+    "minutes": 25.7
+   },
+   {
+    "name": "Deandre Ayton",
+    "off": 0.52,
+    "def": 0.07,
+    "minutes": 11.7
+   },
+   {
+    "name": "Will Riley",
+    "off": 0.46,
+    "def": -0.15,
+    "minutes": 14.2
+   },
+   {
+    "name": "Bilal Coulibaly",
+    "off": 0.04,
+    "def": 0.21,
+    "minutes": 23.7
+   },
+   {
+    "name": "Bub Carrington",
+    "off": 0.23,
+    "def": -0.25,
+    "minutes": 13.5
+   },
+   {
+    "name": "Tre Mann",
+    "off": -0.11,
+    "def": 0.03,
+    "minutes": 4.3
+   },
+   {
+    "name": "Khris Middleton",
+    "off": -0.14,
+    "def": -0.3,
+    "minutes": 14.7
+   },
+   {
+    "name": "Tre Johnson",
+    "off": -0.01,
+    "def": -0.49,
+    "minutes": 17.9
+   }
+  ],
+  "POR": [
+   {
+    "name": "Deni Avdija",
+    "off": 7.16,
+    "def": 0.51,
+    "minutes": 32.9
+   },
+   {
+    "name": "Ja Morant",
+    "off": 4.75,
+    "def": -0.17,
+    "minutes": 28.7
+   },
+   {
+    "name": "Donovan Clingan",
+    "off": 3.14,
+    "def": 1.39,
+    "minutes": 28.8
+   },
+   {
+    "name": "Jrue Holiday",
+    "off": 2.75,
+    "def": 0.13,
+    "minutes": 29.9
+   },
+   {
+    "name": "Robert Williams III",
+    "off": 1.57,
+    "def": 1.02,
+    "minutes": 17.4
+   },
+   {
+    "name": "Micah Potter",
+    "off": 0.74,
+    "def": 0.17,
+    "minutes": 12.3
+   },
+   {
+    "name": "Scoot Henderson",
+    "off": 1.03,
+    "def": -0.62,
+    "minutes": 27.3
+   },
+   {
+    "name": "Toumani Camara",
+    "off": 0.32,
+    "def": -0.09,
+    "minutes": 33.1
+   },
+   {
+    "name": "Branden Carlson",
+    "off": 0.06,
+    "def": 0.15,
+    "minutes": 7.8
+   },
+   {
+    "name": "John Tonje",
+    "off": 0.02,
+    "def": -0.01,
+    "minutes": 4.9
+   },
+   {
+    "name": "Jayson Kent",
+    "off": -0.36,
+    "def": -0.02,
+    "minutes": 9.1
+   },
+   {
+    "name": "Sidy Cissoko",
+    "off": -0.43,
+    "def": -0.3,
+    "minutes": 26.2
+   }
+  ],
+  "LAL": [
+   {
+    "name": "Luka Don\u010di\u0107",
+    "off": 12.34,
+    "def": 1.23,
+    "minutes": 36.7
+   },
+   {
+    "name": "Austin Reaves",
+    "off": 6.14,
+    "def": -0.23,
+    "minutes": 36.4
+   },
+   {
+    "name": "Walker Kessler",
+    "off": 3.06,
+    "def": 1.68,
+    "minutes": 32.6
+   },
+   {
+    "name": "Collin Sexton",
+    "off": 2.08,
+    "def": -0.2,
+    "minutes": 17.0
+   },
+   {
+    "name": "Sandro Mamukelashvili",
+    "off": 0.98,
+    "def": 0.44,
+    "minutes": 19.0
+   },
+   {
+    "name": "Quentin Grimes",
+    "off": 1.7,
+    "def": -0.51,
+    "minutes": 29.1
+   },
+   {
+    "name": "Ziaire Williams",
+    "off": 1.1,
+    "def": -0.05,
+    "minutes": 21.9
+   },
+   {
+    "name": "Matisse Thybulle",
+    "off": -0.84,
+    "def": 1.29,
+    "minutes": 22.9
+   },
+   {
+    "name": "Jarred Vanderbilt",
+    "off": -0.32,
+    "def": 0.18,
+    "minutes": 10.0
+   },
+   {
+    "name": "Adou Thiero",
+    "off": -0.22,
+    "def": 0.08,
+    "minutes": 6.9
+   },
+   {
+    "name": "Jake LaRavia",
+    "off": -0.71,
+    "def": 0.11,
+    "minutes": 25.2
+   }
+  ]
+ }
+}

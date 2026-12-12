@@ -1,0 +1,81 @@
+name: Basketball site data
+
+# Refreshes the NBA page's over/under picks and odds-based data (site/data/basketball.json) just before the
+# evening's tip-offs, and commits it to main.
+#
+# NBA.com does not answer GitHub's servers, so this job never calls it. Game results and the schedule are
+# downloaded on a Mac by basketball/scripts/refresh_site.sh, which commits
+# basketball/data/processed/games.csv and schedule.csv (see that script). This job uses those files:
+#
+#   1. the database, rebuilt from the committed games and historical odds;
+#   2. the latest live odds the "Basketball live odds" job saved in the private bucket (no API credits);
+#   3. export_site.py --sync-picks: picks for upcoming games, saved with their lines in the bucket's private
+#      ledger so they can be graded after the games. Only the picks reach the public JSON, never the lines.
+#
+# If refresh_site.sh has not run for a while, results and ratings lag, and the step summary says so.
+#
+# Secrets: SUPABASE_URL and SUPABASE_SECRET_KEY (already set for the odds job).
+on:
+  schedule:
+    - cron: "17 23 * * *"   # 23:17 UTC: after the 22:41 odds fetch, before the first tip-offs (~00:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: basketball-site
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: basketball/requirements.txt
+      - run: pip install -r basketball/requirements.txt
+
+      - name: Rebuild the database from the committed games
+        run: |
+          if [ ! -f basketball/data/processed/schedule.csv ]; then
+            echo "basketball/data/processed/schedule.csv is not on main yet: run basketball/scripts/refresh_site.sh on the Mac first." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1   # without it the export would publish a page with no upcoming games
+          fi
+          python3 basketball/src/db.py
+          latest=$(tail -n 1 basketball/data/processed/games.csv | cut -d, -f3)
+          echo "Results through $latest (from refresh_site.sh's last run)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$latest" \< "$(date -u -d '3 days ago' +%Y-%m-%d)" ]; then
+            echo "That is more than 3 days old: run basketball/scripts/refresh_site.sh on the Mac." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Copy the latest live odds from the bucket
+        run: python3 basketball/src/ingest/fetch_live_odds.py --from-bucket
+
+      - name: Export the site data
+        run: |
+          set -o pipefail
+          python3 basketball/src/export_site.py --sync-picks --schedule basketball/data/processed/schedule.csv | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the new data to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/basketball.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "Update NBA site data ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main

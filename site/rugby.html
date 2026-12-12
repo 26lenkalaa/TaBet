@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>International rugby · TaBet</title>
+<meta name="description" content="TaBet's forecasts for men's international rugby: win, draw and loss chances, a predicted score, and how we compare with the betting market.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-tamid.png?v=2">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261130">
+<style>
+main.page { padding-top: 28px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 40px; }
+.kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.kicker .px { font-size: 11px; color: var(--accent); }
+.kicker .sub { font-size: 13px; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #2EA062; animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46,160,98,.6); } 100% { box-shadow: 0 0 0 10px rgba(46,160,98,0); } }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.head h2 { margin: 6px 0 0; font-size: 24px; }
+.head .note { font-size: 14px; color: var(--muted); }
+.badge.light { box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -4px 0 var(--ring); }
+.badge.lg.light { box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -6px 0 var(--ring); }
+
+/* the highlight test on a rugby pitch */
+.pitch { position: relative; overflow: hidden; border-radius: 24px; margin-top: 14px; padding: clamp(20px, 6vw, 64px) clamp(12px, 5vw, 72px);
+  background: #1E5A2B repeating-linear-gradient(90deg, #2B6E37 0 100px, #276633 100px 200px); }
+.pitch svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pitch .lines * { vector-effect: non-scaling-stroke; }
+.feat { position: relative; max-width: 900px; margin: 0 auto; background: var(--dark); color: #fff; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.feat .row1 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: var(--dark-muted); }
+.feat .row1 h2 { margin: 0; font-size: 15px; font-weight: 500; }
+.countdown { font-size: 13px; }
+.countdown b { font-family: var(--px); font-weight: 400; color: var(--gold); }
+.teams3 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.side { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.side.away { justify-content: flex-end; text-align: right; }
+.side .nm { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.side.away .nm { align-items: flex-end; }
+.side .team { font-size: 22px; font-weight: 700; }
+.side .pct { font-family: var(--px); font-size: 26px; }
+.mid { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--dark-muted); text-align: center; }
+.mid .score { font-family: var(--px); font-size: 22px; padding: 10px 14px; border-radius: 12px; background: #000; color: var(--gold); white-space: nowrap; }
+.cmp { display: flex; flex-direction: column; gap: 10px; }
+.cmp .r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 120px; align-items: center; gap: 12px; font-size: 13px; }
+.cmp .who { font-weight: 600; }
+.cmp .nums { color: var(--dark-muted); text-align: right; }
+.pbar.big { height: 14px; border-radius: 7px; }
+.pbar.mkt { opacity: .6; }
+.feat .foot { margin: 0; font-size: 14px; color: var(--dark-muted); }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.tile .k { font-size: 13px; color: var(--muted); }
+.tile .v { font-family: var(--px); font-size: 22px; }
+.tile .v small { font-family: var(--sans); font-size: 15px; color: var(--muted); }
+.tile .s { font-size: 13px; color: var(--muted); }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.gcard { display: flex; flex-direction: column; gap: 14px; padding: 0 20px 18px; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.gcard .strip { display: flex; height: 5px; margin: 0 -20px; }
+.gcard .strip span { flex: 1; }
+.gcard .when { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; font-size: 13px; color: var(--muted); }
+.gaptag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--gap-bg); color: var(--gap-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; column-gap: 12px; align-items: center; }
+.pair .t { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 16px; }
+.pair .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pair .t b { font-weight: 700; }
+.pair .pct { font-family: var(--px); font-size: 15px; color: var(--muted); }
+.pair .pct.fav { color: var(--ink); }
+.gcard .sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.gcard .sub b { color: var(--ink); font-weight: 600; }
+.gcard .why { margin: 0; font-size: 13px; color: var(--gap-ink); font-weight: 500; }
+.res { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.res .t { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; font-weight: 600; }
+.res .t.away { justify-content: flex-end; }
+.res .sc { font-family: var(--px); font-size: 17px; padding: 8px 12px; border-radius: 10px; background: var(--dark); color: #fff; white-space: nowrap; }
+.tag.miss { background: var(--soft); color: #3A4048; }
+
+/* ratings */
+table.rt { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.rt th, table.rt td { padding: 10px 8px; text-align: left; }
+table.rt thead th { font-size: 12px; font-weight: 600; color: var(--muted); }
+table.rt tbody tr { border-top: 1px solid var(--soft); }
+table.rt td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.rt .team { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+table.rt .rank { width: 36px; font-family: var(--px); font-size: 11px; color: var(--muted); }
+.rbar { height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; }
+.scroll { overflow-x: auto; }
+
+details.how { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 22px; }
+details.how summary { min-height: 56px; display: flex; align-items: center; font-size: 15px; font-weight: 600; cursor: pointer; }
+details.how div { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; font-size: 14px; line-height: 1.6; color: #3A4048; max-width: 75ch; }
+details.how p { margin: 0; }
+.built { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* stepping through upcoming tests on the pitch */
+.kicker .count { margin-left: auto; font-size: 13px; color: var(--muted); }
+.pitch.nav { padding-left: max(clamp(12px, 5vw, 72px), 92px); padding-right: max(clamp(12px, 5vw, 72px), 92px); }
+.navbtn { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 0; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.35); font-size: 18px; }
+.navbtn.prev { left: 16px; } .navbtn.next { right: 16px; }
+.navbtn:disabled { opacity: .35; cursor: default; }
+.navbtn:hover:not(:disabled) { background: #FFE27A; }
+
+/* match predictor controls */
+.pickbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.pickbar .select select { min-width: 200px; }
+.pickbar .swap { width: 44px; padding: 0; font-size: 18px; }
+.venue { display: flex; gap: 6px; }
+.venue .btn { min-height: 44px; border-radius: 999px; font-size: 13px; }
+#picker[hidden] { display: none; }
+
+/* match preview */
+.preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.preview .card h3 { margin: 0 0 4px; font-size: 16px; }
+.preview .card p.s { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.bands { display: flex; flex-direction: column; gap: 6px; }
+.band { display: grid; grid-template-columns: 120px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 13px; }
+.band .lab { color: #3A4048; }
+.band .track { height: 14px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.band .fill { height: 100%; border-radius: 4px; }
+.band .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form .who { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.form .dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.fd { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 54px; padding: 6px 4px; border-radius: 10px; background: var(--bg); font-size: 11px; color: var(--muted); }
+.fd b { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; color: #fff; }
+.fd b.W { background: #1F7A4C; } .fd b.D { background: #9AA0A8; } .fd b.L { background: #B42318; }
+.h2h ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.h2h li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+.h2h .sum { margin: 0 0 10px; font-size: 14px; }
+table.vs { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.vs td, table.vs th { padding: 8px 6px; }
+table.vs th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; }
+table.vs td { text-align: center; font-variant-numeric: tabular-nums; }
+table.vs td.k { color: var(--muted); font-size: 13px; }
+table.vs td.better { font-weight: 700; }
+table.vs tbody tr { border-top: 1px solid var(--soft); }
+
+/* insights */
+.insights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.insights li { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.insights .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-family: var(--px); font-size: 10px; }
+
+/* tournament */
+.trows { display: flex; flex-direction: column; gap: 8px; }
+.trow { display: grid; grid-template-columns: 28px minmax(120px, 200px) minmax(0, 1fr) 56px 90px; align-items: center; gap: 12px; font-size: 14px; }
+.trow .t { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.trow .track { height: 16px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.trow .fill { height: 100%; border-radius: 4px; background: var(--accent); }
+.trow .v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trow .e { text-align: right; color: var(--muted); font-size: 13px; }
+.trow.hd { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* reliability */
+.rel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.rel .card h3 { margin: 0 0 4px; font-size: 16px; }
+.rel .card p.s { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.cal { display: flex; flex-direction: column; gap: 10px; }
+.cal .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 13px; }
+.cal .bars { display: flex; flex-direction: column; gap: 3px; }
+.cal .b { height: 9px; border-radius: 3px; }
+.cal .b.said { background: var(--line-2); } .cal .b.hap { background: var(--accent); }
+.cal .n { text-align: right; color: var(--muted); font-size: 12px; }
+table.sm { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.sm th, table.sm td { padding: 8px 6px; text-align: left; }
+table.sm thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
+table.sm td.n, table.sm th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.sm tbody tr { border-top: 1px solid var(--soft); }
+.miss li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+.miss ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.miss .m { font-size: 12px; color: var(--muted); }
+
+/* team table extras */
+.chg.up { color: #1F7A4C; font-weight: 700; } .chg.down { color: #B42318; font-weight: 700; }
+.mini { display: inline-flex; gap: 3px; }
+.mini b { width: 16px; height: 16px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; }
+.mini b.W { background: #1F7A4C; } .mini b.D { background: #9AA0A8; } .mini b.L { background: #B42318; }
+.gcard .prev-btn { align-self: flex-start; min-height: 40px; font-size: 13px; }
+@media (max-width: 640px) {
+  .pitch.nav { padding-left: 24px; padding-right: 24px; }
+  .navbtn { width: 42px; height: 42px; } .navbtn.prev { left: 2px; } .navbtn.next { right: 2px; }
+  .trow { grid-template-columns: 22px minmax(0, 1fr) 70px 50px; } .trow .track { display: none; }
+  .band { grid-template-columns: 96px minmax(0, 1fr) 40px; }
+}
+@media (max-width: 640px) {
+  .teams3 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .side.away { flex-direction: row-reverse; justify-content: flex-end; text-align: left; }
+  .side.away .nm { align-items: flex-start; }
+  .side .nm { flex-direction: row; align-items: baseline; justify-content: space-between; flex: 1; gap: 12px; }
+  .side .team { font-size: 17px; }
+  .side .pct { font-size: 18px; }
+  .badge.lg { width: 48px; height: 48px; font-size: 10px; }
+  .mid { order: 3; flex-direction: row; justify-content: space-between; }
+  .feat { padding: 20px; }
+  .cmp .r { grid-template-columns: 56px minmax(0, 1fr); }
+  .cmp .nums { grid-column: 2; text-align: left; }
+}
+</style>
+</head>
+<body>
+<div id="shell" data-sport="rugby" data-page="home"></div>
+<script src="common.js?v=20261130"></script>
+<script src="teams.js?v=20261116"></script>
+<script src="rugby-teams.js?v=20261130"></script>
+<script src="shell.js?v=20261201"></script>
+
+<main class="wrap page">
+  <section id="picker" aria-labelledby="picker-title" hidden>
+    <div class="head"><div><span class="px" style="font-size:11px;color:var(--accent)">MATCH PREDICTOR</span><h1 id="picker-title" style="margin:6px 0 0;font-size:28px;line-height:1.2">Pick any two nations</h1></div>
+      <span class="note" id="asof"></span></div>
+    <div class="pickbar">
+      <label class="select">Home side <select id="p-home"></select></label>
+      <button class="btn swap" id="p-swap" type="button" aria-label="Swap the two teams">⇄</button>
+      <label class="select">Away side <select id="p-away"></select></label>
+      <div class="select" role="group" aria-label="Venue">Venue
+        <div class="venue"><button class="btn" type="button" data-v="home" aria-pressed="true">At the home side</button><button class="btn" type="button" data-v="neutral" aria-pressed="false">Neutral ground</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="next" aria-labelledby="next-title"><div class="empty">Loading rugby forecasts…</div></section>
+  <section id="preview" aria-labelledby="preview-title"></section>
+  <section id="insights" aria-labelledby="insights-title"></section>
+  <section id="tiles" aria-label="How the model has done"></section>
+  <section id="tournaments" aria-labelledby="tour-title"></section>
+  <section id="coming" aria-labelledby="coming-title"></section>
+  <section id="latest" aria-labelledby="latest-title"></section>
+  <section id="ratings" aria-labelledby="ratings-title"></section>
+  <section id="reliability" aria-labelledby="rel-title"></section>
+  <section id="facts" aria-labelledby="facts-title"></section>
+  <details class="how">
+    <summary>How the rugby forecasts work</summary>
+    <div>
+      <p><b>Team ratings in points.</b> Every national side has a rating in points, made of two parts. The first is an anchor from World Rugby’s official ranking points as they stood before each game. It puts all 114 ranked nations on one scale, which matters because most teams only play inside their own region: without it, a side that beats its neighbours by 50 would look as strong as one that runs New Zealand close. The second part is what results say on top, judged against what the model expected: losing narrowly to a much stronger side barely costs anything (and can even help), while thrashing a much weaker side earns very little. After every test that adjustment is also eased back towards the anchor, so a few results against weak opposition can’t lift a team ten places.</p>
+      <p><b>From ratings to chances.</b> The expected margin is the difference in ratings plus 3 points for playing at home (none at a World Cup, which is played at a neutral host). Real margins spread around that, which turns the expected margin into a chance of a home win, a draw (rare in rugby) and an away win.</p>
+      <p><b>How the settings are chosen.</b> Every day, the settings (how much the anchor counts, how fast results move a rating, how quickly it eases back, and the spread of margins) are re-chosen on all but the last two years of tests, then checked on those last two years, which the choice never saw. The track record above says how that check went.</p>
+      <p><b>The predicted score.</b> Each side’s recent points for and against give the expected total, which is split around the expected margin.</p>
+      <p><b>Scoring.</b> Every past game is replayed in date order: the forecast is made before the result is known, scored, and only then used to update the ratings. Games where a side had played fewer than three tests in our data aren’t scored.</p>
+      <p><b>The market.</b> The last bookmaker odds read before kickoff, with the bookmakers’ margin removed, then the middle value across bookmakers. Odds are a benchmark only; they never go into the model. We only have odds from the day we started collecting them, so this comparison grows over time.</p>
+      <p id="data-note"><b>Data.</b> Men’s international tests between ranked nations, read once a day. Games against invitational, second-string and club sides are left out.</p>
+    </div>
+  </details>
+  <p class="built" id="built"></p>
+  <footer class="site-foot">
+    <span>TaBet, SWEF Fall 2026, TAMID at Northeastern</span>
+    <span>Not a betting tool. Odds are a benchmark, never a model input.</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var esc = window.TaBet.esc, R = window.TaBetRugby, TM = window.TaBetTeams;
+  var GAP = 6, D = null, UP = [], pick = 0, CUSTOM = null;
+  function cur() { return CUSTOM || UP[pick]; }
+  function $(id) { return document.getElementById(id); }
+  function r100(x) { return Math.round(x * 100); }
+  function trio(p) { return r100(p[0]) + " / " + r100(p[1]) + " / " + r100(p[2]); }
+  function when(iso, long) {
+    return new Date(iso).toLocaleString("en-GB", long ? { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }
+      : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  }
+  function day(iso) { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+  function badge(t, size) {
+    return '<span class="badge' + (size ? " " + size : "") + (t.light ? " light" : "") + '" style="background:' + t.bg + ";color:" + t.fg + ";--ring:" + t.ring + '">' + esc(t.code) + "</span>";
+  }
+  function strip(h, a) { return '<span class="strip" aria-hidden="true"><span style="background:' + (h.light ? h.ring : h.bg) + '"></span><span style="background:' + (a.light ? a.ring : a.bg) + '"></span></span>'; }
+  function bar(p, cols, extra) {
+    return '<div class="pbar' + (extra ? " " + extra : "") + '" aria-hidden="true"><span style="width:' + p[0] * 100 + "%;background:" + cols[0] +
+      '"></span><span style="width:' + p[1] * 100 + "%;background:" + cols[2] + '"></span><span style="width:' + p[2] * 100 + "%;background:" + cols[1] + '"></span></div>';
+  }
+  function gap(g) {
+    if (!g.market) return null;
+    var d = [0, 1, 2].map(function (k) { return g.p[k] - g.market.p[k]; }), i = 0;
+    for (var j = 1; j < 3; j++) if (Math.abs(d[j]) > Math.abs(d[i])) i = j;
+    return { i: i, pts: Math.round(Math.abs(d[i]) * 100), more: d[i] > 0 };
+  }
+  function resIdx(sc) { return sc[0] > sc[1] ? 0 : sc[0] === sc[1] ? 1 : 2; }
+  function head(kicker, id, title, note) {
+    return '<div class="head"><div><span class="px" style="font-size:11px;color:var(--accent)">' + kicker + '</span><h2 id="' + id + '">' + esc(title) + "</h2></div>" + (note ? '<span class="note">' + note + "</span>" : "") + "</div>";
+  }
+
+  /* ---------- the highlight test, on a rugby pitch, with arrows through what's coming ---------- */
+  var PITCH = '<svg class="lines" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">' +
+    '<g fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3"><rect x="12" y="12" width="1176" height="676"/><line x1="110" y1="12" x2="110" y2="688"/><line x1="1090" y1="12" x2="1090" y2="688"/>' +
+    '<line x1="327" y1="12" x2="327" y2="688"/><line x1="873" y1="12" x2="873" y2="688"/><line x1="600" y1="12" x2="600" y2="688"/>' +
+    '<line x1="500" y1="12" x2="500" y2="688" stroke-dasharray="18 14"/><line x1="700" y1="12" x2="700" y2="688" stroke-dasharray="18 14"/>' +
+    '<line x1="110" y1="62" x2="1090" y2="62" stroke-dasharray="10 26"/><line x1="110" y1="638" x2="1090" y2="638" stroke-dasharray="10 26"/>' +
+    '<line x1="110" y1="162" x2="1090" y2="162" stroke-dasharray="10 26"/><line x1="110" y1="538" x2="1090" y2="538" stroke-dasharray="10 26"/></g>' +
+    '<g fill="none" stroke="#FFFFFF" stroke-width="5"><path d="M104 318 V382 M116 318 V382 M104 350 H116"/><path d="M1084 318 V382 M1096 318 V382 M1084 350 H1096"/></g>' +
+    '<g fill="rgba(255,255,255,0.35)" font-family="system-ui, sans-serif" font-size="26" font-weight="700" text-anchor="middle"><text x="327" y="44">22</text><text x="873" y="44">22</text><text x="500" y="44">10</text><text x="700" y="44">10</text></g></svg>';
+  function countdown(iso) {
+    var ms = Date.parse(iso) - Date.now();
+    if (ms <= 0) return "Kicked off";
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24;
+    return "Kick-off in <b>" + (d ? d + (d === 1 ? " DAY" : " DAYS") : h + (h === 1 ? " HOUR" : " HOURS")) + "</b>";
+  }
+  function renderNext() {
+    var el = $("next"), g = cur();
+    if (!g) { el.innerHTML = ""; return; }
+    var h = R.team(g.home), a = R.team(g.away), cols = TM.barColours(h, a, true), p = g.p, gp = gap(g), n = [h.short, "a draw", a.short], note;
+    if (g.custom) {
+      note = "Ratings as they stood after the last result in our data, " + day(D.matchup.ratings_as_of) + ".";
+      var few = [g.home, g.away].filter(function (t) { var x = D.matchup.teams[t]; return x && x.n < 8; });
+      if (few.length) note += " Limited data: " + few.map(function (t) { return R.team(t).short + " has " + D.matchup.teams[t].n + " tests"; }).join(" and ") + " in our data, so this leans mostly on World Rugby’s ranking.";
+    }
+    else if (!g.market) note = "Betting odds appear here about a week before kickoff.";
+    else if (gp.pts >= GAP) note = "We differ from the market here: we give " + n[gp.i] + " " + gp.pts + " points " + (gp.more ? "more" : "less") + ".";
+    else note = "We agree with the market here, to within " + GAP + " points on every outcome.";
+    note += " Expected margin: " + (g.margin >= 0 ? h.short : a.short) + " by " + Math.max(1, Math.round(Math.abs(g.margin))) + " points.";
+    var nav = !g.custom && UP.length > 1;
+    el.innerHTML = '<div class="kicker"><span class="dot" aria-hidden="true"></span><span class="px">' + (g.custom ? "YOUR MATCHUP" : pick === 0 ? "NEXT UP" : "COMING UP") + '</span><span class="sub">' + esc(g.custom ? (g.neutral ? "Neutral ground" : "At " + R.team(g.home).short) : (g.league || "International") + (g.neutral ? ", neutral venue" : "")) + "</span>" +
+        (nav ? '<span class="count" aria-live="polite">Test ' + (pick + 1) + " of " + UP.length + "</span>" : "") +
+        (g.custom && UP.length ? '<button class="btn back" type="button" style="margin-left:auto;min-height:36px;font-size:13px">Back to upcoming tests</button>' : "") + "</div>" +
+      '<div class="pitch' + (nav ? " nav" : "") + '">' + PITCH +
+        (nav ? '<button class="navbtn prev" type="button" aria-label="Previous test"' + (pick === 0 ? " disabled" : "") + '>◀</button><button class="navbtn next" type="button" aria-label="Next test"' + (pick === UP.length - 1 ? " disabled" : "") + ">▶</button>" : "") +
+        '<div class="feat"><div class="row1"><h2 id="next-title">' + (g.custom ? esc(R.team(g.home).short + " v " + R.team(g.away).short) : esc(when(g.date, true)) + " UK time") + '</h2><span class="countdown">' + (g.custom ? "If they played today" : countdown(g.date)) + "</span></div>" +
+        '<div class="teams3"><div class="side">' + badge(h, "lg") + '<div class="nm"><span class="team">' + esc(h.short) + '</span><span class="pct">' + r100(p[0]) + "%</span></div></div>" +
+          '<div class="mid"><span>Predicted score</span><span class="score">' + g.pred_score[0] + "–" + g.pred_score[1] + "</span><span>Draw " + r100(p[1]) + "%</span></div>" +
+          '<div class="side away"><div class="nm"><span class="team">' + esc(a.short) + '</span><span class="pct">' + r100(p[2]) + "%</span></div>" + badge(a, "lg") + "</div></div>" +
+        '<div class="cmp"><div class="r"><span class="who">TaBet</span>' + bar(p, cols, "big") + '<span class="nums">' + trio(p) + "</span></div>" +
+          (g.market ? '<div class="r"><span class="who">Market</span>' + bar(g.market.p, cols, "big mkt") + '<span class="nums">' + trio(g.market.p) + "</span></div>" : "") + "</div>" +
+        '<p class="foot">' + esc(note) + "</p></div></div>";
+    var pb = el.querySelector(".navbtn.prev"), nb = el.querySelector(".navbtn.next"), bb = el.querySelector(".btn.back");
+    if (bb) bb.addEventListener("click", function () { choose(0, ".navbtn.next"); });
+    if (pb) pb.addEventListener("click", function () { choose(pick - 1, ".navbtn.prev"); });
+    if (nb) nb.addEventListener("click", function () { choose(pick + 1, ".navbtn.next"); });
+  }
+  function choose(k, focusSel) {
+    if (k < 0 || k >= UP.length) return;
+    pick = k; CUSTOM = null; renderNext(); renderPreview();
+    var f = focusSel && $("next").querySelector(focusSel);
+    if (f && !f.disabled) f.focus(); else if (f) { var o = $("next").querySelector(".navbtn:not([disabled])"); if (o) o.focus(); }
+  }
+
+  /* ---------- match predictor: any two teams, the same maths as rugby/model.py ---------- */
+  function erf(x) {   /* Abramowitz and Stegun 7.1.26, accurate to about 1e-7 */
+    var t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  }
+  function ncdf(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+  function bandsFor(m, s) {
+    function between(lo, hi) { var a = lo == null ? 0 : ncdf((lo - 0.5 - m) / s), b = hi == null ? 1 : ncdf((hi + 0.5 - m) / s); return Math.max(0, b - a); }
+    var out = [between(15, null), between(8, 14), between(1, 7), between(0, 0), between(-7, -1), between(-14, -8), between(null, -15)];
+    var t = out.reduce(function (x, y) { return x + y; }, 0);
+    return out.map(function (x) { return x / t; });
+  }
+  function sideResult(row, team) {   /* row: [date, league, home, away, hs, as] */
+    var home = row[2] === team, f = home ? row[4] : row[5], a = home ? row[5] : row[4];
+    return { date: row[0], league: row[1], opponent: home ? row[3] : row[2], home: home, for: f, against: a, result: f > a ? "W" : f === a ? "D" : "L" };
+  }
+  function matchup(h, a, neutral) {
+    var M = D.matchup, th = M.teams[h], ta = M.teams[a];
+    var margin = th.r - ta.r + (neutral ? 0 : M.home), s = M.sigma;
+    var pa = ncdf((-0.5 - margin) / s), ph = 1 - ncdf((0.5 - margin) / s), pd = Math.max(0, 1 - ph - pa);
+    function part(t) { var rows = t.recent, n = rows.length, seen = n ? rows.reduce(function (x, r) { return x + r[0] + r[1]; }, 0) / n : M.avg_total, w = n / (n + 4); return w * seen + (1 - w) * M.avg_total; }
+    var total = (part(th) + part(ta)) / 2, hs = Math.max(0, Math.round((total + margin) / 2)), as = Math.max(0, Math.round((total - margin) / 2));
+    if (hs === as && Math.abs(margin) >= 0.5) { if (margin > 0) hs++; else as++; }
+    var games = D.games || [];
+    var meet = games.filter(function (g) { return (g[2] === h && g[3] === a) || (g[2] === a && g[3] === h); }).slice(-5).reverse().map(function (g) { return sideResult(g, h); });
+    var h2h = { games: meet, wins: meet.filter(function (x) { return x.result === "W"; }).length, draws: meet.filter(function (x) { return x.result === "D"; }).length,
+                losses: meet.filter(function (x) { return x.result === "L"; }).length,
+                avg_margin: meet.length ? meet.reduce(function (x, r) { return x + r.for - r.against; }, 0) / meet.length : null };
+    var byName = {}; (D.teams || []).forEach(function (t) { byName[t.team] = t; });
+    return { custom: true, home: h, away: a, neutral: neutral, p: [ph, pd, pa], margin: margin, total: total, pred_score: [hs, as],
+             bands: bandsFor(margin, s), h2h: h2h, market: null, teams: { home: byName[h] || null, away: byName[a] || null } };
+  }
+  var VENUE = "home";
+  function predict() {
+    var h = $("p-home").value, a = $("p-away").value;
+    if (h === a) { $("p-away").selectedIndex = ($("p-away").selectedIndex + 1) % $("p-away").options.length; a = $("p-away").value; }
+    CUSTOM = matchup(h, a, VENUE === "neutral");
+    renderNext(); renderPreview();
+  }
+  function setupPicker() {
+    var M = D.matchup;
+    if (!M || !M.teams || Object.keys(M.teams).length < 2) return false;
+    /* every nation with enough tests, strongest first */
+    var names = Object.keys(M.teams).sort(function (x, y) { return M.teams[y].r - M.teams[x].r; });
+    var opts = names.map(function (t) { return '<option value="' + esc(t) + '">' + esc(R.team(t).short) + "</option>"; }).join("");
+    $("p-home").innerHTML = opts; $("p-away").innerHTML = opts;
+    $("p-home").value = names[0]; $("p-away").value = names[1];   /* open on the two strongest sides */
+    $("asof").textContent = "Ratings as of " + day(M.ratings_as_of) + ", the last result in our data";
+    $("p-home").addEventListener("change", predict); $("p-away").addEventListener("change", predict);
+    $("p-swap").addEventListener("click", function () { var x = $("p-home").value; $("p-home").value = $("p-away").value; $("p-away").value = x; predict(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".venue .btn"), function (b) {
+      b.addEventListener("click", function () {
+        VENUE = b.getAttribute("data-v");
+        Array.prototype.forEach.call(document.querySelectorAll(".venue .btn"), function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        predict();
+      });
+    });
+    $("picker").hidden = false;
+    return true;
+  }
+
+  /* ---------- match preview: margins, form, head-to-head, side by side ---------- */
+  var BAND_LABELS = function (h, a) { return [h + " by 15+", h + " by 8–14", h + " by 1–7", "Draw", a + " by 1–7", a + " by 8–14", a + " by 15+"]; };
+  function formBlock(t, info) {
+    if (!info || !info.form || !info.form.length) return '<div><div class="who">' + badge(t, "sm") + esc(t.short) + '</div><p class="s">No recent tests in our data.</p></div>';
+    return '<div><div class="who">' + badge(t, "sm") + esc(t.short) + '</div><div class="dots">' +
+      info.form.map(function (f) {
+        var o = R.team(f.opponent);
+        return '<span class="fd" title="' + esc(f.date + ": " + (f.home ? "v " : "at ") + f.opponent + ", " + f.for + "–" + f.against) + '"><b class="' + f.result + '">' + f.result + "</b>" +
+          esc((f.home ? "v " : "@ ") + o.code) + "<span>" + f.for + "–" + f.against + "</span></span>";
+      }).join("") + "</div></div>";
+  }
+  function renderPreview() {
+    var el = $("preview"), g = cur();
+    if (!g) { el.innerHTML = ""; return; }
+    var h = R.team(g.home), a = R.team(g.away), labels = BAND_LABELS(h.short, a.short), top = Math.max.apply(null, g.bands);
+    var bc = TM.barColours(h, a, false);   /* clash-free, like the bars: two green sides don't look the same */
+    var colors = [bc[0], bc[0], bc[0], "#9AA0A8", bc[1], bc[1], bc[1]];
+    var bands = g.bands.map(function (v, k) {
+      return '<div class="band"><span class="lab">' + esc(labels[k]) + '</span><span class="track"><span class="fill" style="display:block;width:' + (v / top * 100) + "%;background:" + colors[k] + ";opacity:" + (k === 0 || k === 6 ? 1 : k === 3 ? 1 : 0.75) + '"></span></span><span class="v">' + r100(v) + "%</span></div>";
+    }).join("");
+    var hh = g.h2h || { games: [] }, h2h;
+    if (!hh.games.length) h2h = '<p class="s">These two haven’t met in our data.</p>';
+    else h2h = '<p class="sum">' + (hh.games.length === 1 ? "Their only meeting in our data" : "Their last " + hh.games.length + " meetings") + ": <b>" + esc(h.short) + " " + hh.wins + "</b>, <b>" + esc(a.short) + " " + hh.losses + "</b>" +
+        (hh.draws ? ", " + hh.draws + " drawn" : "") + ". Average margin: " + (hh.avg_margin === 0 ? "level" : (hh.avg_margin > 0 ? esc(h.short) : esc(a.short)) + " by " + Math.abs(hh.avg_margin).toFixed(1)) + ".</p><ol>" +
+      hh.games.map(function (x) { return "<li><span>" + esc(day(x.date)) + " · " + esc(x.league || "") + "</span><b>" + esc(h.short) + " " + x.for + "–" + x.against + " " + esc(a.short) + "</b></li>"; }).join("") + "</ol>";
+    var th = (g.teams || {}).home, ta = (g.teams || {}).away, cmp = "";
+    if (th && ta) {
+      function row(k, hv, av, higher, fmt) {
+        var hb = higher == null ? false : higher ? hv > av : hv < av, ab = higher == null ? false : higher ? av > hv : av < hv;
+        return '<tr><td class="' + (hb ? "better" : "") + '">' + fmt(hv) + '</td><td class="k">' + k + '</td><td class="' + (ab ? "better" : "") + '">' + fmt(av) + "</td></tr>";
+      }
+      var id = function (x) { return x; }, sign = function (x) { return x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1); };
+      var rec = function (r) { return r.W + "–" + r.D + "–" + r.L; };
+      cmp = '<table class="vs"><thead><tr><th>' + badge(h, "sm") + "</th><th></th><th>" + badge(a, "sm") + "</th></tr></thead><tbody>" +
+        row("Our ranking", th.rank, ta.rank, false, function (x) { return "#" + x; }) +
+        (th.official_rank && ta.official_rank ? row("World Rugby ranking", th.official_rank, ta.official_rank, false, function (x) { return "#" + x; }) : "") +
+        row("Rating, points", th.rating, ta.rating, true, sign) +
+        row("Change in a year", th.change_year == null ? -999 : th.change_year, ta.change_year == null ? -999 : ta.change_year, true, function (x) { return x === -999 ? "–" : sign(x); }) +
+        row("Points scored a game", th.points_for, ta.points_for, true, id) +
+        row("Points conceded a game", th.points_against, ta.points_against, false, id) +
+        '<tr><td class="' + (th.record_year.W > ta.record_year.W ? "better" : "") + '">' + rec(th.record_year) + '</td><td class="k">Last 12 months (W–D–L)</td><td class="' + (ta.record_year.W > th.record_year.W ? "better" : "") + '">' + rec(ta.record_year) + "</td></tr>" +
+        "</tbody></table>";
+    } else cmp = '<p class="s">Not enough tests in our data to compare these two yet.</p>';
+    el.innerHTML = head("MATCH PREVIEW", "preview-title", h.short + " v " + a.short, (g.custom ? "" : esc(when(g.date)) + " · ") + "expected total about " + Math.round(g.total) + " points") +
+      '<div class="preview">' +
+        '<div class="card"><h3>How the margin could go</h3><p class="s">The chance of each winning margin. 7 points or less earns the losing side a bonus point.</p><div class="bands">' + bands + "</div></div>" +
+        '<div class="card"><h3>Form</h3><p class="s">Last five tests, newest first</p><div class="form">' + formBlock(h, th) + formBlock(a, ta) + "</div></div>" +
+        '<div class="card h2h"><h3>Head to head</h3><p class="s">Their last meetings, from ' + esc(h.short) + "’s side</p>" + h2h + "</div>" +
+        '<div class="card"><h3>Side by side</h3><p class="s">Bold: the better of the two. Points over their last 10 tests.</p>' + cmp + "</div>" +
+      "</div>";
+  }
+
+  /* ---------- insights in plain words ---------- */
+  var IC = { favourite: "1", closest: "≈", market: "%", riser: "▲", faller: "▼", tournament: "★", strongest: "#1", upset: "!" };
+  function renderInsights(list) {
+    var el = $("insights");
+    if (!list || !list.length) { el.innerHTML = ""; return; }
+    el.innerHTML = head("INSIGHTS", "insights-title", "What stands out right now") +
+      '<ul class="insights">' + list.map(function (x) { return '<li><span class="ic" aria-hidden="true">' + (IC[x.kind] || "•") + "</span><span>" + esc(x.text) + "</span></li>"; }).join("") + "</ul>";
+  }
+
+  /* ---------- how the model has done ---------- */
+  function tuningNote() {
+    var t = D && D.tuning;
+    if (!t || !t.test) return "";
+    var plain = t.test_without_anchor;
+    return '<p class="built" style="margin-top:12px">Settings chosen on the ' + esc(t.tuned_on) + " tests, then checked on the " + t.test.games + " tests of " + esc(t.tested_on) +
+      ", which the choice never saw: winner right in <b>" + r100(t.test.winner_right) + "%</b>, off on the margin by " + t.test.margin_error + " points" +
+      (plain ? " (without the World Rugby anchor: " + r100(plain.winner_right) + "%, " + plain.margin_error + " points)" : "") + "." +
+      (t.honest ? " Each game was anchored to the official rankings as they stood before it." :
+        " For now each game is anchored to today’s official rankings, which already reflect some of those results, so this check is a little optimistic until the yearly ranking snapshots are in.") + "</p>";
+  }
+  function renderTiles(s) {
+    var el = $("tiles");
+    if (!s || !s.scored) { el.innerHTML = ""; return; }
+    var vm = s.vs_market || {};
+    el.innerHTML = head("TRACK RECORD", "tiles-title", "How we’ve done", "Every past test replayed, forecast before its result") + '<div class="tiles">' +
+      '<div class="tile"><span class="k">Past tests replayed</span><span class="v">' + s.scored + '</span><span class="s">' + esc(day(s.first)) + " to " + esc(day(s.last)) + "</span></div>" +
+      '<div class="tile"><span class="k">We picked the winner</span><span class="v">' + r100(s.winner_right) + '<small>%</small></span><span class="s">The outcome we gave the biggest chance</span></div>' +
+      '<div class="tile"><span class="k">Off on the winning margin</span><span class="v">' + s.margin_error + '<small> points</small></span><span class="s">On average; each side’s score is off by ' + s.score_error + "</span></div>" +
+      '<div class="tile"><span class="k">Against the market</span>' + (vm.games ? '<span class="v">' + vm.closer + "<small> of " + vm.games + '</small></span><span class="s">Closer than the odds. Average score: ours ' + vm.ours.toFixed(3) + ", market " + vm.market.toFixed(3) + " (lower is better)</span>" :
+        '<span class="v"><small>No odds yet</small></span><span class="s">There’s no free source of rugby betting odds, so this stays empty until one is added.</span>') + "</div>" +
+      "</div>" + tuningNote();
+  }
+
+  /* ---------- tournaments: who wins it, from 10,000 simulations ---------- */
+  function renderTournaments(list) {
+    var el = $("tournaments");
+    if (!list || !list.length) { el.innerHTML = ""; return; }
+    el.innerHTML = list.map(function (t, k) {
+      var rows = t.table.map(function (r, i) {
+        var tm = R.team(r.team);
+        return '<div class="trow"><span class="px" style="font-size:11px;color:var(--muted)">' + (i + 1) + '</span><span class="t">' + badge(tm, "sm") + esc(tm.short) + '</span><span class="track"><span class="fill" style="display:block;width:' + (r.win * 100) + '%"></span></span>' +
+          '<span class="v">' + (r.win >= 0.995 ? ">99" : r.win > 0 && r.win < 0.005 ? "<1" : r100(r.win)) + '%</span><span class="e">' + r.expected_points + " pts</span></div>";
+      }).join("");
+      return head(k === 0 ? "TOURNAMENT" : "", k === 0 ? "tour-title" : "tour-" + k, (t.league || "") + " " + (t.season || ""), t.games_played ? t.games_played + " played, " + t.games_left + " to go" : t.games_left + " games to play") +
+        '<div class="card"><p class="s" style="margin:0 0 12px;font-size:13px;color:var(--muted)">Chance of winning it, from 10,000 simulated tournaments, and expected table points (4 a win, 2 a draw, 1 for losing by 7 or less; try bonus points aren’t modelled).</p>' +
+        '<div class="trows"><div class="trow hd"><span></span><span>Team</span><span>Chance of winning it</span><span class="v" style="font-weight:600">Win</span><span class="e">Points</span></div>' + rows + "</div></div>";
+    }).join("");
+  }
+
+  /* ---------- coming up ---------- */
+  function upcomingCard(g, k) {
+    var h = R.team(g.home), a = R.team(g.away), cols = TM.barColours(h, a, false), p = g.p, favH = p[0] >= p[2], gp = gap(g), n = [h.short, "a draw", a.short];
+    var big = gp && gp.pts >= GAP;
+    return '<div class="gcard">' + strip(h, a) +
+      '<div class="when"><span>' + esc(when(g.date)) + " · " + esc(g.league || "") + "</span>" + (big ? '<span class="gaptag">Big gap</span>' : "") + "</div>" +
+      '<div class="pair"><span class="t">' + badge(h) + (favH ? "<b>" : "<span>") + esc(h.short) + (favH ? "</b>" : "</span>") + '</span><span class="pct' + (favH ? " fav" : "") + '">' + r100(p[0]) + "%</span>" +
+        '<span class="t">' + badge(a) + (favH ? "<span>" : "<b>") + esc(a.short) + (favH ? "</span>" : "</b>") + '</span><span class="pct' + (favH ? "" : " fav") + '">' + r100(p[2]) + "%</span></div>" +
+      "<div>" + bar(p, cols) + '<div class="sub" style="margin-top:8px"><span>Predicted <b>' + g.pred_score[0] + "–" + g.pred_score[1] + "</b>, draw " + r100(p[1]) + "%</span><span>" +
+        (g.market ? "Market " + trio(g.market.p) : "No odds yet") + "</span></div></div>" +
+      (big ? '<p class="why">We give ' + esc(n[gp.i]) + " " + gp.pts + " points " + (gp.more ? "more" : "less") + " than the market.</p>" : "") +
+      '<button class="btn prev-btn" type="button" data-k="' + k + '">See the preview</button></div>';
+  }
+  function renderComing() {
+    var el = $("coming");
+    if (!UP.length) {
+      el.innerHTML = head("COMING UP", "coming-title", "Upcoming tests") + '<div class="empty">' + (D && D.source === "World Rugby"
+        ? "No upcoming men’s tests are in World Rugby’s fixture list yet. They appear here as soon as they’re published."
+        : "Our free data plan covers results from 2022 to 2024, so there are no upcoming tests to forecast yet.") + " Use the match predictor at the top to forecast any two nations from the latest ratings.</div>";
+      return;
+    }
+    el.innerHTML = head("COMING UP", "coming-title", "Upcoming tests", "Bars: home win, draw, away win. Big gap: we differ from the market by " + GAP + "+ points.") +
+      '<div class="grid">' + UP.slice(0, 18).map(upcomingCard).join("") + "</div>";
+    Array.prototype.forEach.call(el.querySelectorAll(".prev-btn"), function (b) {
+      b.addEventListener("click", function () { choose(+b.getAttribute("data-k")); $("next").scrollIntoView({ behavior: "smooth", block: "start" }); var f = $("next").querySelector(".navbtn"); if (f) f.focus({ preventScroll: true }); });
+    });
+  }
+
+  /* ---------- latest results ---------- */
+  function resultCard(g) {
+    var h = R.team(g.home), a = R.team(g.away), i = resIdx(g.score);
+    var fav = g.p.indexOf(Math.max.apply(null, g.p)), right = fav === i, mk = g.market, closer = mk ? g.p[i] > mk.p[i] : null;
+    return '<div class="gcard">' + strip(h, a) +
+      '<div class="when"><span>' + esc(day(g.date)) + " · " + esc(g.league || "") + "</span>" + (right ? '<span class="tag won">✓ Called it</span>' : '<span class="tag miss">Missed</span>') + "</div>" +
+      '<div class="res"><span class="t">' + badge(h, "sm") + esc(h.code) + '</span><span class="sc">' + g.score[0] + "–" + g.score[1] + '</span><span class="t away">' + esc(a.code) + badge(a, "sm") + "</span></div>" +
+      '<span class="sr">' + esc(g.home + " " + g.score[0] + ", " + g.away + " " + g.score[1]) + "</span>" +
+      '<div class="sub"><span>We predicted <b>' + g.pred_score[0] + "–" + g.pred_score[1] + "</b></span><span>Chance we gave this result: <b>" + r100(g.p[i]) + "%</b>" + (mk ? ", market " + r100(mk.p[i]) + "%" : "") + "</span></div>" +
+      (mk ? '<span class="tag' + (closer ? " market" : "") + '" style="align-self:flex-start">' + (closer ? "Closer than the market" : "The market was closer") + "</span>" : "") + "</div>";
+  }
+  function renderLatest(list) {
+    var el = $("latest"), shown = list.filter(function (g) { return g.scored; }).slice(0, 9);
+    if (!shown.length) { el.innerHTML = ""; return; }
+    var right = shown.filter(function (g) { return g.p.indexOf(Math.max.apply(null, g.p)) === resIdx(g.score); }).length;
+    el.innerHTML = head("RESULTS", "latest-title", "Latest results", 'We picked the winner in <b style="color:var(--ink)">' + right + " of " + shown.length + "</b>") +
+      '<div class="grid">' + shown.map(resultCard).join("") + "</div>";
+  }
+
+  /* ---------- team table ---------- */
+  function renderTeams(rows) {
+    var el = $("ratings");
+    if (!rows || !rows.length) { el.innerHTML = ""; return; }
+    var top = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.rating); })) || 1;
+    el.innerHTML = head("TEAMS", "ratings-title", "Our international rankings", "Rating: points better than an average international side, at a neutral ground") +
+      '<div class="card scroll"><table class="rt"><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" style="width:22%">Rating</th><th scope="col" class="n">Points</th>' + (D.has_official ? '<th scope="col" class="n">World Rugby</th>' : "") + '<th scope="col" class="n">In a year</th><th scope="col">Form</th><th scope="col" class="n">Last 12 months</th><th scope="col" class="n">Scored</th><th scope="col" class="n">Conceded</th></tr></thead><tbody>' +
+      rows.slice(0, 25).map(function (r) {
+        var t = R.team(r.team), w = Math.max(0, r.rating) / top * 100, c = r.change_year;
+        var chg = c == null ? "–" : '<span class="chg ' + (c > 0.05 ? "up" : c < -0.05 ? "down" : "") + '">' + (c > 0.05 ? "▲ " : c < -0.05 ? "▼ " : "") + Math.abs(c).toFixed(1) + "</span>";
+        var form = '<span class="mini" aria-label="' + esc(r.form.map(function (f) { return f.result; }).join(" ")) + '">' + r.form.map(function (f) { return '<b class="' + f.result + '">' + f.result + "</b>"; }).join("") + "</span>";
+        return '<tr><td class="rank">' + r.rank + '</td><th scope="row"><span class="team">' + badge(t, "sm") + esc(t.short) + "</span></th>" +
+          '<td><div class="rbar" style="width:' + w + '%"></div></td><td class="n">' + (r.rating > 0 ? "+" : "") + r.rating.toFixed(1) + "</td>" +
+          (D.has_official ? '<td class="n">' + (r.official_rank ? "#" + r.official_rank : "–") + "</td>" : "") + '<td class="n">' + chg + "</td><td>" + form + "</td>" +
+          '<td class="n">' + r.record_year.W + "–" + r.record_year.D + "–" + r.record_year.L + '</td><td class="n">' + r.points_for + '</td><td class="n">' + r.points_against + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  /* ---------- how reliable ---------- */
+  function renderReliability(rel) {
+    var el = $("reliability");
+    if (!rel || !rel.calibration || !rel.calibration.length) { el.innerHTML = ""; return; }
+    var cal = rel.calibration.map(function (b) {
+      return '<div class="row"><span>' + r100(b.from) + "–" + r100(b.to) + '%</span><span class="bars"><span class="b said" style="width:' + b.said * 100 + '%"></span><span class="b hap" style="width:' + b.happened * 100 + '%"></span></span>' +
+        '<span class="n">' + b.games + "</span></div>";
+    }).join("");
+    var tbl = function (rows, label) {
+      return '<table class="sm"><thead><tr><th scope="col">' + label + '</th><th scope="col" class="n">Tests</th><th scope="col" class="n">Winner right</th><th scope="col" class="n">Score</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="n">' + r.games + '</td><td class="n">' + r100(r.winner_right) + '%</td><td class="n">' + r.log_loss.toFixed(3) + "</td></tr>"; }).join("") + "</tbody></table>";
+    };
+    var misses = (rel.misses || []).map(function (m) {
+      var h = R.team(m.home), a = R.team(m.away);
+      return '<li><b>' + esc(h.short) + " " + m.score[0] + "–" + m.score[1] + " " + esc(a.short) + '</b><span class="m">' + esc(day(m.date)) + " · " + esc(m.league || "") + ". We gave that result " + r100(m.chance) + "% and predicted " + m.pred_score[0] + "–" + m.pred_score[1] + ".</span></li>";
+    }).join("");
+    el.innerHTML = head("RELIABILITY", "rel-title", "Can you trust the numbers?", "Lower score is better (log-loss); guessing would be 1.10") +
+      '<div class="rel">' +
+        '<div class="card"><h3>When we say 70%, does it happen 70% of the time?</h3><p class="s">Grey: how sure we were about the favourite. Colour: how often the favourite won. Right: tests in each group.</p><div class="cal">' + cal + "</div></div>" +
+        '<div class="card"><h3>By competition</h3><p class="s">Where the model is strongest</p><div class="scroll">' + tbl(rel.by_competition.slice(0, 8), "Competition") + "</div></div>" +
+        '<div class="card"><h3>By year</h3><p class="s">Does it hold up over time?</p><div class="scroll">' + tbl(rel.by_year, "Year") + "</div></div>" +
+        '<div class="card miss"><h3>Our biggest misses</h3><p class="s">The results we gave the smallest chance</p><ol>' + misses + "</ol></div>" +
+      "</div>";
+  }
+
+  /* ---------- rugby by the numbers ---------- */
+  function renderFacts(f) {
+    var el = $("facts");
+    if (!f || !f.games) { el.innerHTML = ""; return; }
+    el.innerHTML = head("BY THE NUMBERS", "facts-title", "International rugby, in our data", f.games + " tests") + '<div class="tiles">' +
+      '<div class="tile"><span class="k">The home side wins</span><span class="v">' + r100(f.home_win) + '<small>%</small></span><span class="s">Of tests not at a neutral venue</span></div>' +
+      '<div class="tile"><span class="k">Home advantage</span><span class="v">' + (f.home_edge > 0 ? "+" : "") + f.home_edge + '<small> points</small></span><span class="s">Average margin for the home side</span></div>' +
+      '<div class="tile"><span class="k">Draws</span><span class="v">' + (f.draws * 100).toFixed(1) + '<small>%</small></span><span class="s">Rare, which is why our draw chances are small</span></div>' +
+      '<div class="tile"><span class="k">Points a test</span><span class="v">' + f.avg_total + '</span><span class="s">Both sides together; the average winning margin is ' + f.avg_margin + "</span></div>" +
+      '<div class="tile"><span class="k">Close games</span><span class="v">' + r100(f.close) + '<small>%</small></span><span class="s">Decided by 7 points or less, a converted try</span></div>' +
+      "</div>";
+  }
+
+  fetch("data/rugby.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    D = d;
+    var now = Date.now();
+    UP = (d.upcoming || []).filter(function (g) { return Date.parse(g.date) > now - 3 * 3600000; });
+    var picker = setupPicker();
+    if (!UP.length && picker) predict(); else { renderNext(); renderPreview(); }
+    renderInsights(d.insights); renderTiles(d.summary); renderTournaments(d.tournaments);
+    renderComing(); renderLatest(d.recent || []); renderTeams(d.teams || []); renderReliability(d.reliability); renderFacts(d.facts);
+    if (!UP.length && !picker && !(d.recent || []).length) $("next").innerHTML = '<div class="empty">No rugby games in our data yet. They arrive with the first daily download.</div>';
+    var wr = d.source === "World Rugby";
+    $("built").textContent = "Forecasts rebuilt " + when(d.as_of, true) + " (UK time)" + (d.matchup && d.matchup.ratings_as_of ? ", from results up to " + day(d.matchup.ratings_as_of) : "") +
+      (wr ? ". Results, fixtures and rankings: World Rugby." : ". Data from API-Rugby (free plan: 2022 to 2024).");
+    $("data-note").innerHTML = "<b>Data.</b> " + (wr
+      ? "Men’s international tests from World Rugby’s official fixtures and results, read once a day, with its official world rankings shown next to ours. Only matches between two ranked nations count, so invitational, “A” and club sides are left out."
+      : "Men’s international tests from API-Rugby (api-sports.io). Its free plan covers 2022 to 2024, so the ratings stop at the last result of 2024 and there are no upcoming fixtures. Games against invitational, second-string and club sides are left out.") +
+      " There’s no free source of rugby betting odds or line-ups, so the forecasts don’t use them.";
+  }).catch(function () {
+    $("next").innerHTML = '<div class="empty">The rugby forecasts aren’t available yet. They appear after the first daily data download; if that has run, refresh the page.</div>';
+  });
+})();
+</script>
+</body>
+</html>
