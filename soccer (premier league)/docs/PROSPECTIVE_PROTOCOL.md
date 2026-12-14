@@ -1010,3 +1010,40 @@ under SEALED. EC and SC1–SC3 have no xG. SEALED2 is not touched.
 - **Ledger:** family S2ML.
   - Test: the seven primary divisions' 2026-27 records from the first record to 2027-05-31, reserved, quota 1.
   - Training: each division's 2015-16 → 2025-26 history, and its 2026-27 matches before the first record.
+
+## Amendment A17 (2026-12-14, written before any code for it exists): one RotoWire XI per team, from the fixture's own box
+
+RotoWire's lineup page has one box per match. When a team's next two matches are both on the page (a
+midweek round, or a confirmed XI for today next to a predicted one for the next game), the parser read
+both boxes into one 22-player "XI" for that team. A3 then rejects RotoWire for that team, and A11's
+"confirmed for both teams" test fails, because the team's rows are a mix of confirmed and predicted.
+Found 2026-12-14 while checking why the match page showed an out-of-date Hull lineup.
+
+- **Seen so far:** 12 of the 97 snapshots up to 2026-12-14 21:00 UTC have at least one team with 22
+  RotoWire rows (11 + 11). In every one of them, each of the two boxes held 11 players.
+- **Affected records:**
+  - **24-hour records (`log.jsonl`): none.** In every logged record, both teams in the fixture had
+    either 11 RotoWire rows or none. The four records that show RotoWire missing (FPL 121, 122, 123,
+    129, logged 2026-12-01 18:30) had no RotoWire XI for either team then; this bug did not cause that.
+  - **Kickoff records (`kickoff.jsonl`): two missed.** Tottenham v Fulham (FPL 130, 2026-12-03 20:00) and
+    Hull v Tottenham (FPL 146, 2026-12-14 20:00). The only run in each 10–50 minute window saw both XIs
+    confirmed (11 each), but every team in the fixture had 22 rows, so no record was written. Both stay
+    missing. They are counted with A11's "no kickoff record" fixtures and named in the report. There is no
+    backfill: a kickoff record must be made before kickoff.
+- **Rule from the commit that implements A17 (no backfill; records logged earlier stay as logged):**
+  1. The parser keeps each box's two teams. Every RotoWire row in a lineup snapshot carries the box's
+     opponent (`opponent_id`) as well as its team.
+  2. A team's RotoWire XI for a fixture is the XI in **the box for that fixture**, the one whose two teams
+     are the fixture's home and away sides. A box listing the same pair with home and away swapped does
+     not count. If no box matches the fixture, RotoWire is missing for both teams in it, and A2/A3's
+     fallbacks apply as before.
+  3. A3's 11-player and duplicate checks, and A11's confirmed-for-both-teams test, apply to that box's
+     rows only.
+  4. Scout is unchanged: its team-news page shows one predicted XI per team.
+- **What it changes:** only fixtures where a team appears in more than one RotoWire box. Every other
+  fixture's inputs, and every candidate, model, α and decision in A2–A16, are unchanged. A record (24-hour
+  or kickoff) whose fixture had a team in more than one RotoWire box carries `rotowire_multi_box: true`, so
+  the report can count the fixtures the rule touched.
+- **Check before merge:** re-parse every stored raw RotoWire page (`results/prospective/raw/*_rotowire*.html.gz`)
+  with the new parser. For every logged record, the RotoWire codes for the fixture's teams must match the
+  record's `lineup_codes` exactly. Any difference is listed here before the code is merged.
