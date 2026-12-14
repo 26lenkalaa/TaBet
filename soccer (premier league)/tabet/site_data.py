@@ -1,7 +1,8 @@
 """Data for the site (pitch, match explorer), written to site/data/ at the repository root:
   index.json                built time, log record count, seasons and the per-season file names
   matches-<season>.json     every match of that season with its forecasts and market odds
-  lineups-<season>.json     starting XIs (actual and predicted), loaded only by the match page
+  lineups-<season>.json     starting XIs (actual, confirmed before kickoff, and predicted), loaded only by
+                            the match page
 These files are canonical; there is no combined matches.json.
 
 Every match from 2022-23 onward gets the forecasts that exist for it, each labelled by kind:
@@ -163,6 +164,54 @@ def _xis(codes: dict, who: dict) -> dict:
         c = codes.get(src) or {}
         if c.get("home") and c.get("away"):
             out[src] = {side: [[int(k), *who.get(int(k), (str(k), "MID"))] for k in c[side]] for side in ("home", "away")}
+    return out
+
+
+SNAPSHOTS = Path(__file__).resolve().parent.parent / "results" / "lineup_snapshots"
+CONFIRMED_LOOKBACK = pd.Timedelta(hours=3)   # RotoWire confirms XIs about an hour before kickoff
+
+
+def _confirmed_player(r, i: int, who: dict) -> list:
+    """[code, name, pos] for one snapshot row; an unresolved name gets a unique negative id."""
+    pos = r.position if isinstance(r.position, str) else "MID"
+    if pd.isna(r.player_code):
+        return [-(i + 1), _short(r.source_name), pos]
+    code = int(r.player_code)
+    return [code, *who.get(code, (_short(r.source_name), pos))]
+
+
+def _confirmed_xis(fixtures: list[tuple[str, pd.Timestamp, str, str]], who: dict,
+                   snap_dir: Path = SNAPSHOTS) -> dict:
+    """Confirmed XIs announced before kickoff, for the match page: {entry id: {"home": [[code, name, pos], ...],
+    "away": ..., "source": "RotoWire", "retrieved_utc": stamp}}. For each fixture (entry id, kickoff, home id,
+    away id), the latest lineup snapshot taken in the 3 h before kickoff in which RotoWire marks both XIs
+    confirmed with 11 players each. Only rows marked confirmed count: RotoWire can list a team's next
+    game too, as a predicted XI, in the same page. Display only; nothing here feeds a forecast."""
+    if not fixtures or not snap_dir.exists():
+        return {}
+    stamps = {}
+    for p in snap_dir.glob("lineups_*.csv"):
+        try:
+            stamps[p] = pd.Timestamp(p.stem.split("_", 1)[1], tz="UTC")
+        except ValueError:
+            continue
+    out, cache = {}, {}
+    for eid, ko, home, away in fixtures:
+        ko = pd.Timestamp(ko).tz_convert("UTC")
+        for p in sorted((p for p, t in stamps.items() if ko - CONFIRMED_LOOKBACK <= t <= ko), key=stamps.get, reverse=True):
+            if p not in cache:
+                try:
+                    df = pd.read_csv(p)
+                    cache[p] = df[(df["source"] == "rotowire") & (df["status"] == "confirmed")]
+                except Exception:  # a broken snapshot is skipped, never fatal
+                    cache[p] = pd.DataFrame(columns=["team_id"])
+            conf = cache[p]
+            sides = {side: conf[conf["team_id"] == t] for side, t in (("home", home), ("away", away))}
+            if all(len(x) == 11 for x in sides.values()):
+                rec = {side: [_confirmed_player(r, i if side == "home" else i + 11, who) for i, r in enumerate(x.itertuples())]
+                       for side, x in sides.items()}
+                out[eid] = dict(rec, source="RotoWire", retrieved_utc=stamps[p].strftime("%Y-%m-%dT%H:%MZ"))
+                break
     return out
 
 
@@ -344,7 +393,7 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
     up_odds = _odds_upcoming()
     new = np.array([(h, a) not in seen_live for h, a in zip(fpl["home_id"], fpl["away_id"])], dtype=bool)
     pending = fpl[new & fpl["kickoff_time"].notna().to_numpy()]
-    previews = {}
+    previews, for_confirmed = {}, []
     if preview and len(pending[~pending["finished_provisional"].astype(bool)]):
         from .forecast import forecast
         try:
@@ -399,6 +448,8 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
         if (f.home_id, f.away_id) in up_odds:
             e["market"].append({"key": "pre", "label": "Earlier odds", "p": up_odds[(f.home_id, f.away_id)]})
         entries.append(e)
+        if pd.Timestamp(f.kickoff_time) <= pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=3):
+            for_confirmed.append((e["id"], pd.Timestamp(f.kickoff_time), f.home_id, f.away_id))
 
     entries.sort(key=lambda x: x["kickoff"])
     try:   # paper betting from GW12 (descriptive; tabet/paper_bets.py)
@@ -432,6 +483,11 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
     except Exception as ex:  # the site must build even if the appearance data is unavailable
         print(f"actual lineups skipped ({ex})")
         actual = {}
+    try:  # confirmed XIs announced before kickoff, until FPL's appearances give who actually started
+        confirmed = _confirmed_xis(for_confirmed, who)
+    except Exception as ex:  # display only: the site must still build
+        print(f"confirmed lineups skipped ({ex})")
+        confirmed = {}
     lfiles = {}
     for season in data["seasons"]:
         rows = []
@@ -439,6 +495,8 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
             if e["season"] != season:
                 continue
             rec = dict(pred.get(e["id"], {}))
+            if e["id"] in confirmed and e["id"] not in actual:
+                rec["confirmed"] = confirmed[e["id"]]
             if e["id"] in actual:
                 rec["actual"] = {k: v for k, v in actual[e["id"]].items() if k in ("home", "away")}
                 if actual[e["id"]].get("inferred"):

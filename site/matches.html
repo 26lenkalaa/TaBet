@@ -518,8 +518,9 @@ details.labels p { margin: 0; }
     var title, intro, body = "", legend = "";
     function predOf(side) { var o = {}; srcs.forEach(function (s) { o[s] = rec.pred[s][side]; }); return o; }
     if (xi && xi.home && xi.away) {
-      title = st === "xi" ? "Confirmed line-ups" : "Line-ups: who started";
-      intro = (st === "xi" ? "Announced before kickoff" + (rec.confirmed && rec.confirmed.source ? ", from " + rec.confirmed.source : "") + "." : "From Fantasy Premier League" + (rec.inferred ? ", worked out from minutes played" : "") + ".") +
+      var fromConfirmed = xi === rec.confirmed;
+      title = fromConfirmed ? "Confirmed line-ups" : "Line-ups: who started";
+      intro = (fromConfirmed ? "Announced before kickoff" + (rec.confirmed && rec.confirmed.source ? ", from " + rec.confirmed.source : "") + "." : "From Fantasy Premier League" + (rec.inferred ? ", worked out from minutes played" : "") + ".") +
         (srcs.length ? " Compared with the XIs we predicted." : "");
       body = startedTeam(h, xi.home, predOf("home"), srcs) + startedTeam(a, xi.away, predOf("away"), srcs);
       if (srcs.length) legend = '<span><i style="background:var(--new-bg)"></i>Not in any predicted XI</span>' + (srcs.length > 1 ? '<span><i style="background:var(--gap-bg)"></i>Only one source predicted him</span>' : "");
