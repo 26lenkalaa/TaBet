@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-13T22:58:34Z",
+ "as_of": "2026-12-15T03:51:58Z",
  "source": "World Rugby",
  "tuning": {
   "tuned_on": "2022\u20132024",
@@ -12,7 +12,7 @@
   },
   "test": {
    "games": 386,
-   "log_loss": 0.5682,
+   "log_loss": 0.5686,
    "winner_right": 0.744,
    "margin_error": 14.8
   },
@@ -1389,7 +1389,7 @@
     ]
    },
    "Thailand": {
-    "r": -46.256,
+    "r": -46.255,
     "n": 7,
     "recent": [
      [
@@ -1423,7 +1423,7 @@
     ]
    },
    "Korea": {
-    "r": -22.564,
+    "r": -22.56,
     "n": 12,
     "recent": [
      [
@@ -1461,7 +1461,7 @@
     ]
    },
    "Malaysia": {
-    "r": -39.76,
+    "r": -43.811,
     "n": 12,
     "recent": [
      [
@@ -1575,7 +1575,7 @@
     ]
    },
    "Zimbabwe": {
-    "r": -3.635,
+    "r": -3.634,
     "n": 19,
     "recent": [
      [
@@ -2137,7 +2137,7 @@
     ]
    },
    "Kazakhstan": {
-    "r": -44.192,
+    "r": -48.803,
     "n": 7,
     "recent": [
      [
@@ -2399,7 +2399,7 @@
     ]
    },
    "Brazil": {
-    "r": -19.516,
+    "r": -19.515,
     "n": 19,
     "recent": [
      [
@@ -2437,7 +2437,7 @@
     ]
    },
    "India": {
-    "r": -56.522,
+    "r": -57.732,
     "n": 7,
     "recent": [
      [
@@ -2547,7 +2547,7 @@
     ]
    },
    "Qatar": {
-    "r": -60.964,
+    "r": -51.413,
     "n": 7,
     "recent": [
      [
@@ -2679,7 +2679,7 @@
     ]
    },
    "United Arab Emirates": {
-    "r": -25.492,
+    "r": -25.49,
     "n": 10,
     "recent": [
      [
@@ -2879,7 +2879,7 @@
     ]
    },
    "Sri Lanka": {
-    "r": -29.736,
+    "r": -29.726,
     "n": 8,
     "recent": [
      [
@@ -11124,8 +11124,8 @@
  "summary": {
   "games": 1002,
   "scored": 821,
-  "log_loss": 0.552,
-  "brier": 0.3317,
+  "log_loss": 0.5522,
+  "brier": 0.3318,
   "winner_right": 0.76,
   "margin_error": 14.5,
   "score_error": 9.5,
@@ -16664,8 +16664,8 @@
    "teams": {
     "home": {
      "rating": -42.9,
-     "rank": 63,
-     "official_rank": 62,
+     "rank": 62,
+     "official_rank": 61,
      "form": [
       {
        "date": "2026-11-14",
@@ -16720,7 +16720,7 @@
     "away": {
      "rating": -37.3,
      "rank": 57,
-     "official_rank": 56,
+     "official_rank": 55,
      "form": [
       {
        "date": "2026-11-14",
@@ -16878,8 +16878,8 @@
     },
     "away": {
      "rating": -42.9,
-     "rank": 63,
-     "official_rank": 62,
+     "rank": 62,
+     "official_rank": 61,
      "form": [
       {
        "date": "2026-11-14",
@@ -16973,7 +16973,7 @@
     "home": {
      "rating": -37.3,
      "rank": 57,
-     "official_rank": 56,
+     "official_rank": 55,
      "form": [
       {
        "date": "2026-11-14",
@@ -17290,7 +17290,7 @@
    "teams": {
     "home": {
      "rating": -44.4,
-     "rank": 66,
+     "rank": 65,
      "official_rank": 70,
      "form": [
       {
@@ -17346,7 +17346,7 @@
     "away": {
      "rating": -37.4,
      "rank": 58,
-     "official_rank": 64,
+     "official_rank": 63,
      "form": [
       {
        "date": "2026-10-10",
@@ -17467,8 +17467,8 @@
    "teams": {
     "home": {
      "rating": -40.1,
-     "rank": 61,
-     "official_rank": 57,
+     "rank": 60,
+     "official_rank": 56,
      "form": [
       {
        "date": "2026-04-25",
@@ -17681,7 +17681,7 @@
     },
     "away": {
      "rating": -45.2,
-     "rank": 67,
+     "rank": 66,
      "official_rank": 78,
      "form": [
       {
@@ -17785,7 +17785,7 @@
    "teams": {
     "home": {
      "rating": -58.5,
-     "rank": 79,
+     "rank": 80,
      "official_rank": 83,
      "form": [
       {
@@ -17840,7 +17840,7 @@
     },
     "away": {
      "rating": -44.4,
-     "rank": 66,
+     "rank": 65,
      "official_rank": 70,
      "form": [
       {
@@ -18139,8 +18139,8 @@
    "teams": {
     "home": {
      "rating": -40.1,
-     "rank": 61,
-     "official_rank": 57,
+     "rank": 60,
+     "official_rank": 56,
      "form": [
       {
        "date": "2026-04-25",
@@ -18316,7 +18316,7 @@
    "teams": {
     "home": {
      "rating": -55.3,
-     "rank": 77,
+     "rank": 78,
      "official_rank": 84,
      "form": [
       {
@@ -18371,8 +18371,8 @@
     },
     "away": {
      "rating": -40.1,
-     "rank": 61,
-     "official_rank": 57,
+     "rank": 60,
+     "official_rank": 56,
      "form": [
       {
        "date": "2026-04-25",
@@ -18511,7 +18511,7 @@
    "teams": {
     "home": {
      "rating": -45.2,
-     "rank": 67,
+     "rank": 66,
      "official_rank": 78,
      "form": [
       {
@@ -21450,7 +21450,7 @@
    "total": 55.5,
    "bands": [
     0.8223,
-    0.091,
+    0.0911,
     0.0507,
     0.0047,
     0.0206,
@@ -21797,15 +21797,15 @@
     22
    ],
    "p": [
-    0.7899,
-    0.0176,
-    0.1925
+    0.8016,
+    0.0169,
+    0.1814
    ],
    "pred_score": [
     37,
     23
    ],
-   "margin": 13.4,
+   "margin": 14.1,
    "market": null,
    "scored": true
   },
@@ -21821,9 +21821,9 @@
     17
    ],
    "p": [
-    0.6975,
-    0.0214,
-    0.281
+    0.6974,
+    0.0215,
+    0.2812
    ],
    "pred_score": [
     33,
@@ -21845,15 +21845,15 @@
     21
    ],
    "p": [
-    0.9074,
-    0.0099,
-    0.0827
+    0.9057,
+    0.0101,
+    0.0842
    ],
    "pred_score": [
     42,
-    20
+    21
    ],
-   "margin": 21.7,
+   "margin": 21.5,
    "market": null,
    "scored": true
   },
@@ -21869,15 +21869,15 @@
     50
    ],
    "p": [
-    0.5977,
-    0.024,
-    0.3783
+    0.6277,
+    0.0234,
+    0.3489
    ],
    "pred_score": [
     30,
     25
    ],
-   "margin": 4.5,
+   "margin": 5.7,
    "market": null,
    "scored": true
   },
@@ -22663,7 +22663,7 @@
    "p": [
     0.5314,
     0.0248,
-    0.4439
+    0.4438
    ],
    "pred_score": [
     31,
@@ -22877,7 +22877,7 @@
     12
    ],
    "p": [
-    0.5955,
+    0.5954,
     0.024,
     0.3805
    ],
@@ -22903,7 +22903,7 @@
    "p": [
     0.203,
     0.0181,
-    0.7788
+    0.7789
    ],
    "pred_score": [
     21,
@@ -23165,7 +23165,7 @@
     17
    ],
    "p": [
-    0.6776,
+    0.6775,
     0.0221,
     0.3004
    ],
@@ -26233,7 +26233,7 @@
    "points_against": 15.6,
    "home_win": 1.0,
    "rank": 51,
-   "official_rank": 60,
+   "official_rank": 59,
    "official_points": 40.43
   },
   {
@@ -26292,7 +26292,7 @@
    "points_against": 16.4,
    "home_win": 1.0,
    "rank": 52,
-   "official_rank": 63,
+   "official_rank": 62,
    "official_points": 40.0
   },
   {
@@ -26528,7 +26528,7 @@
    "points_against": 22.7,
    "home_win": 0.5,
    "rank": 56,
-   "official_rank": 61,
+   "official_rank": 60,
    "official_points": 40.27
   },
   {
@@ -26587,7 +26587,7 @@
    "points_against": 43.3,
    "home_win": 0.231,
    "rank": 57,
-   "official_rank": 56,
+   "official_rank": 55,
    "official_points": 42.37
   },
   {
@@ -26646,67 +26646,8 @@
    "points_against": 16.8,
    "home_win": 0.6,
    "rank": 58,
-   "official_rank": 64,
+   "official_rank": 63,
    "official_points": 39.65
-  },
-  {
-   "team": "Malaysia",
-   "rating": -39.8,
-   "games": 12,
-   "change_year": 2.4,
-   "form": [
-    {
-     "date": "2026-12-12",
-     "opponent": "Qatar",
-     "home": true,
-     "for": 20,
-     "against": 22,
-     "result": "L"
-    },
-    {
-     "date": "2026-12-09",
-     "opponent": "India",
-     "home": true,
-     "for": 30,
-     "against": 21,
-     "result": "W"
-    },
-    {
-     "date": "2026-07-18",
-     "opponent": "Philippines",
-     "home": false,
-     "for": 18,
-     "against": 39,
-     "result": "L"
-    },
-    {
-     "date": "2026-07-15",
-     "opponent": "Chinese Taipei",
-     "home": false,
-     "for": 42,
-     "against": 29,
-     "result": "W"
-    },
-    {
-     "date": "2026-07-12",
-     "opponent": "Thailand",
-     "home": false,
-     "for": 30,
-     "against": 27,
-     "result": "W"
-    }
-   ],
-   "record_year": {
-    "W": 3,
-    "D": 0,
-    "L": 2
-   },
-   "points_for": 19.8,
-   "points_against": 47.2,
-   "home_win": 0.25,
-   "rank": 59,
-   "official_rank": 55,
-   "official_points": 42.93
   },
   {
    "team": "Botswana",
@@ -26763,7 +26704,7 @@
    "points_for": 51.2,
    "points_against": 17.3,
    "home_win": 1.0,
-   "rank": 60,
+   "rank": 59,
    "official_rank": 73,
    "official_points": 36.93
   },
@@ -26822,8 +26763,8 @@
    "points_for": 23.4,
    "points_against": 17.2,
    "home_win": 1.0,
-   "rank": 61,
-   "official_rank": 57,
+   "rank": 60,
+   "official_rank": 56,
    "official_points": 41.11
   },
   {
@@ -26881,8 +26822,8 @@
    "points_for": 24.3,
    "points_against": 26.9,
    "home_win": 0.75,
-   "rank": 62,
-   "official_rank": 59,
+   "rank": 61,
+   "official_rank": 58,
    "official_points": 40.49
   },
   {
@@ -26940,8 +26881,8 @@
    "points_for": 25.4,
    "points_against": 39.9,
    "home_win": 0.636,
-   "rank": 63,
-   "official_rank": 62,
+   "rank": 62,
+   "official_rank": 61,
    "official_points": 40.11
   },
   {
@@ -26999,68 +26940,68 @@
    "points_for": 26.6,
    "points_against": 17.9,
    "home_win": 0.625,
-   "rank": 64,
-   "official_rank": 65,
+   "rank": 63,
+   "official_rank": 64,
    "official_points": 39.63
   },
   {
-   "team": "Kazakhstan",
-   "rating": -44.2,
-   "games": 7,
-   "change_year": -0.2,
+   "team": "Malaysia",
+   "rating": -43.8,
+   "games": 12,
+   "change_year": -1.6,
    "form": [
     {
      "date": "2026-12-12",
-     "opponent": "India",
+     "opponent": "Qatar",
      "home": true,
-     "for": 35,
-     "against": 17,
-     "result": "W"
+     "for": 20,
+     "against": 22,
+     "result": "L"
     },
     {
      "date": "2026-12-09",
-     "opponent": "Qatar",
+     "opponent": "India",
      "home": true,
-     "for": 29,
-     "against": 50,
-     "result": "L"
-    },
-    {
-     "date": "2024-05-04",
-     "opponent": "Sri Lanka",
-     "home": true,
-     "for": 7,
-     "against": 45,
-     "result": "L"
-    },
-    {
-     "date": "2024-04-30",
-     "opponent": "Qatar",
-     "home": false,
-     "for": 33,
-     "against": 31,
+     "for": 30,
+     "against": 21,
      "result": "W"
     },
     {
-     "date": "2023-05-06",
-     "opponent": "Qatar",
+     "date": "2026-07-18",
+     "opponent": "Philippines",
      "home": false,
-     "for": 10,
-     "against": 35,
+     "for": 18,
+     "against": 39,
      "result": "L"
+    },
+    {
+     "date": "2026-07-15",
+     "opponent": "Chinese Taipei",
+     "home": false,
+     "for": 42,
+     "against": 29,
+     "result": "W"
+    },
+    {
+     "date": "2026-07-12",
+     "opponent": "Thailand",
+     "home": false,
+     "for": 30,
+     "against": 27,
+     "result": "W"
     }
    ],
    "record_year": {
-    "W": 1,
+    "W": 3,
     "D": 0,
-    "L": 1
+    "L": 2
    },
-   "points_for": 25.0,
-   "points_against": 32.0,
-   "home_win": 0.0,
-   "rank": 65,
-   "official_rank": 58,
-   "official_points": 40.49
+   "points_for": 19.8,
+   "points_against": 47.2,
+   "home_win": 0.25,
+   "rank": 64,
+   "official_rank": 57,
+   "official_points": 40.93
   },
   {
    "team": "Serbia",
@@ -27117,7 +27058,7 @@
    "points_for": 24.2,
    "points_against": 26.9,
    "home_win": 0.6,
-   "rank": 66,
+   "rank": 65,
    "official_rank": 70,
    "official_points": 37.66
   },
@@ -27176,7 +27117,7 @@
    "points_for": 28.6,
    "points_against": 18.5,
    "home_win": 0.5,
-   "rank": 67,
+   "rank": 66,
    "official_rank": 78,
    "official_points": 36.35
   },
@@ -27235,7 +27176,7 @@
    "points_for": 17.1,
    "points_against": 23.0,
    "home_win": 0.0,
-   "rank": 68,
+   "rank": 67,
    "official_rank": 71,
    "official_points": 37.55
   },
@@ -27294,7 +27235,7 @@
    "points_for": 23.7,
    "points_against": 17.6,
    "home_win": 0.667,
-   "rank": 69,
+   "rank": 68,
    "official_rank": 79,
    "official_points": 35.75
   },
@@ -27353,7 +27294,7 @@
    "points_for": 13.1,
    "points_against": 20.4,
    "home_win": 0.333,
-   "rank": 70,
+   "rank": 69,
    "official_rank": 69,
    "official_points": 37.74
   },
@@ -27412,9 +27353,68 @@
    "points_for": 15.0,
    "points_against": 27.3,
    "home_win": null,
+   "rank": 70,
+   "official_rank": 67,
+   "official_points": 39.06
+  },
+  {
+   "team": "Kazakhstan",
+   "rating": -48.8,
+   "games": 7,
+   "change_year": -5.1,
+   "form": [
+    {
+     "date": "2026-12-12",
+     "opponent": "India",
+     "home": true,
+     "for": 35,
+     "against": 17,
+     "result": "W"
+    },
+    {
+     "date": "2026-12-09",
+     "opponent": "Qatar",
+     "home": true,
+     "for": 29,
+     "against": 50,
+     "result": "L"
+    },
+    {
+     "date": "2024-05-04",
+     "opponent": "Sri Lanka",
+     "home": true,
+     "for": 7,
+     "against": 45,
+     "result": "L"
+    },
+    {
+     "date": "2024-04-30",
+     "opponent": "Qatar",
+     "home": false,
+     "for": 33,
+     "against": 31,
+     "result": "W"
+    },
+    {
+     "date": "2023-05-06",
+     "opponent": "Qatar",
+     "home": false,
+     "for": 10,
+     "against": 35,
+     "result": "L"
+    }
+   ],
+   "record_year": {
+    "W": 1,
+    "D": 0,
+    "L": 1
+   },
+   "points_for": 25.0,
+   "points_against": 32.0,
+   "home_win": 0.0,
    "rank": 71,
    "official_rank": 68,
-   "official_points": 39.06
+   "official_points": 38.15
   },
   {
    "team": "Andorra",
@@ -27653,6 +27653,65 @@
    "official_points": 36.75
   },
   {
+   "team": "Qatar",
+   "rating": -51.4,
+   "games": 7,
+   "change_year": 2.0,
+   "form": [
+    {
+     "date": "2026-12-12",
+     "opponent": "Malaysia",
+     "home": false,
+     "for": 22,
+     "against": 20,
+     "result": "W"
+    },
+    {
+     "date": "2026-12-09",
+     "opponent": "Kazakhstan",
+     "home": false,
+     "for": 50,
+     "against": 29,
+     "result": "W"
+    },
+    {
+     "date": "2024-05-04",
+     "opponent": "India",
+     "home": true,
+     "for": 34,
+     "against": 25,
+     "result": "W"
+    },
+    {
+     "date": "2024-04-30",
+     "opponent": "Kazakhstan",
+     "home": true,
+     "for": 31,
+     "against": 33,
+     "result": "L"
+    },
+    {
+     "date": "2023-05-06",
+     "opponent": "Kazakhstan",
+     "home": true,
+     "for": 35,
+     "against": 10,
+     "result": "W"
+    }
+   ],
+   "record_year": {
+    "W": 2,
+    "D": 0,
+    "L": 0
+   },
+   "points_for": 34.9,
+   "points_against": 19.4,
+   "home_win": 1.0,
+   "rank": 76,
+   "official_rank": 89,
+   "official_points": 30.31
+  },
+  {
    "team": "Burkina Faso",
    "rating": -53.0,
    "games": 6,
@@ -27707,7 +27766,7 @@
    "points_for": 13.7,
    "points_against": 39.8,
    "home_win": 0.0,
-   "rank": 76,
+   "rank": 77,
    "official_rank": 87,
    "official_points": 31.05
   },
@@ -27766,15 +27825,15 @@
    "points_for": 18.7,
    "points_against": 30.3,
    "home_win": 0.143,
-   "rank": 77,
+   "rank": 78,
    "official_rank": 84,
    "official_points": 32.66
   },
   {
    "team": "India",
-   "rating": -56.5,
+   "rating": -57.7,
    "games": 7,
-   "change_year": -2.4,
+   "change_year": -3.8,
    "form": [
     {
      "date": "2026-12-12",
@@ -27825,9 +27884,9 @@
    "points_for": 26.9,
    "points_against": 29.3,
    "home_win": 1.0,
-   "rank": 78,
-   "official_rank": 85,
-   "official_points": 31.83
+   "rank": 79,
+   "official_rank": 86,
+   "official_points": 31.18
   },
   {
    "team": "Slovenia",
@@ -27884,68 +27943,9 @@
    "points_for": 19.2,
    "points_against": 39.0,
    "home_win": 0.429,
-   "rank": 79,
+   "rank": 80,
    "official_rank": 83,
    "official_points": 33.52
-  },
-  {
-   "team": "Qatar",
-   "rating": -61.0,
-   "games": 7,
-   "change_year": -8.5,
-   "form": [
-    {
-     "date": "2026-12-12",
-     "opponent": "Malaysia",
-     "home": false,
-     "for": 22,
-     "against": 20,
-     "result": "W"
-    },
-    {
-     "date": "2026-12-09",
-     "opponent": "Kazakhstan",
-     "home": false,
-     "for": 50,
-     "against": 29,
-     "result": "W"
-    },
-    {
-     "date": "2024-05-04",
-     "opponent": "India",
-     "home": true,
-     "for": 34,
-     "against": 25,
-     "result": "W"
-    },
-    {
-     "date": "2024-04-30",
-     "opponent": "Kazakhstan",
-     "home": true,
-     "for": 31,
-     "against": 33,
-     "result": "L"
-    },
-    {
-     "date": "2023-05-06",
-     "opponent": "Kazakhstan",
-     "home": true,
-     "for": 35,
-     "against": 10,
-     "result": "W"
-    }
-   ],
-   "record_year": {
-    "W": 2,
-    "D": 0,
-    "L": 0
-   },
-   "points_for": 34.9,
-   "points_against": 19.4,
-   "home_win": 1.0,
-   "rank": 80,
-   "official_rank": 97,
-   "official_points": 25.31
   },
   {
    "team": "Costa Rica",
@@ -28003,7 +28003,7 @@
    "points_against": 51.2,
    "home_win": 1.0,
    "rank": 81,
-   "official_rank": 91,
+   "official_rank": 92,
    "official_points": 29.04
   },
   {
@@ -28062,7 +28062,7 @@
    "points_against": 36.7,
    "home_win": 0.2,
    "rank": 82,
-   "official_rank": 93,
+   "official_rank": 94,
    "official_points": 28.36
   },
   {
@@ -28121,7 +28121,7 @@
    "points_against": 40.0,
    "home_win": 0.0,
    "rank": 83,
-   "official_rank": 86,
+   "official_rank": 85,
    "official_points": 31.29
   },
   {
@@ -28341,14 +28341,14 @@
    {
     "from": 0.4,
     "to": 0.5,
-    "games": 10,
-    "said": 0.493,
-    "happened": 0.7
+    "games": 11,
+    "said": 0.492,
+    "happened": 0.727
    },
    {
     "from": 0.5,
     "to": 0.6,
-    "games": 136,
+    "games": 134,
     "said": 0.549,
     "happened": 0.537
    },
@@ -28356,22 +28356,22 @@
     "from": 0.6,
     "to": 0.7,
     "games": 142,
-    "said": 0.652,
-    "happened": 0.634
+    "said": 0.651,
+    "happened": 0.627
    },
    {
     "from": 0.7,
     "to": 0.8,
     "games": 164,
     "said": 0.753,
-    "happened": 0.762
+    "happened": 0.768
    },
    {
     "from": 0.8,
     "to": 0.9,
-    "games": 169,
+    "games": 170,
     "said": 0.852,
-    "happened": 0.817
+    "happened": 0.812
    },
    {
     "from": 0.9,
@@ -28458,7 +28458,7 @@
     "name": "Asia Rugby Championship",
     "games": 15,
     "winner_right": 0.8,
-    "log_loss": 0.489
+    "log_loss": 0.498
    },
    {
     "name": "Summer Nations Series",
@@ -28568,7 +28568,7 @@
     "name": "2026",
     "games": 194,
     "winner_right": 0.737,
-    "log_loss": 0.591
+    "log_loss": 0.592
    }
   ],
   "misses": [

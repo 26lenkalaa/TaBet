@@ -1,5 +1,5 @@
 {
- "read_utc": "2026-12-13T22:57:09Z",
+ "read_utc": "2026-12-15T03:50:28Z",
  "rankings": [
   {
    "team": "France",
@@ -380,102 +380,102 @@
    "points": 43.08779183191246
   },
   {
-   "team": "Malaysia",
-   "id": "741",
-   "abbreviation": "MAS",
-   "position": 55,
-   "points": 42.93281134348533
-  },
-  {
    "team": "Lithuania",
    "id": "738",
    "abbreviation": "LTU",
-   "position": 56,
+   "position": 55,
    "points": 42.36991836829173
   },
   {
    "team": "Moldova",
    "id": "743",
    "abbreviation": "MDA",
-   "position": 57,
+   "position": 56,
    "points": 41.10958231183353
   },
   {
-   "team": "Kazakhstan",
-   "id": "734",
-   "abbreviation": "KAZ",
-   "position": 58,
-   "points": 40.49407695763477
+   "team": "Malaysia",
+   "id": "741",
+   "abbreviation": "MAS",
+   "position": 57,
+   "points": 40.93281134348533
   },
   {
    "team": "Israel",
    "id": "729",
    "abbreviation": "ISR",
-   "position": 59,
+   "position": 58,
    "points": 40.48519871171332
   },
   {
    "team": "Barbados",
    "id": "698",
    "abbreviation": "BAR",
-   "position": 60,
+   "position": 59,
    "points": 40.426248171821435
   },
   {
    "team": "Chinese Taipei",
    "id": "710",
    "abbreviation": "TPE",
-   "position": 61,
+   "position": 60,
    "points": 40.26611741292254
   },
   {
    "team": "Denmark",
    "id": "715",
    "abbreviation": "DEN",
-   "position": 62,
+   "position": 61,
    "points": 40.109879003988866
   },
   {
    "team": "Jamaica",
    "id": "732",
    "abbreviation": "JAM",
-   "position": 63,
+   "position": 62,
    "points": 40.00466139351325
   },
   {
    "team": "Austria",
    "id": "696",
    "abbreviation": "AUT",
-   "position": 64,
+   "position": 63,
    "points": 39.64771630479145
   },
   {
    "team": "Latvia",
    "id": "737",
    "abbreviation": "LAT",
-   "position": 65,
+   "position": 64,
    "points": 39.6293167945877
   },
   {
    "team": "Zambia",
    "id": "784",
    "abbreviation": "ZAM",
-   "position": 66,
+   "position": 65,
    "points": 39.24481986983414
   },
   {
    "team": "Cook Islands",
    "id": "712",
    "abbreviation": "COK",
-   "position": 67,
+   "position": 66,
    "points": 39.106883747652994
   },
   {
    "team": "Cote D'Ivoire",
    "id": "681",
    "abbreviation": "CIV",
-   "position": 68,
+   "position": 67,
    "points": 39.06230545669446
+  },
+  {
+   "team": "Kazakhstan",
+   "id": "734",
+   "abbreviation": "KAZ",
+   "position": 68,
+   "points": 38.14510695862877
   },
   {
    "team": "Bermuda",
@@ -590,18 +590,18 @@
    "points": 32.65695350944872
   },
   {
-   "team": "India",
-   "id": "727",
-   "abbreviation": "IND",
-   "position": 85,
-   "points": 31.834276964261466
-  },
-  {
    "team": "Hungary",
    "id": "726",
    "abbreviation": "HUN",
-   "position": 86,
+   "position": 85,
    "points": 31.288998006525762
+  },
+  {
+   "team": "India",
+   "id": "727",
+   "abbreviation": "IND",
+   "position": 86,
+   "points": 31.18324696326746
   },
   {
    "team": "Burkina Faso",
@@ -618,67 +618,67 @@
    "points": 30.51176505075062
   },
   {
+   "team": "Qatar",
+   "id": "3224",
+   "abbreviation": "QAT",
+   "position": 89,
+   "points": 30.31491966269572
+  },
+  {
    "team": "Lesotho",
    "id": "3699",
    "abbreviation": "LES",
-   "position": 89,
+   "position": 90,
    "points": 30.25576644553562
   },
   {
    "team": "Iran",
    "id": "2744",
    "abbreviation": "IRI",
-   "position": 90,
+   "position": 91,
    "points": 30.0
   },
   {
    "team": "Costa Rica",
    "id": "2585",
    "abbreviation": "CRC",
-   "position": 91,
+   "position": 92,
    "points": 29.04346288414664
   },
   {
    "team": "China",
    "id": "709",
    "abbreviation": "CHN",
-   "position": 92,
+   "position": 93,
    "points": 28.914189759612665
   },
   {
    "team": "Bosnia & Herzegovina",
    "id": "701",
    "abbreviation": "BIH",
-   "position": 93,
+   "position": 94,
    "points": 28.357396560873354
   },
   {
    "team": "Papua New Guinea",
    "id": "750",
    "abbreviation": "PNG",
-   "position": 94,
+   "position": 95,
    "points": 27.68373495485308
   },
   {
    "team": "St Lucia",
    "id": "767",
    "abbreviation": "LCA",
-   "position": 95,
+   "position": 96,
    "points": 27.58374610838924
   },
   {
    "team": "Bahamas",
    "id": "697",
    "abbreviation": "BAH",
-   "position": 96,
-   "points": 27.45696466947975
-  },
-  {
-   "team": "Qatar",
-   "id": "3224",
-   "abbreviation": "QAT",
    "position": 97,
-   "points": 25.31491966269572
+   "points": 27.45696466947975
   },
   {
    "team": "Uzbekistan",
