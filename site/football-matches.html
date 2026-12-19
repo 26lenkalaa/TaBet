@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFL matches · TaBet</title>
+<meta name="description" content="Every NFL regular-season result, week by week: the final score, TaBet's pick and the market's pick.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-tamid.png?v=2">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261201">
+<link rel="stylesheet" href="sport.css?v=20261201">
+<link rel="stylesheet" href="football-game.css?v=20261207">
+<style>
+/* NFL Matches (football-matches.js): completed games, week by week. Card styles come from sport.css. */
+.wkhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.wkhead h3 { margin: 0; font-size: 18px; }
+.wkhead span { font-size: 13px; color: var(--muted); }
+.week + .week { margin-top: 32px; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 0 0 24px; }
+.res .t.win { font-weight: 800; }
+.res .t.lose { font-weight: 500; color: var(--muted); }
+.picks { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+.picks .who { color: var(--muted); }
+.picks .p { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picks .ok { color: var(--win-ink, #1F7A4C); font-weight: 700; }
+.picks .no { color: #B42318; font-weight: 700; }
+.picks .na { color: var(--muted); }
+.gcard .flags { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 640px) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .summary .tile { padding: 12px; gap: 4px; }
+  .summary .tile .k { font-size: 12px; }
+  .summary .tile .v { font-size: 16px; }
+  .summary .tile .s { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="shell" data-sport="american" data-page="matches"></div>
+<script src="common.js?v=20261130"></script>
+<script src="teams.js?v=20261116"></script>
+<script src="us-teams.js?v=20261201"></script>
+<script src="shell.js?v=20261207"></script>
+
+<main class="wrap page">
+  <section aria-labelledby="m-title">
+    <div class="head"><div><span class="px kick">MATCHES</span><h2 id="m-title">Every result, our pick next to the market</h2></div>
+      <div class="filters">
+        <label class="select">Season <select id="season"></select></label>
+        <label class="select">Week <select id="week"></select></label>
+        <label class="select">Team <select id="team"></select></label>
+      </div>
+    </div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+    <div id="weeks" aria-live="polite"><div class="empty">Loading matches…</div></div>
+    <button class="btn" id="more" type="button" hidden></button>
+  </section>
+  <details class="how">
+    <summary>How to read a match card</summary>
+    <div><p><b>Our pick</b> is the team TaBet gave more than a 50% chance before kickoff, using only results from earlier days. <b>Market</b> is the same for the betting odds, with the bookmaker’s margin removed. The odds are only a benchmark; they never feed the model.</p><p><b>Closer than the market</b> means our chance for the team that won was higher than the market’s, so our forecast was nearer to what happened.</p><p><b>Upset</b> means the team we favoured lost. <b>Backup or new QB</b> means a team started someone other than its usual quarterback: the one with the most starts that season (in the first weeks, last season’s starts count too). <b>Saved before kickoff</b> marks forecasts logged before the game (from 7 Dec 2026); older games are replays. Ties are shown but not scored.</p><p>Click any game to see the exact sum behind its forecast. <a href="football-how">How the model works</a>.</p></div>
+  </details>
+  <p class="built" id="built" role="status"></p>
+  <footer class="site-foot">
+    <span>TaBet, SWEF Fall 2026, TAMID at Northeastern</span>
+    <span>Not a betting tool. Odds are a benchmark, never a model input.</span>
+  </footer>
+</main>
+<script src="football-game.js?v=20261207qb"></script>
+<script src="football-matches.js?v=20261207qb"></script>
+</body>
+</html>
