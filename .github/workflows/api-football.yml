@@ -9,13 +9,16 @@ name: API-Football data (training only)
 # Budget: a run uses at most `budget` requests (including the status check) and always leaves 10 of
 # the day's limit unused. fetch reads the plan from /status: on a paid plan it fetches 20 matches a
 # request at a fast pace and retries seasons the free plan refused; on the free plan (100 a day) it
-# fetches one match a request, 6.5 s apart. The daily run's budget of 2000 only matters on a paid
-# plan; on the free plan the daily limit caps it at about 90.
+# fetches one match a request, 6.5 s apart. A budget of 2000 only matters on a paid plan; on the free
+# plan the daily limit caps it at about 90.
 # `probe`, `coverage`, `xgcheck` and other budgets can be run by hand.
+#
+# The daily schedules were removed on 2026-12-18 when the Pro plan ended: the free plan refuses the
+# current season, so they collected nothing. To bring them back after renewing, restore under `on:`:
+#   schedule:
+#     - cron: "17 6 * * *"   # 06:17 UTC daily: fetch, then match events
+#     - cron: "47 22 * * *"  # 22:47 UTC daily: match events only, for the match pages
 on:
-  schedule:
-    - cron: "17 6 * * *"   # 06:17 UTC daily: fetch, then match events
-    - cron: "47 22 * * *"  # 22:47 UTC daily: match events only (the day's games are over), for the match pages
   workflow_dispatch:
     inputs:
       mode:
