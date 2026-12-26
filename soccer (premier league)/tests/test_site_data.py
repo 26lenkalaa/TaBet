@@ -102,3 +102,36 @@ def test_mis_decoded_player_names_are_repaired_for_display():
     assert S._fix_text("Ødegaard") == "Ødegaard"  # already correct: unchanged
     assert S._fix_text("Saka") == "Saka"
     assert S._short("Abdoulaye DoucourÃ©") == "A. Doucouré"
+
+
+def _snap(path, rows):
+    cols = ["team_id", "player_code", "source_name", "row", "source_updated", "position", "status", "source", "retrieved_utc"]
+    pd.DataFrame([dict(zip(cols, r)) for r in rows], columns=cols).to_csv(path, index=False)
+
+
+def _xi(team, status, base, src="rotowire"):
+    return [(team, base + i, f"Player {base + i}", "", "", "MID", status, src, "") for i in range(11)]
+
+
+def test_confirmed_xis_come_from_rotowire_confirmed_rows_before_kickoff(tmp_path):
+    ko = pd.Timestamp("2026-12-14T20:00Z")
+    # 19:30: both confirmed, plus RotoWire's predicted XI for the home side's next game (must be ignored)
+    _snap(tmp_path / "lineups_20261214T1930Z.csv",
+          _xi("hull", "confirmed", 100) + _xi("tottenham", "confirmed", 200) + _xi("hull", "predicted", 300)
+          + _xi("hull", "predicted", 400, src="ffs"))
+    # 18:00: only predicted; 20:30: after kickoff, a different XI that must not be used
+    _snap(tmp_path / "lineups_20261214T1800Z.csv", _xi("hull", "predicted", 500) + _xi("tottenham", "predicted", 600))
+    _snap(tmp_path / "lineups_20261214T2030Z.csv", _xi("hull", "confirmed", 700) + _xi("tottenham", "confirmed", 800))
+    who = {100: ("Known", "GK")}
+    out = S._confirmed_xis([("fpl-146", ko, "hull", "tottenham"), ("fpl-999", ko, "hull", "arsenal")], who, tmp_path)
+    assert list(out) == ["fpl-146"]                     # no confirmed Arsenal XI, so nothing for that fixture
+    rec = out["fpl-146"]
+    assert rec["source"] == "RotoWire" and rec["retrieved_utc"] == "2026-12-14T19:30Z"
+    assert [p[0] for p in rec["home"]] == list(range(100, 111))
+    assert [p[0] for p in rec["away"]] == list(range(200, 211))
+    assert rec["home"][0] == [100, "Known", "GK"] and rec["home"][1] == [101, "P. 101", "MID"]
+
+
+def test_confirmed_xis_need_eleven_on_each_side(tmp_path):
+    _snap(tmp_path / "lineups_20261214T1930Z.csv", _xi("hull", "confirmed", 100)[:10] + _xi("tottenham", "confirmed", 200))
+    assert S._confirmed_xis([("fpl-146", pd.Timestamp("2026-12-14T20:00Z"), "hull", "tottenham")], {}, tmp_path) == {}

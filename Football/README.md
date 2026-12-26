@@ -1,54 +1,91 @@
 # TaBet NFL
 
-This module forecasts NFL regular-season winners before kickoff. It uses results-only Elo and compares it with historical moneylines. It needs Python 3.10+ and no third-party packages.
+This module forecasts NFL regular-season winners before kickoff with Elo ratings (margin of victory,
+home field and rest), saves each forecast before the game, and compares the model with historical
+moneylines. It needs Python 3.10+ and no third-party packages. The site pages are
+`site/football.html` (Forecasts), `site/football-matches.html` (Matches) and
+`site/football-how.html` (How it works).
 
 ## Run it
 
 From the TaBet repo root, in Bash or Git Bash:
 
 ```sh
-cd Football
-mkdir -p res
-curl -fL https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv -o res/games.csv
-python cli.py predict KC BAL 2025-09-28 --season 2025
-python cli.py backtest 2025
-python -m unittest discover -s tests -v
+python Football/refresh.py 2024 2025 2026            # download nflverse games.csv, rebuild site/data/football.json
+python Football/compare.py                            # the model comparison (results/comparison.json)
+python Football/prospective.py --dry-run              # which games would be saved before kickoff right now
+python Football/cli.py predict KC BAL 2026-12-13 --season 2026
+python Football/cli.py backtest 2025 --output Football/results/2025.csv
+(cd Football && python -m unittest discover -s tests -v)
+python -m http.server 8000 --bind 127.0.0.1 --directory site   # then open /football.html
 ```
 
-Use nflverse team codes and an ISO date (`YYYY-MM-DD`). Home team comes first. Use `--neutral` for a neutral-site matchup. January games belong to the previous calendar year's NFL season. The forecast command accepts hypothetical matchups; it does not check the schedule. Its `history_through` field shows the newest result used. If you have a different local CSV, pass `--data PATH` before the subcommand.
+`refresh.py --log` also saves forecasts for games kicking off in the next 12 hours (the scheduled
+workflow uses it). `--offline` reuses `Football/res/games.csv`; `--as-of YYYY-MM-DD` rebuilds a past
+snapshot. A failed download or export leaves the previous files in place.
 
-## MVP levels
+## Files
 
-| Level | Files | What works |
-| --- | --- | --- |
-| 1. Data | `data.py` | Read and validate completed regular-season games; skip playoffs and unplayed games. |
-| 2. Prediction | `model.py`, `cli.py` | Estimate home and away win probabilities from Elo and home advantage. |
-| 3. Evaluation | `backtest.py` | Replay a season and compare against moneylines on the same games. |
-| 4. Site | `export_site.py`, shared site NFL page | Browse scheduled forecasts and season backtests, filter by team and compare with market prices. |
+| File | What it does |
+| --- | --- |
+| `data.py` | Reads nflverse `games.csv`: completed games (`load_games`) and fixtures (`load_fixtures`), with rest days, quarterbacks and kickoff times. Playoffs are skipped. |
+| `model.py` | Elo with four variants (`baseline`, `margin`, `rest`, `margin_rest`). `SITE_VARIANT` is the one the site publishes. `breakdown()` returns every term of a forecast. |
+| `backtest.py` | Replays a season with whole-day cutoffs; Brier, log loss and accuracy against the market on the same games. |
+| `compare.py` | All variants and the market on identical games, by period, with bootstrap intervals; applies the decision rule in `docs/MODEL_COMPARISON.md`. |
+| `prospective.py` | The pregame log, `results/prospective/log.jsonl`: append-only, one line per game and model version, saved in the 12 hours before kickoff. |
+| `qb.py` | Expected starters judged against each team's usual starter (most starts that season; last season's count too for the first 3 games). Flags backups and new starters, and a usual starter's return. Shown on the site only; not a forecast input. |
+| `export_site.py` | Builds `site/data/football.json`: forecasts with their breakdown and the baseline's chance, results, ratings, the comparison and the logged record with results attached. |
+| `refresh.py` | Download, optionally log, then export. |
 
-The shared site reads a JSON snapshot. Refresh it from the repo root:
+## How the model works
 
-```sh
-curl -fL https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv -o Football/res/games.csv
-python Football/export_site.py 2025 2026
-python -m http.server 8000 --directory "soccer (premier league)/site"
-```
+Teams start at 1500. A forecast's gap is home rating − away rating + 55 (home field, 0 at a neutral
+site) + rest (25/7 points per day of extra rest, capped at 7 days; 0 and flagged if missing). The
+home win chance is `1 / (1 + 10^(−gap/400))`. After a game, both ratings move by
+`20 × margin factor × (result − chance)`, where the margin factor is FiveThirtyEight's
+`ln(|margin|+1) × 2.2 / (0.001 × winner's pregame gap + 2.2)`. Between seasons every rating moves 25%
+back to 1500. All settings come from published sources and were fixed before any comparison.
 
-If needed, run `mkdir -p Football/res` before downloading. Open
-[localhost:8000/football.html](http://localhost:8000/football.html). Commit the
-regenerated JSON to update the site on its next normal deployment. The site
-does not fetch live results. To reproduce a snapshot, use the same input CSV
-and pass `--as-of YYYY-MM-DD`. The snapshot uses only results from dates
-strictly before that cutoff; its scheduled list contains fixtures still
-unplayed in the input CSV. The current season report is partial. The CLI
-remains available for hypothetical matchups.
+Each day's games are forecast before any of that day's results are used. Ties count as half a win for
+the update; the chances shown are conditional on no tie, and ties and games without valid prices
+are left out of every score. Moneylines are converted from American odds and normalised; they never
+enter the model.
 
-## How it works
+## Choosing the model
 
-Teams start at 1500. The home team gets a 55-point adjustment unless the game is neutral. Ratings move after each result; between seasons, 25% of the distance from 1500 is removed. These are fixed starter settings, not tuned values. The backtest predicts a whole date before using any of its results, so neither the target game's result nor earlier games on the same date can leak into a prediction.
+`docs/MODEL_COMPARISON.md` sets the periods (development 2006–2019, holdout 2020–2025, live 2026)
+and the decision rule; it was committed before the holdout was evaluated. Result on 2026-12-07
+(log loss, lower is better, identical games):
 
-Elo updates a tie as half a win. The forecast shows two probabilities **conditional on no tie**. The evaluation excludes ties and games without valid prices from **both** scores and keeps them in `results/backtest.csv` with a reason. The moneylines are converted from American odds and normalized to sum to one. They never enter Elo. Lower binary Brier score is better; 0.25 is the score of a constant 50/50 forecast. The CSV source is [nflverse/nfldata](https://github.com/nflverse/nfldata). Audit odds coverage and timestamps before making claims about a specific bookmaker or forecast cutoff.
+| | Development | Holdout | Live 2026 |
+| --- | --- | --- | --- |
+| baseline | 0.6393 | 0.6502 | 0.6381 |
+| margin_rest (on the site) | 0.6261 | 0.6418 | 0.6148 |
+| market | 0.6091 | 0.6076 | 0.6136 |
 
-With the nflverse snapshot used during development, the 2025 regular-season run scored 271 of 272 games: Elo **0.2295**, moneyline **0.2121**. The remaining game was a tie. This is one retrospective run, not evidence of an edge. The source is updated over time, so keep the exact CSV used when comparing experiments.
+Almost all of the gain is the margin of victory; rest alone is within noise. The market is still
+ahead. In games where a team started someone other than its usual quarterback (2020–2025, 772 games) the
+gap to the market is 0.048 log loss, against 0.017 when both teams had their usual starter, which makes
+quarterbacks the next candidate. A new setting needs a new rule and an untouched
+period: the prospective log.
 
-The site also includes a partial 2026 evaluation. Treat it as a retrospective snapshot. Add spreads, exact scores, or player data only after the winner baseline is stable.
+## Saved before kickoff
+
+Since 2026-12-07 each game's forecast is appended to `results/prospective/log.jsonl` with the save
+time, kickoff, latest result used, model version and settings, probabilities, the breakdown (rest
+inputs and missing-data flags), expected quarterbacks and the source file's hash. Lines are never
+edited; results are joined in by `export_site.py`. The game panel on the site shows the saved line.
+
+The **NFL forecasts (log before kickoff)** workflow (`.github/workflows/nfl-prospective.yml`) runs
+every 3 hours: tests, download, log, rebuild, and commit to `main` if anything changed. If a run fails,
+nothing is committed and the run summary shows why. A game no run reaches before kickoff is never
+logged afterwards. The manual **Refresh NFL snapshot** workflow still builds an artifact for review.
+
+## Not done yet
+
+- Quarterback adjustment: starters are shown and flagged, but don't change the forecast. A rating
+  adjustment needs a per-player value from earlier games only, a rule for new starters, and a check
+  that it doesn't double-count what team Elo already knows.
+- Weather (needs historical forecasts, not recorded conditions), travel, other injuries.
+- Betting returns: only meaningful once the prospective log has enough games and timestamped prices.
+- The shared database/API: NFL still uses static JSON.

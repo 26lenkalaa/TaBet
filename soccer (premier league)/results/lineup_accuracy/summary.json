@@ -1,0 +1,94 @@
+{
+  "gameweeks": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "team_matches_with_actual_xi": 60,
+  "logged_primary_by_source": {
+    "ffs": {
+      "mean_hits_of_11": 9.33,
+      "all_11": 6,
+      "n": 42
+    },
+    "fpl_proj": {
+      "mean_hits_of_11": 8.36,
+      "all_11": 0,
+      "n": 42
+    },
+    "fpl_proj_hist": {
+      "mean_hits_of_11": 7.79,
+      "all_11": 0,
+      "n": 42
+    },
+    "rotowire": {
+      "mean_hits_of_11": 9.29,
+      "all_11": 6,
+      "n": 42
+    }
+  },
+  "logged_primary_by_gameweek": {
+    "GW10 ffs": 9.0,
+    "GW10 fpl_proj": 7.5,
+    "GW10 fpl_proj_hist": 7.5,
+    "GW10 rotowire": 9.5,
+    "GW11 ffs": 9.15,
+    "GW11 fpl_proj": 8.3,
+    "GW11 fpl_proj_hist": 7.85,
+    "GW11 rotowire": 9.3,
+    "GW12 ffs": 9.55,
+    "GW12 fpl_proj": 8.5,
+    "GW12 fpl_proj_hist": 7.75,
+    "GW12 rotowire": 9.25
+  },
+  "worst_team_matches_ffs_rotowire_mean": {
+    "110 tottenham": 6.0,
+    "120 tottenham": 6.5,
+    "108 man_city": 7.5,
+    "108 fulham": 8.0,
+    "101 aston_villa": 8.5
+  },
+  "snapshots_by_source_and_lead": {
+    "ffs 24-48 h": {
+      "mean_hits_of_11": 9.52,
+      "n": 122
+    },
+    "ffs 48-96 h": {
+      "mean_hits_of_11": 9.48,
+      "n": 216
+    },
+    "ffs 6-24 h": {
+      "mean_hits_of_11": 9.43,
+      "n": 134
+    },
+    "ffs over 96 h": {
+      "mean_hits_of_11": 8.73,
+      "n": 486
+    },
+    "ffs under 6 h": {
+      "mean_hits_of_11": 9.48,
+      "n": 52
+    },
+    "rotowire 24-48 h": {
+      "mean_hits_of_11": 9.46,
+      "n": 122
+    },
+    "rotowire 48-96 h": {
+      "mean_hits_of_11": 9.41,
+      "n": 216
+    },
+    "rotowire 6-24 h": {
+      "mean_hits_of_11": 9.31,
+      "n": 134
+    },
+    "rotowire over 96 h": {
+      "mean_hits_of_11": 9.08,
+      "n": 416
+    },
+    "rotowire under 6 h": {
+      "mean_hits_of_11": 9.25,
+      "n": 32
+    }
+  }
+}
