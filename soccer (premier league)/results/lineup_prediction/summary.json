@@ -1,0 +1,190 @@
+{
+ "gameweeks": [
+  10,
+  11,
+  12,
+  13
+ ],
+ "team_matches": 42,
+ "note": "predicted vs actual starters only; no results, scores or log-losses are read",
+ "A_accuracy": {
+  "vote3": {
+   "mean_hits_of_11": 9.381,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": 0.095,
+   "ci95": [
+    -0.048,
+    0.262
+   ]
+  },
+  "vote3_drop_out": {
+   "mean_hits_of_11": 9.381,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": 0.095,
+   "ci95": [
+    -0.048,
+    0.262
+   ]
+  },
+  "vote3_drop_doubt": {
+   "mean_hits_of_11": 9.357,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": 0.071,
+   "ci95": [
+    -0.095,
+    0.238
+   ]
+  },
+  "ffs": {
+   "mean_hits_of_11": 9.333,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": 0.048,
+   "ci95": [
+    -0.238,
+    0.357
+   ]
+  },
+  "ffs_drop_out": {
+   "mean_hits_of_11": 9.333,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": 0.048,
+   "ci95": [
+    -0.214,
+    0.357
+   ]
+  },
+  "rotowire": {
+   "mean_hits_of_11": 9.286,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 10.98,
+   "vs_rotowire": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "rotowire_drop_out": {
+   "mean_hits_of_11": 9.286,
+   "all_11": 6,
+   "n": 42,
+   "mean_listed": 10.98,
+   "vs_rotowire": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "fpl_proj": {
+   "mean_hits_of_11": 8.357,
+   "all_11": 0,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": -0.929,
+   "ci95": [
+    -1.238,
+    -0.643
+   ]
+  },
+  "fpl_proj_hist": {
+   "mean_hits_of_11": 7.786,
+   "all_11": 0,
+   "n": 42,
+   "mean_listed": 11.0,
+   "vs_rotowire": -1.5,
+   "ci95": [
+    -1.858,
+    -1.167
+   ]
+  }
+ },
+ "A_when_sources_disagree": {
+  "agree <=8": {
+   "n": 3,
+   "rotowire": 9.33
+  },
+  "agree 9": {
+   "n": 9,
+   "rotowire": 9.0
+  },
+  "agree 10": {
+   "n": 18,
+   "rotowire": 9.0
+  },
+  "agree 11": {
+   "n": 12,
+   "rotowire": 9.92
+  }
+ },
+ "B_errors": {
+  "ffs missed_starter": {
+   "n": 70,
+   "per_team_match": 1.67,
+   "flagged_by_fpl": 3,
+   "unresolved_name": 0,
+   "other_source_agreed": 23,
+   "fpl_proj_agreed": 26
+  },
+  "ffs wrong_pick": {
+   "n": 70,
+   "per_team_match": 1.67,
+   "flagged_by_fpl": 4,
+   "unresolved_name": 0,
+   "other_source_agreed": 50,
+   "fpl_proj_agreed": 51
+  },
+  "rotowire missed_starter": {
+   "n": 72,
+   "per_team_match": 1.71,
+   "flagged_by_fpl": 5,
+   "unresolved_name": 0,
+   "other_source_agreed": 25,
+   "fpl_proj_agreed": 22
+  },
+  "rotowire wrong_pick": {
+   "n": 71,
+   "per_team_match": 1.69,
+   "flagged_by_fpl": 3,
+   "unresolved_name": 1,
+   "other_source_agreed": 50,
+   "fpl_proj_agreed": 52
+  }
+ },
+ "B_flagged_wrong_picks_by_chance": {
+  "50.0": 1,
+  "75.0": 6
+ },
+ "C_xi_error": {
+  "ffs": {
+   "n": 20,
+   "mean_abs_err": 0.0245,
+   "sd_confirmed": 0.0542,
+   "corr_24h_confirmed": 0.846,
+   "missed_weak_xi": 1,
+   "weak_xi_confirmed": 4
+  },
+  "rotowire": {
+   "n": 20,
+   "mean_abs_err": 0.027,
+   "sd_confirmed": 0.0542,
+   "corr_24h_confirmed": 0.737,
+   "missed_weak_xi": 1,
+   "weak_xi_confirmed": 4
+  }
+ },
+ "C_pE_vs_pK_maxprob_gap": {
+  "n": 10,
+  "mean": 0.0119,
+  "max": 0.0261
+ }
+}

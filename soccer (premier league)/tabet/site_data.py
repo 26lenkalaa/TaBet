@@ -1,7 +1,8 @@
-"""Data for the site (pitch, match explorer), written to site/data/:
+"""Data for the site (pitch, match explorer), written to site/data/ at the repository root:
   index.json                built time, log record count, seasons and the per-season file names
   matches-<season>.json     every match of that season with its forecasts and market odds
-  lineups-<season>.json     starting XIs (actual and predicted), loaded only by the match page
+  lineups-<season>.json     starting XIs (actual, confirmed before kickoff, and predicted), loaded only by
+                            the match page
 These files are canonical; there is no combined matches.json.
 
 Every match from 2022-23 onward gets the forecasts that exist for it, each labelled by kind:
@@ -36,7 +37,7 @@ from .ingest import implied_probabilities, load_all
 from .teams import TEAMS, try_resolve_team
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_DATA = ROOT / "site" / "data"
+SITE_DATA = ROOT.parent / "site" / "data"   # the shared site at the repository root
 INDEX = SITE_DATA / "index.json"   # seasons, build time and per-season file names; the other files sit beside it
 LIVE_SEASON = "2026-27"
 LEDGER = ROOT / "results" / "xg_strength" / "ledger.csv"
@@ -166,6 +167,54 @@ def _xis(codes: dict, who: dict) -> dict:
     return out
 
 
+SNAPSHOTS = Path(__file__).resolve().parent.parent / "results" / "lineup_snapshots"
+CONFIRMED_LOOKBACK = pd.Timedelta(hours=3)   # RotoWire confirms XIs about an hour before kickoff
+
+
+def _confirmed_player(r, i: int, who: dict) -> list:
+    """[code, name, pos] for one snapshot row; an unresolved name gets a unique negative id."""
+    pos = r.position if isinstance(r.position, str) else "MID"
+    if pd.isna(r.player_code):
+        return [-(i + 1), _short(r.source_name), pos]
+    code = int(r.player_code)
+    return [code, *who.get(code, (_short(r.source_name), pos))]
+
+
+def _confirmed_xis(fixtures: list[tuple[str, pd.Timestamp, str, str]], who: dict,
+                   snap_dir: Path = SNAPSHOTS) -> dict:
+    """Confirmed XIs announced before kickoff, for the match page: {entry id: {"home": [[code, name, pos], ...],
+    "away": ..., "source": "RotoWire", "retrieved_utc": stamp}}. For each fixture (entry id, kickoff, home id,
+    away id), the latest lineup snapshot taken in the 3 h before kickoff in which RotoWire marks both XIs
+    confirmed with 11 players each. Only rows marked confirmed count: RotoWire can list a team's next
+    game too, as a predicted XI, in the same page. Display only; nothing here feeds a forecast."""
+    if not fixtures or not snap_dir.exists():
+        return {}
+    stamps = {}
+    for p in snap_dir.glob("lineups_*.csv"):
+        try:
+            stamps[p] = pd.Timestamp(p.stem.split("_", 1)[1], tz="UTC")
+        except ValueError:
+            continue
+    out, cache = {}, {}
+    for eid, ko, home, away in fixtures:
+        ko = pd.Timestamp(ko).tz_convert("UTC")
+        for p in sorted((p for p, t in stamps.items() if ko - CONFIRMED_LOOKBACK <= t <= ko), key=stamps.get, reverse=True):
+            if p not in cache:
+                try:
+                    df = pd.read_csv(p)
+                    cache[p] = df[(df["source"] == "rotowire") & (df["status"] == "confirmed")]
+                except Exception:  # a broken snapshot is skipped, never fatal
+                    cache[p] = pd.DataFrame(columns=["team_id"])
+            conf = cache[p]
+            sides = {side: conf[conf["team_id"] == t] for side, t in (("home", home), ("away", away))}
+            if all(len(x) == 11 for x in sides.values()):
+                rec = {side: [_confirmed_player(r, i if side == "home" else i + 11, who) for i, r in enumerate(x.itertuples())]
+                       for side, x in sides.items()}
+                out[eid] = dict(rec, source="RotoWire", retrieved_utc=stamps[p].strftime("%Y-%m-%dT%H:%MZ"))
+                break
+    return out
+
+
 _MOJIBAKE = ("Ã", "Ä", "Å", "Â", "Ð", "â€")
 
 
@@ -245,9 +294,44 @@ def _saved_entries(saved: dict, fixture: int | None, kickoff: pd.Timestamp) -> l
 def _logged_forecasts(r: dict) -> list[dict]:
     role = "primary" if r["horizon_h"] == 24.0 else "fallback"
     note = f"logged {r['hours_before']:.1f} h before kickoff ({role} record)"
-    return [{"key": key, "label": label, "kind": "logged", "note": note, "p": _p(r["candidates"][key])}
+    return [{"key": key, "label": label, "kind": "logged", "role": role, "note": note, "p": _p(r["candidates"][key])}
             for key, label in (("p0", "TaBet, no lineups (p0)"), ("pE", "TaBet, predicted lineups (pE)"))
             if key in r["candidates"]]
+
+
+def match_events(entries: list[dict], api_seasons: dict[str, dict]) -> dict[str, dict]:
+    """{season: {match id: {"events": [...], "check": bool}}} for played matches, from the compact API-Football
+    files (tabet.api_football.events). A home/away pair happens once per league season, so it is the key."""
+    out: dict[str, dict] = {}
+    for season, blob in api_seasons.items():
+        by_pair = {}
+        for fx in blob.get("fixtures", []):
+            h, a = try_resolve_team(fx["home"]), try_resolve_team(fx["away"])
+            if h and a:
+                by_pair[(TEAMS.get(h, h), TEAMS.get(a, a))] = fx
+        got = {}
+        for e in entries:
+            if e["season"] == season and e["status"] == "played":
+                fx = by_pair.get((e["home"], e["away"]))
+                if fx is not None:
+                    got[e["id"]] = {"events": fx["events"], "check": bool(fx["check"])}
+        out[season] = got
+    return out
+
+
+def _api_events(seasons: list[str]) -> dict[str, dict]:
+    """The compact event files from the private api-football bucket; {} without Supabase credentials."""
+    import gzip
+    from . import supabase_storage as ss
+    if not ss.configured():
+        return {}
+    got = {}
+    for season in seasons:
+        try:
+            got[season] = json.loads(gzip.decompress(ss.get("api-football", f"events/39-{season[:4]}.json.gz")))
+        except Exception as ex:  # a season without a file yet
+            print(f"match events {season} skipped ({str(ex)[:120]})")
+    return got
 
 
 def build(preview: bool = True, out: Path = INDEX) -> dict:
@@ -309,7 +393,7 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
     up_odds = _odds_upcoming()
     new = np.array([(h, a) not in seen_live for h, a in zip(fpl["home_id"], fpl["away_id"])], dtype=bool)
     pending = fpl[new & fpl["kickoff_time"].notna().to_numpy()]
-    previews = {}
+    previews, for_confirmed = {}, []
     if preview and len(pending[~pending["finished_provisional"].astype(bool)]):
         from .forecast import forecast
         try:
@@ -364,8 +448,18 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
         if (f.home_id, f.away_id) in up_odds:
             e["market"].append({"key": "pre", "label": "Earlier odds", "p": up_odds[(f.home_id, f.away_id)]})
         entries.append(e)
+        if pd.Timestamp(f.kickoff_time) <= pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=3):
+            for_confirmed.append((e["id"], pd.Timestamp(f.kickoff_time), f.home_id, f.away_id))
 
     entries.sort(key=lambda x: x["kickoff"])
+    try:   # paper betting from GW12 (descriptive; tabet/paper_bets.py)
+        from .paper_bets import build as build_bets
+        fin = fpl[fpl["finished"].astype(bool) | fpl["finished_provisional"].astype(bool)]
+        results = {int(f.id): ("H" if f.team_h_score > f.team_a_score else "A" if f.team_a_score > f.team_h_score else "D")
+                   for f in fin.itertuples() if pd.notna(f.team_h_score) and pd.notna(f.team_a_score)}
+        build_bets(logged, odds_log, results, TEAMS, out=out.parent / "paper-bets.json")
+    except Exception as ex:  # the site data must still build
+        print(f"paper bets skipped ({ex})")
     n_log = len(LOG.read_text().splitlines()) if LOG.exists() else 0
     data = {"built_utc": pd.Timestamp.now(tz="UTC").floor("min").isoformat(), "n_log_records": n_log,
             "seasons": sorted({e["season"] for e in entries}), "matches": entries}
@@ -389,6 +483,11 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
     except Exception as ex:  # the site must build even if the appearance data is unavailable
         print(f"actual lineups skipped ({ex})")
         actual = {}
+    try:  # confirmed XIs announced before kickoff, until FPL's appearances give who actually started
+        confirmed = _confirmed_xis(for_confirmed, who)
+    except Exception as ex:  # display only: the site must still build
+        print(f"confirmed lineups skipped ({ex})")
+        confirmed = {}
     lfiles = {}
     for season in data["seasons"]:
         rows = []
@@ -396,6 +495,8 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
             if e["season"] != season:
                 continue
             rec = dict(pred.get(e["id"], {}))
+            if e["id"] in confirmed and e["id"] not in actual:
+                rec["confirmed"] = confirmed[e["id"]]
             if e["id"] in actual:
                 rec["actual"] = {k: v for k, v in actual[e["id"]].items() if k in ("home", "away")}
                 if actual[e["id"]].get("inferred"):
@@ -405,7 +506,29 @@ def build(preview: bool = True, out: Path = INDEX) -> dict:
         name = f"lineups-{season}.json"
         (out.parent / name).write_text('{"season":' + json.dumps(season) + ',"lineups":{\n' + ",\n".join(rows) + "\n}}\n")
         lfiles[season] = name
-    out.write_text(json.dumps(dict(head, files=files, lineup_files=lfiles), separators=(",", ":")) + "\n")
+    # goals, assists and cards with minutes (API-Football), one file per season; without Supabase credentials
+    # (a local build) the files already there are kept
+    efiles = {}
+    try:
+        for season, got in match_events(entries, _api_events(data["seasons"])).items():
+            rows = [json.dumps(k) + ":" + json.dumps(v, separators=(",", ":"), ensure_ascii=False) for k, v in got.items()]
+            (out.parent / f"events-{season}.json").write_text('{"season":' + json.dumps(season) + ',"events":{\n' + ",\n".join(rows) + "\n}}\n")
+    except Exception as ex:  # the site must still build
+        print(f"match events skipped ({ex})")
+    for season in data["seasons"]:
+        if (out.parent / f"events-{season}.json").exists():
+            efiles[season] = f"events-{season}.json"
+    out.write_text(json.dumps(dict(head, files=files, lineup_files=lfiles, event_files=efiles), separators=(",", ":")) + "\n")
+    try:   # weekly digest feed for the group's email (tabet/digest.py; descriptive only)
+        from .digest import build as build_digest
+        build_digest(out.parent)
+    except Exception as ex:  # the site data must still build
+        print(f"digest skipped ({ex})")
+    try:   # the research page's data (tabet/research_page.py; descriptive only)
+        from .research_page import build as build_research
+        build_research(out.parent)
+    except Exception as ex:
+        print(f"research page data skipped ({ex})")
     return data
 
 
@@ -420,9 +543,45 @@ def stale(max_age_h: float = 20.0, out: Path = INDEX) -> bool:
         pd.Timestamp(head["built_utc"])
     except (ValueError, KeyError, TypeError):
         return True
-    age = (pd.Timestamp.now(tz="UTC") - pd.Timestamp(head["built_utc"])).total_seconds() / 3600
+    built, now = pd.Timestamp(head["built_utc"]), pd.Timestamp.now(tz="UTC")
+    age = (now - built).total_seconds() / 3600
     n_log = len(LOG.read_text().splitlines()) if LOG.exists() else 0
-    return age >= max_age_h or n_log != head.get("n_log_records") or _newer_odds(pd.Timestamp(head["built_utc"]))
+    return (age >= max_age_h or n_log != head.get("n_log_records") or _newer_odds(built)
+            or _match_moment_passed(built, now) or _newer_events(built))
+
+
+def _newer_events(built: pd.Timestamp) -> bool:
+    """True if an API-Football match-events file (tabet.api_football.events) changed since the build, so the
+    nightly timelines reach the site the same night. False without Supabase credentials or on any error."""
+    from . import supabase_storage as ss
+    if not ss.configured():
+        return False
+    try:
+        body = json.dumps({"prefix": "events", "limit": 100}).encode()
+        items = json.loads(ss._request("POST", "/storage/v1/object/list/api-football", body, "application/json"))
+        times = [pd.Timestamp(i["updated_at"]) for i in items if i.get("updated_at")]
+        return bool(times) and max(times) > built
+    except Exception:
+        return False
+
+
+# After these offsets from a logged match's kickoff the site should show something new: "awaiting
+# result" at kickoff, then the score (FPL marks a match finished about two hours after kickoff).
+RESULT_MOMENTS = (pd.Timedelta(0), pd.Timedelta(hours=2, minutes=15), pd.Timedelta(hours=4))
+
+
+def _match_moment_passed(built: pd.Timestamp, now: pd.Timestamp) -> bool:
+    """True if a logged match kicked off, or reached the time its result should be in, since the build."""
+    if not LOG.exists():
+        return False
+    for line in LOG.read_text().splitlines():
+        k = json.loads(line).get("kickoff_utc")
+        if not k:
+            continue
+        ko = pd.Timestamp(k)
+        if any(built < ko + d <= now for d in RESULT_MOMENTS):
+            return True
+    return False
 
 
 def _newer_odds(built: pd.Timestamp) -> bool:

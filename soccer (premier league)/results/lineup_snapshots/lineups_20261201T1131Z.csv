@@ -1,0 +1,441 @@
+team_id,player_code,source_name,row,source_updated,position,status,source,retrieved_utc
+arsenal,154561,Raya Martin,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+arsenal,198869,White,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,462424,Saliba,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,226597,Gabriel Magalhães,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,448104,Hincapie,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,204480,Rice,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,499169,Lewis-Skelly,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,248857,Madueke,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,184029,Odegaard,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,232413,Eze,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+arsenal,219847,Havertz,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,433969,Suzuki,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+aston_villa,199796,Cash,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,184667,Lindelof,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,149484,Mings,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,441302,Maatsen,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,226944,Kamara,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,119090,Goretzka,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,122806,McGinn,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,195546,Buendía,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,614071,Manzambi,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+aston_villa,517052,Jackson,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,457569,Petrovic,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+bournemouth,54469,Smith,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,463981,Hill,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,483067,António Silva,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,494521,Truffert,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,200785,Adams,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,503139,Scott,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,499604,Rayan,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,158499,Christie,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,201658,Tavernier,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+bournemouth,444102,Evanilson,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,200720,Kelleher,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+brentford,607464,Kayode,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,444765,van den Berg,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,191866,Ajer,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,249231,Lewis-Potter,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,204580,Janelt,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,513545,Sangaré,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,444180,Anthony,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,207283,Jensen,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,513418,Schade,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brentford,533463,Dango Ouattara,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,489639,Verbruggen,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+brighton,451490,Costinha,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,454490,Svoboda,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,222694,Struijk,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,231416,Kadioglu,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,592984,Chema Andrés,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,60307,Groß,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,514254,Gómez,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,509416,Ayari,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,465730,De Cuyper,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+brighton,647850,Kostoulas,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,98980,Martinez,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+chelsea,620109,Palestra,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,486672,Moises Caicedo,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,460028,Colwill,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,498444,Chavarría,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,543158,Barco,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,514356,Lavia,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,247632,Neto,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,244851,Palmer,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,244850,Rogers,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+chelsea,503037,Emegha,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+coventry,472739,Rushworth,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+coventry,451284,van Ewijk,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,461102,Thomas,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,231065,Pinnock,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,566213,Mfuni,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,196100,Hamer,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,226965,Torp,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,501459,Sakamoto,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,480457,Rudoni,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,242893,Gboho,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,627221,Cherif,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,172649,Henderson,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+crystal_palace,651426,Canvot,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,427623,Richards,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,152551,Lerma,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,570794,Khalaili,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,450063,Timber,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,496221,Wharton,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,244723,Mitchell,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,209400,Kamada,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,231747,Mateta,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+crystal_palace,488024,Pino,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+everton,111234,Pickford,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+everton,512462,O'Brien,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,106611,Keane,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,480455,Branthwaite,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,224967,Mykolenko,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,244860,Hackney,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,232928,Garner,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,242898,Johnson,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,215413,Dewsbury-Hall,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,114283,Grealish,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+everton,586309,Barry,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+fulham,80201,Leno,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+fulham,166477,Castagne,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,442299,Affengruber,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,232892,Bassey,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,169528,Robinson,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,207189,Berge,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,463210,Charles,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,184349,Sessegnon (Ryan),4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,577725,King,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,153133,Iwobi,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+fulham,244042,Rodrigo Muniz,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+hull,473284,Tzolakis,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+hull,146426,Ajayi,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,108416,Egan,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,606930,Mendy,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,193278,Coyle,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,243413,Slater,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,101282,Crooks,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,232351,Giles,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,540324,Belloumi,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,169432,McBurnie,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+hull,608227,Stroud,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+ipswich,108813,Walton,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+ipswich,572584,Ouattara,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,219924,Diop,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,216616,O'Shea,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,455084,Davis,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,212314,Lukic,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,218543,Palacios,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,531442,Fatawu,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,474120,Enciso,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,481624,Philogene-Bidace,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+ipswich,543968,Emersonn,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,432720,Trafford,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+leeds,214225,Rodon,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,173774,Elvedi,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,522047,Muharemovic,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,220627,Justin,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,466525,Stach,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,199598,Ampadu,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,437497,Bard,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,180135,Longstaff (Sean),4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,177815,Calvert-Lewin,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+leeds,427637,Aaronson,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+liverpool,116535,Alisson,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+liverpool,445087,Araújo,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,606702,Jacquet,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,97032,van Dijk,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,214285,Tsimikas,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,591386,Nyoni,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,243016,Mac Allister,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,424876,Szoboszlai,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,494595,Wirtz,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,551499,Víctor Muñoz,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+liverpool,219168,Isak,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,204936,Donnarumma,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+man_city,465351,Matheus Nunes,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,578153,Khusanov,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,209036,Marc Guehi,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,477424,Gvardiol,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,215379,Anderson,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,91651,Kovacic,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,209244,Foden,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,448047,Fernández,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,440993,Ndiaye,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_city,223094,Haaland,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,465247,Lammens,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+man_united,216051,Dalot,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,550864,Yoro,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,221820,Martínez,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,106760,Shaw,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,166989,Tielemans,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,516895,Mainoo,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,576628,Lacey,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,141746,Bruno Fernandes,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,446008,Mbeumo,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+man_united,430871,Matheus Cunha,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,470551,Hornícek,1.0,Mon 30th Nov,GK,predicted,ffs,20261201T1131Z
+newcastle,463726,Dedic,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,465642,Thiaw,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,78916,Burn,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,487838,Lewis Hall,2.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,232653,Ramsey (Jacob),3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,547719,Miley,3.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,449434,Elanga,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,200089,Willock,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,201666,Barnes,4.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+newcastle,216646,Wissa,5.0,Mon 30th Nov,,predicted,ffs,20261201T1131Z
+nottm_forest,85633,Sels,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+nottm_forest,575458,Jair,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,227444,Milenkovic,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,575476,Murillo,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,247348,Muñoz,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,432714,Mcatee,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,204561,Schlager,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,215136,Williams,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,222531,Gibbs-White,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,482973,Igor Jesus,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+nottm_forest,463034,Delap,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,498016,Roefs,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+sunderland,487676,Hume,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,200834,Mukiele,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,167512,O'Nien,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,638411,Méthalie,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,696104,Ahoka,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,577669,Sadiki,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,536661,Nilson Angulo,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,554197,Rigg,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,549940,Fofana,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+sunderland,604211,Tutierov,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,485055,Kinsky,1.0,Tue 1st Dec,GK,predicted,ffs,20261201T1131Z
+tottenham,547701,Gray (Archie),2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,469142,van Hecke,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,221466,Senesi,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,122798,Robertson,2.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,432422,Tonali,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,551226,Mateus Fernandes,3.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,445044,Kulusevski,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,232787,Gallagher,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,611917,Williams-Barnett,4.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+tottenham,438234,Omar Marmoush,5.0,Tue 1st Dec,,predicted,ffs,20261201T1131Z
+coventry,472739,Carl Rushworth,,,GK,predicted,rotowire,20261201T1131Z
+coventry,566213,Stephen Mfuni,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,461102,Bobby Thomas,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,231065,Ethan Pinnock,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,451284,Milan van Ewijk,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,226965,Victor Torp,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,168144,Matt Grimes,,,DEF,predicted,rotowire,20261201T1131Z
+coventry,242893,Yann Gboho,,,MID,predicted,rotowire,20261201T1131Z
+coventry,480457,Jack Rudoni,,,MID,predicted,rotowire,20261201T1131Z
+coventry,501459,Tatsuhiro Sakamoto,,,MID,predicted,rotowire,20261201T1131Z
+coventry,627221,Sidiki Cherif,,,FWD,predicted,rotowire,20261201T1131Z
+ipswich,108813,Christian Walton,,,GK,predicted,rotowire,20261201T1131Z
+ipswich,455084,Leif Davis,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,216616,Dara O'Shea,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,219924,Issa Diop,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,572584,Abdoul Ouattara,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,212314,Sasa Lukic,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,216055,Florentino Luis,,,DEF,predicted,rotowire,20261201T1131Z
+ipswich,481624,Jaden Philogene,,,MID,predicted,rotowire,20261201T1131Z
+ipswich,474120,Julio Enciso,,,MID,predicted,rotowire,20261201T1131Z
+ipswich,442967,Daizen Maeda,,,MID,predicted,rotowire,20261201T1131Z
+ipswich,431639,Zian Flemming,,,FWD,predicted,rotowire,20261201T1131Z
+man_city,204936,Gianluigi Donnarumma,,,GK,predicted,rotowire,20261201T1131Z
+man_city,472769,Nico O'Reilly,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,209036,Marc Guehi,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,171314,Ruben Dias,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,578153,Abdukodir Khusanov,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,91651,Mateo Kovacic,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,215379,Elliot Anderson,,,DEF,predicted,rotowire,20261201T1131Z
+man_city,248875,Jeremy Doku,,,MID,predicted,rotowire,20261201T1131Z
+man_city,448047,Enzo Fernandez,,,MID,predicted,rotowire,20261201T1131Z
+man_city,209244,Phil Foden,,,MID,predicted,rotowire,20261201T1131Z
+man_city,223094,Erling Haaland,,,FWD,predicted,rotowire,20261201T1131Z
+leeds,432720,James Trafford,,,GK,predicted,rotowire,20261201T1131Z
+leeds,214225,Joe Rodon,,,DEF,predicted,rotowire,20261201T1131Z
+leeds,173774,Nico Elvedi,,,DEF,predicted,rotowire,20261201T1131Z
+leeds,522047,Tarik Muharemovic,,,DEF,predicted,rotowire,20261201T1131Z
+leeds,243526,Gabriel Gudmundsson,,,MID,predicted,rotowire,20261201T1131Z
+leeds,248056,Ao Tanaka,,,MID,predicted,rotowire,20261201T1131Z
+leeds,199598,Ethan Ampadu,,,MID,predicted,rotowire,20261201T1131Z
+leeds,220627,James Justin,,,MID,predicted,rotowire,20261201T1131Z
+leeds,427637,Brenden Aaronson,,,MID,predicted,rotowire,20261201T1131Z
+leeds,466525,Anton Stach,,,MID,predicted,rotowire,20261201T1131Z
+leeds,177815,Dominic Calvert-Lewin,,,FWD,predicted,rotowire,20261201T1131Z
+liverpool,116535,Alisson,,,GK,predicted,rotowire,20261201T1131Z
+liverpool,214285,Kostas Tsimikas,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,97032,Virgil van Dijk,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,606702,Jeremy Jacquet,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,445087,Ronald Araujo,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,591386,Trey Nyoni,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,424876,Dominik Szoboszlai,,,DEF,predicted,rotowire,20261201T1131Z
+liverpool,482616,Bradley Barcola,,,MID,predicted,rotowire,20261201T1131Z
+liverpool,494595,Florian Wirtz,,,MID,predicted,rotowire,20261201T1131Z
+liverpool,551499,Victor Munoz,,,MID,predicted,rotowire,20261201T1131Z
+liverpool,219168,Alexander Isak,,,FWD,predicted,rotowire,20261201T1131Z
+sunderland,498016,Robin Roefs,,,GK,predicted,rotowire,20261201T1131Z
+sunderland,434399,Reinildo,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,200834,Nordi Mukiele,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,167512,Luke O'Nien,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,487676,Trai Hume,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,696104,Jules Ahoka,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,577669,Noah Sadiki,,,DEF,predicted,rotowire,20261201T1131Z
+sunderland,549940,Malick Fofana,,,MID,predicted,rotowire,20261201T1131Z
+sunderland,554197,Chris Rigg,,,MID,predicted,rotowire,20261201T1131Z
+sunderland,536661,Nilson Angulo,,,MID,predicted,rotowire,20261201T1131Z
+sunderland,437505,Wilson Isidor,,,FWD,predicted,rotowire,20261201T1131Z
+hull,473284,Konstantinos Tzolakis,,,GK,predicted,rotowire,20261201T1131Z
+hull,232351,Ryan Giles,,,DEF,predicted,rotowire,20261201T1131Z
+hull,108416,John Egan,,,DEF,predicted,rotowire,20261201T1131Z
+hull,606930,Nobel Mendy,,,DEF,predicted,rotowire,20261201T1131Z
+hull,146426,Semi Ajayi,,,DEF,predicted,rotowire,20261201T1131Z
+hull,496181,Brooke Norton-Cuffy,,,DEF,predicted,rotowire,20261201T1131Z
+hull,490884,Mohamed-Ali Cho,,,MID,predicted,rotowire,20261201T1131Z
+hull,243413,Regan Slater,,,MID,predicted,rotowire,20261201T1131Z
+hull,101282,Matt Crooks,,,MID,predicted,rotowire,20261201T1131Z
+hull,540324,Mohamed Belloumi,,,MID,predicted,rotowire,20261201T1131Z
+hull,169432,Oliver McBurnie,,,FWD,predicted,rotowire,20261201T1131Z
+nottm_forest,85633,Matz Sels,,,GK,predicted,rotowire,20261201T1131Z
+nottm_forest,227444,Nikola Milenkovic,,,DEF,predicted,rotowire,20261201T1131Z
+nottm_forest,575476,Murillo,,,DEF,predicted,rotowire,20261201T1131Z
+nottm_forest,575458,Jair Cunha,,,DEF,predicted,rotowire,20261201T1131Z
+nottm_forest,215136,Neco Williams,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,204561,Xaver Schlager,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,432714,James McAtee,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,247348,Daniel Munoz,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,482973,Igor Jesus,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,222531,Morgan Gibbs-White,,,MID,predicted,rotowire,20261201T1131Z
+nottm_forest,463034,Liam Delap,,,FWD,predicted,rotowire,20261201T1131Z
+chelsea,98980,Emiliano Martinez,,,GK,predicted,rotowire,20261201T1131Z
+chelsea,498444,Pep Chavarria,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,486672,Moises Caicedo,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,460028,Levi Colwill,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,577016,Josh Acheampong,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,514356,Romeo Lavia,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,56979,Jordan Henderson,,,DEF,predicted,rotowire,20261201T1131Z
+chelsea,244850,Morgan Rogers,,,MID,predicted,rotowire,20261201T1131Z
+chelsea,244851,Cole Palmer,,,MID,predicted,rotowire,20261201T1131Z
+chelsea,247632,Pedro Neto,,,MID,predicted,rotowire,20261201T1131Z
+chelsea,503037,Emmanuel Emegha,,,FWD,predicted,rotowire,20261201T1131Z
+crystal_palace,172649,Dean Henderson,,,GK,predicted,rotowire,20261201T1131Z
+crystal_palace,244723,Tyrick Mitchell,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,427623,Chris Richards,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,651426,Jaydee Canvot,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,570794,Anan Khalaili,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,450063,Quinten Timber,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,496221,Adam Wharton,,,DEF,predicted,rotowire,20261201T1131Z
+crystal_palace,488024,Yeremy Pino,,,MID,predicted,rotowire,20261201T1131Z
+crystal_palace,209400,Daichi Kamada,,,MID,predicted,rotowire,20261201T1131Z
+crystal_palace,433154,Dwight McNeil,,,MID,predicted,rotowire,20261201T1131Z
+crystal_palace,231747,Jean-Philippe Mateta,,,FWD,predicted,rotowire,20261201T1131Z
+newcastle,470551,Lukas Hornicek,,,GK,predicted,rotowire,20261201T1131Z
+newcastle,487838,Lewis Hall,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,465642,Malick Thiaw,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,78916,Dan Burn,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,463726,Amar Dedic,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,465694,Nico Gonzalez,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,547719,Lewis Miley,,,DEF,predicted,rotowire,20261201T1131Z
+newcastle,201666,Harvey Barnes,,,MID,predicted,rotowire,20261201T1131Z
+newcastle,216646,Yoane Wissa,,,MID,predicted,rotowire,20261201T1131Z
+newcastle,114243,Jacob Murphy,,,MID,predicted,rotowire,20261201T1131Z
+newcastle,538207,Will Osula,,,FWD,predicted,rotowire,20261201T1131Z
+man_united,465247,Senne Lammens,,,GK,predicted,rotowire,20261201T1131Z
+man_united,106760,Luke Shaw,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,221820,Lisandro Martinez,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,550864,Leny Yoro,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,216051,Diogo Dalot,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,166989,Youri Tielemans,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,516895,Kobbie Mainoo,,,DEF,predicted,rotowire,20261201T1131Z
+man_united,446008,Bryan Mbeumo,,,MID,predicted,rotowire,20261201T1131Z
+man_united,141746,Bruno Fernandes,,,MID,predicted,rotowire,20261201T1131Z
+man_united,576628,Shea Lacey,,,MID,predicted,rotowire,20261201T1131Z
+man_united,430871,Matheus Cunha,,,FWD,predicted,rotowire,20261201T1131Z
+brentford,200720,Caoimhin Kelleher,,,GK,predicted,rotowire,20261201T1131Z
+brentford,249231,Keane Lewis-Potter,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,444765,Sepp van den Berg,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,191866,Kristoffer Ajer,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,607464,Michael Kayode,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,513545,Mamadou Sangare,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,204580,Vitaly Janelt,,,DEF,predicted,rotowire,20261201T1131Z
+brentford,513418,Kevin Schade,,,MID,predicted,rotowire,20261201T1131Z
+brentford,207283,Mathias Jensen,,,MID,predicted,rotowire,20261201T1131Z
+brentford,444180,Jaidon Anthony,,,MID,predicted,rotowire,20261201T1131Z
+brentford,533463,Dango Ouattara,,,FWD,predicted,rotowire,20261201T1131Z
+arsenal,154561,David Raya,,,GK,predicted,rotowire,20261201T1131Z
+arsenal,466075,Riccardo Calafiori,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,199798,Ezri Konsa,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,226597,Gabriel,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,198869,Ben White,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,204480,Declan Rice,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,499169,Myles Lewis-Skelly,,,DEF,predicted,rotowire,20261201T1131Z
+arsenal,232413,Eberechi Eze,,,MID,predicted,rotowire,20261201T1131Z
+arsenal,184029,Martin Odegaard,,,MID,predicted,rotowire,20261201T1131Z
+arsenal,248857,Noni Madueke,,,MID,predicted,rotowire,20261201T1131Z
+arsenal,224117,Viktor Gyokeres,,,FWD,predicted,rotowire,20261201T1131Z
+aston_villa,433969,Zion Suzuki,,,GK,predicted,rotowire,20261201T1131Z
+aston_villa,441302,Ian Maatsen,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,149484,Tyrone Mings,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,184667,Victor Lindelof,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,199796,Matty Cash,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,226944,Boubacar Kamara,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,119090,Leon Goretzka,,,DEF,predicted,rotowire,20261201T1131Z
+aston_villa,614071,Johan Manzambi,,,MID,predicted,rotowire,20261201T1131Z
+aston_villa,122806,John McGinn,,,MID,predicted,rotowire,20261201T1131Z
+aston_villa,638987,Ibrahim Mbaye,,,MID,predicted,rotowire,20261201T1131Z
+aston_villa,517052,Nicolas Jackson,,,FWD,predicted,rotowire,20261201T1131Z
+everton,111234,Jordan Pickford,,,GK,predicted,rotowire,20261201T1131Z
+everton,224967,Vitaliy Mykolenko,,,DEF,predicted,rotowire,20261201T1131Z
+everton,480455,Jarrad Branthwaite,,,DEF,predicted,rotowire,20261201T1131Z
+everton,106611,Michael Keane,,,DEF,predicted,rotowire,20261201T1131Z
+everton,512462,Jake O'Brien,,,DEF,predicted,rotowire,20261201T1131Z
+everton,232928,James Garner,,,DEF,predicted,rotowire,20261201T1131Z
+everton,609873,Harrison Armstrong,,,DEF,predicted,rotowire,20261201T1131Z
+everton,550615,Tyrique George,,,MID,predicted,rotowire,20261201T1131Z
+everton,215413,Kiernan Dewsbury-Hall,,,MID,predicted,rotowire,20261201T1131Z
+everton,513466,Merlin Rohl,,,MID,predicted,rotowire,20261201T1131Z
+everton,586309,Thierno Barry,,,FWD,predicted,rotowire,20261201T1131Z
+bournemouth,457569,Djordje Petrovic,,,GK,predicted,rotowire,20261201T1131Z
+bournemouth,494521,Adrien Truffert,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,483067,Antonio Silva,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,463981,James Hill,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,54469,Adam Smith,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,503139,Alex Scott,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,200785,Tyler Adams,,,DEF,predicted,rotowire,20261201T1131Z
+bournemouth,201658,Marcus Tavernier,,,MID,predicted,rotowire,20261201T1131Z
+bournemouth,560262,Junior Kroupi,,,MID,predicted,rotowire,20261201T1131Z
+bournemouth,499604,Rayan,,,MID,predicted,rotowire,20261201T1131Z
+bournemouth,444102,Evanilson,,,FWD,predicted,rotowire,20261201T1131Z
+brighton,489639,Bart Verbruggen,,,GK,predicted,rotowire,20261201T1131Z
+brighton,465730,Maxim De Cuyper,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,222694,Pascal Struijk,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,454490,Michael Svoboda,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,231416,Ferdi Kadioglu,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,509416,Yasin Ayari,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,60307,Pascal Gross,,,DEF,predicted,rotowire,20261201T1131Z
+brighton,592031,Yankuba Minteh,,,MID,predicted,rotowire,20261201T1131Z
+brighton,532529,Jack Hinshelwood,,,MID,predicted,rotowire,20261201T1131Z
+brighton,514254,Diego Gomez,,,MID,predicted,rotowire,20261201T1131Z
+brighton,647850,Charalampos Kostoulas,,,FWD,predicted,rotowire,20261201T1131Z
+tottenham,485055,Antonin Kinsky,,,GK,predicted,rotowire,20261201T1131Z
+tottenham,487053,Destiny Udogie,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,469142,Jan Paul van Hecke,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,221466,Marcos Senesi,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,441164,Pedro Porro,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,432422,Sandro Tonali,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,551226,Mateus Fernandes,,,DEF,predicted,rotowire,20261201T1131Z
+tottenham,611917,Luca Williams-Barnett,,,MID,predicted,rotowire,20261201T1131Z
+tottenham,232787,Conor Gallagher,,,MID,predicted,rotowire,20261201T1131Z
+tottenham,460842,Mohammed Kudus,,,MID,predicted,rotowire,20261201T1131Z
+tottenham,154566,Dominic Solanke,,,FWD,predicted,rotowire,20261201T1131Z
+fulham,80201,Bernd Leno,,,GK,predicted,rotowire,20261201T1131Z
+fulham,169528,Antonee Robinson,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,232892,Calvin Bassey,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,442299,David Affengruber,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,166477,Timothy Castagne,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,207189,Sander Berge,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,463210,Shea Charles,,,DEF,predicted,rotowire,20261201T1131Z
+fulham,153133,Alex Iwobi,,,MID,predicted,rotowire,20261201T1131Z
+fulham,577725,Josh King,,,MID,predicted,rotowire,20261201T1131Z
+fulham,551466,Gonzalo Garcia,,,MID,predicted,rotowire,20261201T1131Z
+fulham,244042,Rodrigo Muniz,,,FWD,predicted,rotowire,20261201T1131Z

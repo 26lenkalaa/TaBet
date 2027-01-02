@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How the NBA forecasts work · TaBet</title>
+<meta name="description" content="How TaBet's four NBA models work, how they score against the betting market, and what paper betting on them would have done.">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-tamid.png?v=2">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=20261201">
+<style>
+/* NBA "How it works" (site/basketball-how.html): the soccer notebook's layout (notebook.html) in the NBA's
+   colours. Data: data/basketball-paper.json, built by basketball/src/paper_bets.py. */
+.page-tools { max-width: 1200px; margin: 0 auto; padding: 20px 24px 0; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.links a { background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); padding: 8px 14px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.links a:hover { border-color: var(--line-2); }
+
+.hero-in { max-width: 1152px; margin: 16px auto 0; background: var(--dark); color: #fff; border-radius: 20px; padding: 36px 36px 30px; }
+.status { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--gold); }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; background: #2EA062; }
+.hero h1 { font-weight: 800; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 18px 0 16px; max-width: 22em; text-wrap: balance; }
+.hero-lead { font-size: 18px; line-height: 1.6; color: var(--dark-muted); max-width: 42em; margin: 0; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 28px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; border: 1px solid transparent; }
+.btn-main { background: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+.btn-main { border-color: var(--accent); }
+.facts { display: flex; flex-wrap: wrap; margin: 0; border-top: 1px solid rgba(255,255,255,.18); padding-top: 18px; }
+.facts div { padding-right: 30px; margin-bottom: 8px; max-width: 300px; }
+.facts dt { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.facts dd { margin: 0; font-size: 15px; }
+@media (max-width: 600px) { .hero-in { padding: 22px 16px; margin: 12px 12px 0; } .hero-lead { font-size: 16px; } }
+
+main.wrap { padding-top: 28px; padding-bottom: 40px; }
+h2 { font-weight: 800; font-size: 26px; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-weight: 700; font-size: 18px; margin: 24px 0 10px; }
+p { margin: 0 0 12px; }
+.findings { margin: 0 0 22px; }
+.f-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.f { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; display: flex; flex-direction: column; }
+.f b { font-size: 18px; line-height: 1.3; }
+.f p { color: var(--muted); font-size: 15px; margin: 8px 0 12px; flex: 1; }
+.f a, .sec a, .live a { color: var(--accent); font-weight: 700; }
+@media (max-width: 860px) { .f-grid { grid-template-columns: 1fr; } }
+
+.live { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 16px; padding: 22px 24px; margin: 0 0 28px; }
+.live > p { color: var(--muted); max-width: 76ch; }
+.ctx { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+
+.sec { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; padding: 30px 28px; margin: 0 0 22px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.sec-head { align-self: start; position: sticky; top: 200px; }
+.sec-head > p { color: var(--muted); font-size: 15.5px; }
+.sec-body { min-width: 0; }
+.sec-body > p, .sec-body ul { max-width: 68ch; }
+@media (max-width: 960px) { .sec { grid-template-columns: 1fr; gap: 14px; padding: 22px 18px; } .sec-head { position: static; } }
+.note-card { margin-top: 16px; background: var(--bg); padding: 14px 16px; font-size: 15px; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; }
+.note-card p { margin: 0; }
+.callout { background: var(--bg); padding: 14px 18px; margin: 18px 0 0; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; font-size: 14.5px; }
+.callout p { margin: 0; max-width: 80ch; }
+.callout p + p { margin-top: 8px; }
+
+.panel { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; margin: 0 0 10px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); padding: 11px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 11px 10px; border-bottom: 1px solid var(--soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.num { font-weight: 700; }
+td.name { font-weight: 600; min-width: 170px; }
+td .note { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+tr.total td { border-top: 2px solid var(--line-2); font-weight: 700; }
+td.best { color: var(--accent); }
+.table-note { font-size: 14px; color: var(--muted); margin: 0 0 18px; max-width: 80ch; }
+.up { color: #1F7A4C; } .down { color: #B42318; }
+.gapbar { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.gapbar .track { flex: 1; height: 10px; position: relative; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.gapbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.gapbar .val { font-size: 13px; font-weight: 700; width: 62px; text-align: right; color: var(--muted); }
+
+.acc { border: 1px solid var(--line); border-radius: 12px; margin: 12px 0; background: var(--card); overflow: hidden; }
+.acc summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary:hover { background: var(--bg); }
+.lab { font-weight: 700; font-size: 16.5px; }
+.lab .sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.chev { width: 26px; height: 26px; flex: none; position: relative; border: 2px solid var(--accent); border-radius: 8px; }
+.chev::before { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: var(--accent); }
+.acc[open] > summary .chev::before { content: "\2013"; }
+.acc-body { padding: 4px 18px 18px; }
+.acc-body > p, .acc-body > ul { max-width: 68ch; }
+.kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 16px; font-size: 14.5px; margin: 14px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kv dt { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.8; color: var(--accent); }
+.kv dd { margin: 0; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; gap: 0; } .kv dd { margin-bottom: 8px; } }
+ul { margin: 0 0 12px; padding-left: 1.3em; } li { margin: 6px 0; }
+.rules { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: none !important; }
+.rules li { margin: 0; background: var(--bg); padding: 16px 18px; border-radius: 12px; }
+.rules li strong { display: block; margin-bottom: 4px; font-size: 15px; }
+@media (max-width: 620px) { .rules { grid-template-columns: 1fr; } }
+
+/* paper betting */
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.pick-row .lbl { font-size: 13px; font-weight: 700; color: var(--muted); width: 64px; }
+.chip { font: inherit; font-size: 14px; cursor: pointer; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.chip:hover { border-color: var(--line-2); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.yard[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); }
+.chip:disabled { opacity: .45; cursor: default; }
+.chip .sp { margin-left: 6px; font-size: 13px; opacity: .85; }
+.pick-row select { min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); font-size: 14px; }
+.rule { margin: 16px 0 12px; color: var(--muted); max-width: 80ch; }
+.rule b { color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; max-width: 900px; }
+.stat { background: var(--bg); border-radius: 12px; padding: 10px 14px; }
+.stat b { display: block; font-size: 22px; }
+.stat span { font-size: 13px; color: var(--muted); }
+.chart { display: block; width: 100%; max-width: 900px; height: 160px; margin: 0 0 6px; }
+.chart .base { stroke: var(--line-2); stroke-dasharray: 4 4; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart-x { display: flex; justify-content: space-between; max-width: 900px; font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+.matrix td.cell { cursor: pointer; }
+.matrix td.cell:hover { background: var(--bg); }
+.matrix td.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.empty { padding: 18px; color: var(--muted); }
+
+.foot { max-width: 1200px; margin: 0 auto; padding: 8px 24px 40px; font-size: 14px; color: var(--muted); }
+.foot p { margin: 0; max-width: 80ch; }
+</style>
+</head>
+<body>
+<div id="shell" data-sport="basketball" data-page="notebook"></div>
+<script src="teams.js?v=20261116"></script>
+<script src="shell.js?v=20261201"></script>
+<div class="page-tools"><nav class="links" aria-label="Sections">
+  <a href="#paper">Paper betting</a>
+  <a href="#scoreboard">Scoreboard</a>
+  <a href="#models">Models</a>
+  <a href="#rules">Rules</a>
+</nav></div>
+
+<section class="hero">
+  <div class="hero-in">
+    <span class="status"><span class="dot" aria-hidden="true"></span><span id="status">Backtested on every season since 2019-20</span></span>
+    <h1>NBA forecasts, scored against the betting market.</h1>
+    <p class="hero-lead">TaBet gives each NBA game a win chance and a predicted score. Four models were built one on top of the other, each adding something the last one didn’t know. All four are replayed on past seasons using only the games before each one, then scored against the closing betting odds, and bet with imaginary money.</p>
+    <div class="hero-cta">
+      <a class="btn btn-main" href="#paper">Try the paper betting</a>
+      <a class="btn btn-ghost" href="basketball">Today’s forecasts</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Scored on</dt><dd id="fact-games">Every game since 2019-20</dd></div>
+      <div><dt>Main measure</dt><dd>Brier score (lower is better)</dd></div>
+      <div><dt>Last updated</dt><dd id="fact-built">–</dd></div>
+    </dl>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section class="findings" aria-labelledby="f-title">
+    <h2 id="f-title">Three findings</h2>
+    <div class="f-grid" id="findings"><div class="f"><p>Loading…</p></div></div>
+  </section>
+
+  <section class="live" id="paper" aria-labelledby="paper-title">
+    <span class="ctx">PAPER BETTING · IMAGINARY MONEY</span>
+    <h2 id="paper-title">What if we had bet on our own forecasts?</h2>
+    <p>Every season starts with $100, bet at the closing moneylines with the bookmaker’s cut included. Bets on the same night all come out of that morning’s bankroll. Pick a model, a betting method and a season.</p>
+    <div id="paper-ui" aria-live="polite"><p class="empty">Loading the bets…</p></div>
+  </section>
+
+  <section class="sec" id="scoreboard">
+    <div class="sec-head">
+      <h2>Scoreboard</h2>
+      <p>Every model is scored on the same games, using only what was known before tip-off. The bar is how far each one is from the closing betting odds, so a shorter bar is better.</p>
+      <div class="note-card"><p id="score-note">None of them beats the market yet.</p></div>
+    </div>
+    <div class="sec-body" id="score-body"><p class="empty">Loading the scores…</p></div>
+  </section>
+
+  <section class="sec" id="models">
+    <div class="sec-head">
+      <h2>How each model works</h2>
+      <p>Each model keeps everything the one before it does and adds one thing. Open one to see what it uses.</p>
+    </div>
+    <div class="sec-body">
+      <details class="acc">
+        <summary><span class="lab">Elo (v1) <span class="sub">Wins and losses, with home court</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>Every team has one rating. After each game, the winner takes points from the loser: more for a surprise win, more for a bigger margin. The gap between two ratings, plus a home-court edge, gives the win chance.</p>
+          <ul>
+            <li><strong>Simple and hard to fool.</strong> It knows nothing about how a team wins, only that it does.</li>
+            <li><strong>Ratings are pulled toward average each summer,</strong> because rosters change.</li>
+          </ul>
+          <dl class="kv"><dt>Uses</dt><dd>Final scores and home court</dd><dt>Role</dt><dd>Baseline</dd></dl>
+        </div>
+      </details>
+      <details class="acc">
+        <summary><span class="lab">Efficiency (v2) <span class="sub">Offense, defense and pace per 100 possessions</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>Each team gets three ratings: points scored per 100 possessions (offense), points allowed (defense) and possessions per game (pace). A team’s offense meets the other team’s defense, pace turns that into a predicted score, and the predicted margin gives the win chance.</p>
+          <ul>
+            <li><strong>Recent games count more.</strong> Each game moves the ratings a small step toward what just happened.</li>
+            <li><strong>It predicts a score,</strong> not just a winner, which is what the over/under picks use.</li>
+          </ul>
+          <dl class="kv"><dt>Uses</dt><dd>Box-score possessions and points</dd><dt>Role</dt><dd>Predicted scores</dd></dl>
+        </div>
+      </details>
+      <details class="acc">
+        <summary><span class="lab">Situational (v3) <span class="sub">v2 plus rest, back-to-backs and travel</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>The same ratings, adjusted for the schedule: the second night of a back-to-back, three or more days of rest, and how far a team travelled since its last game. How many points each is worth is learned from earlier seasons only.</p>
+          <ul>
+            <li><strong>Back-to-backs matter most:</strong> about two points of margin for the tired team.</li>
+          </ul>
+          <dl class="kv"><dt>Uses</dt><dd>v2, plus the schedule and arena locations</dd><dt>Role</dt><dd>The default until v4</dd></dl>
+        </div>
+      </details>
+      <details class="acc">
+        <summary><span class="lab">Availability (v4) <span class="sub">v3 plus the players who are missing</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="acc-body">
+          <p>Every player gets a value from his recent box scores: his Game Score per minute, split into an offense part and a defense part, compared with a typical bench player, times the minutes he usually plays. When players from a team’s rotation are out, the team loses that value. How many points a missing player costs is learned from earlier seasons only.</p>
+          <ul>
+            <li><strong>Upcoming games</strong> use the NBA’s official injury report: Out counts fully, Doubtful 75%, Questionable 50%, Probable 10%.</li>
+            <li><strong>Past games</strong> are replayed with who actually sat out. That is more than anyone knew for sure before tip-off, so its backtest is a little flattered.</li>
+            <li><strong>Long absences</strong> (a player out for weeks) aren’t counted, because the team’s ratings have already moved to the team without him.</li>
+          </ul>
+          <dl class="kv"><dt>Uses</dt><dd>v3, plus player box scores and the injury report</dd><dt>Role</dt><dd>The site’s forecasts</dd></dl>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="rules">
+    <div class="sec-head">
+      <h2>Rules every model follows</h2>
+    </div>
+    <div class="sec-body">
+      <ul class="rules">
+        <li><strong>Only the past.</strong> Every forecast uses only games played before it. Past seasons are replayed one game at a time.</li>
+        <li><strong>No odds as inputs.</strong> Betting prices are a yardstick and the paper bets’ prices, never something a model learns from.</li>
+        <li><strong>Learned on earlier seasons.</strong> Rest, travel and missing-player effects are learned from seasons before the one being scored.</li>
+        <li><strong>Imaginary money.</strong> Paper betting describes what would have happened. It isn’t a test of anything, and nothing here is betting advice.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>TaBet is a student project (SWEF Fall 2026, TAMID at Northeastern). Game results and player box scores come from NBA.com; historical closing odds from a public Kaggle dataset; the injury report from the NBA. Not a betting tool.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var D = null, S = { model: null, rule: "favorite", season: null };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function money(x) { return x == null ? "–" : (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(2); }
+  function signedMoney(x) { return x == null ? "–" : (x > 0 ? "+" : "") + money(x); }
+  function pct(x, d) { return x == null || !isFinite(x) ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(100 * x).toFixed(d == null ? 1 : d) + "%"; }
+  function plain(x) { return (100 * x).toFixed(1) + "%"; }
+  function num(n) { return Number(n).toLocaleString("en-US"); }
+  function day(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); }
+  function label(k) { if (k === "market") return "Closing betting odds"; var m = D.models.filter(function (x) { return x.key === k; })[0]; return m ? m.label : k; }
+  function adds(k) { var m = D.models.filter(function (x) { return x.key === k; })[0]; return m ? m.adds : "The market’s view, at tip-off"; }
+  function runs(model, rule) { return rule === "market" ? D.market : D.paper[model][rule]; }
+  /* one season's run; "live" is this season at our own saved prices (D.live), shown week by week */
+  var LIVE = "live";
+  function runFor(model, rule, season) {
+    if (season !== LIVE) return runs(model, rule)[season];
+    return rule === "market" ? D.live.market : D.live.paper[model][rule];
+  }
+  /* the same bets with stakes that don't compound, over every season: profit per $1 staked, and seasons in profit */
+  function overall(r) {
+    var st = 0, pr = 0, up = 0;
+    D.seasons.forEach(function (s) { st += r[s].flat_staked; pr += r[s].flat_profit; if (r[s].bankroll > D.start) up++; });
+    return { per: st ? pr / st : null, up: up };
+  }
+  function row(part, k) { return D.backtest.overall.filter(function (r) { return r.part === part && r.model === k; })[0]; }
+
+  /* ---------- findings and facts ---------- */
+  function findings() {
+    var keys = D.models.map(function (m) { return m.key; }), best = keys[keys.length - 1], first = keys[0];
+    var b = row("regular", best), m = row("regular", "market"), f = row("regular", first);
+    var prev = keys.length > 1 ? row("regular", keys[keys.length - 2]) : null;
+    $("fact-games").textContent = num(b.games) + " regular-season and " + num(row("playoffs", best).games) + " playoff games, " + D.seasons[0] + " to " + D.seasons[D.seasons.length - 1];
+    $("fact-built").textContent = day(D.built);
+    $("status").textContent = "Backtested on " + D.seasons.length + " seasons, " + D.seasons[0] + " to " + D.seasons[D.seasons.length - 1];
+    var fav = keys.map(function (k) { return overall(D.paper[k].favorite); });
+    var favUp = fav.reduce(function (a, o) { return a + o.up; }, 0);
+    var combos = [];
+    keys.forEach(function (k) { D.strategies.forEach(function (st) { combos.push({ k: k, r: st.key, o: overall(D.paper[k][st.key]) }); }); });
+    var ahead = combos.filter(function (c) { return c.o.per > 0; });
+    var cards = [
+      ["The market is still better.", label(best) + " scores " + b.brier.toFixed(4) + " on " + num(b.games) + " regular-season games, against " + m.brier.toFixed(4) + " for the closing odds. Nothing we’ve built has closed that gap.", "#scoreboard", "See the scoreboard"],
+      ["Missing players are the biggest step.", "Each model beats the one before it. Going from " + label(first) + " to " + label(prev ? prev.model : first) + " improves the Brier score by " + (f.brier - prev.brier).toFixed(4) + "; adding missing players improves it by " + (prev.brier - b.brier).toFixed(4) + ".", "#models", "How the models work"],
+      ["Betting on it mostly loses.", "Backing our favorite lost money in " + (fav.length * D.seasons.length - favUp) + " of " + fav.length * D.seasons.length + " model-seasons: the bookmaker’s cut is too big. " +
+        (ahead.length ? "Only " + ahead.length + " of " + combos.length + " model and method pairs come out ahead, all with " + label(best) + ", whose backtest knows exactly who sat out." : "No model and method comes out ahead."), "#paper", "Try the paper betting"]
+    ];
+    $("findings").innerHTML = cards.map(function (c) { return '<div class="f"><b>' + esc(c[0]) + "</b><p>" + esc(c[1]) + '</p><a href="' + c[2] + '">' + esc(c[3]) + "</a></div>"; }).join("");
+  }
+
+  /* ---------- paper betting ---------- */
+  function chart(path) {
+    if (path.length < 2) return "";
+    var W = 900, H = 160, pad = 40, lo = Math.min(D.start, Math.min.apply(null, path)), hi = Math.max(D.start, Math.max.apply(null, path));
+    if (hi - lo < 1) { hi += 1; lo -= 1; }
+    function x(i) { return pad + (W - pad - 8) * i / (path.length - 1); }
+    function y(v) { return 8 + (H - 24) * (hi - v) / (hi - lo); }
+    var d = path.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join("");
+    return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Bankroll after each night, from $100 to ' + money(path[path.length - 1]) + '">' +
+      '<line class="base" x1="' + pad + '" x2="' + W + '" y1="' + y(D.start) + '" y2="' + y(D.start) + '"/>' +
+      '<text x="0" y="' + (y(D.start) + 4) + '">$100</text>' +
+      (hi > D.start * 1.15 ? '<text x="0" y="16">' + money(hi).replace(/\.\d\d$/, "") + "</text>" : "") +
+      (lo < D.start * 0.85 ? '<text x="0" y="' + (H - 12) + '">' + money(lo).replace(/\.\d\d$/, "") + "</text>" : "") +
+      '<path class="line" d="' + d + '"/></svg>';
+  }
+  function paper() {
+    var ui = $("paper-ui"), isMarket = S.rule === "market";
+    var live = S.season === LIVE, r = runs(S.model, S.rule), run = runFor(S.model, S.rule, S.season), st = isMarket ? D.market_strategy : D.strategies.filter(function (x) { return x.key === S.rule; })[0];
+    var flatPer = run.flat_staked ? run.flat_profit / run.flat_staked : null;
+    var models = D.models.map(function (m) {
+      return '<button type="button" class="chip" data-model="' + m.key + '" aria-pressed="' + (!isMarket && m.key === S.model) + '"' + (isMarket ? " disabled" : "") + ">" + esc(m.label) + "</button>";
+    }).join("");
+    var methods = D.strategies.map(function (x) {
+      var end = runFor(S.model, x.key, S.season).bankroll;
+      return '<button type="button" class="chip" data-rule="' + x.key + '" aria-pressed="' + (x.key === S.rule) + '">' + esc(x.label) +
+        '<span class="sp">' + money(end).replace(/\.\d\d$/, "") + "</span></button>";
+    }).join("") + '<button type="button" class="chip yard" data-rule="market" aria-pressed="' + isMarket + '">' + esc(D.market_strategy.label) +
+      '<span class="sp">' + money(runFor(S.model, "market", S.season).bankroll).replace(/\.\d\d$/, "") + "</span></button>";
+    var seasons = '<select id="pb-season" aria-label="Season">' +
+      (D.live ? '<option value="' + LIVE + '"' + (live ? " selected" : "") + ">" + esc(D.live.season) + " so far</option>" : "") +
+      D.seasons.slice().reverse().map(function (s) {
+        return '<option value="' + s + '"' + (s === S.season ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>";
+    var stats = [[money(run.bankroll), "Bankroll at the end (from $100)"], [signedMoney(run.bankroll - D.start), "Profit"],
+                 [num(run.won) + " of " + num(run.bets), "Bets won"], [pct(flatPer), "Return per $1 bet"]];
+
+    var all = overall(r);
+    var seasonRows = D.seasons.map(function (s) {
+      var x = r[s], per = x.flat_staked ? x.flat_profit / x.flat_staked : null;
+      return "<tr" + (s === S.season ? ' style="background:var(--bg)"' : "") + '><td class="name">' + s + '</td><td class="num ' + (x.bankroll > D.start ? "up" : "down") + '">' + money(x.bankroll) +
+        '</td><td class="num">' + num(x.won) + " of " + num(x.bets) + '</td><td class="num">' + pct(per) + "</td></tr>";
+    }).join("") + (D.live ? (function () {
+      var x = runFor(S.model, S.rule, LIVE), per = x.flat_staked ? x.flat_profit / x.flat_staked : null;
+      return "<tr" + (live ? ' style="background:var(--bg)"' : "") + '><td class="name">' + esc(D.live.season) + ' so far<span class="note">At our saved prices, not in the total</span></td><td class="num ' + (x.bankroll > D.start ? "up" : "down") + '">' + money(x.bankroll) +
+        '</td><td class="num">' + num(x.won) + " of " + num(x.bets) + '</td><td class="num">' + pct(per) + "</td></tr>";
+    })() : "") + '<tr class="total"><td class="name">All ' + D.seasons.length + " seasons</td><td class=\"num\">" + all.up + " in profit</td><td></td><td class=\"num " + (all.per > 0 ? "up" : "down") + '">' + pct(all.per) + "</td></tr>";
+
+    var matrix = D.models.map(function (m) {
+      return '<tr><td class="name">' + esc(m.label) + "</td>" + D.strategies.map(function (x) {
+        var o = overall(D.paper[m.key][x.key]);
+        return '<td class="num cell' + (!isMarket && m.key === S.model && x.key === S.rule ? " on" : "") + " " + (o.per > 0 ? "up" : "down") + '" data-model="' + m.key + '" data-rule="' + x.key + '" tabindex="0">' +
+          pct(o.per) + '<span class="note">' + o.up + " of " + D.seasons.length + " seasons up</span></td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var mk = overall(D.market);
+    matrix += '<tr><td class="name">No model<span class="note">' + esc(D.market_strategy.label) + '</span></td><td class="num cell' + (isMarket ? " on" : "") + ' down" data-rule="market" tabindex="0" colspan="' + D.strategies.length + '" style="text-align:center">' +
+      pct(mk.per) + '<span class="note">' + mk.up + " of " + D.seasons.length + " seasons up</span></td></tr>";
+
+    var first = live ? D.live.first_day : D.first_day[S.season], last = live ? D.live.last_day : D.last_day[S.season];
+    var best = D.models[D.models.length - 1].key;
+    var liveNote = !live ? "" : '<div class="callout" style="margin:0 0 14px"><p><b>' + esc(D.live.season) + " so far: " + num(D.live.games) + " games since " + day(D.live.first_day) +
+      ".</b> This season has no closing odds yet, so these bets use the last prices our odds job saved before each tip-off (the median of US bookmakers). They aren’t closing prices, so don’t compare them too closely with earlier seasons. The prices themselves stay private: the chart moves week by week. " +
+      "On these games, " + esc(label(best)) + " scored a Brier score of " + D.live.brier[best].toFixed(4) + ", against " + D.live.brier.market.toFixed(4) + " for those prices.</p></div>";
+    ui.innerHTML =
+      '<div class="pick-row" role="group" aria-label="Model"><span class="lbl">Model</span>' + models + "</div>" +
+      '<div class="pick-row" role="group" aria-label="Betting method"><span class="lbl">Method</span>' + methods + "</div>" +
+      '<div class="pick-row"><span class="lbl">Season</span>' + seasons + "</div>" +
+      '<p class="rule"><b>' + esc(st.label) + (isMarket ? "" : ", " + esc(label(S.model))) + ".</b> " + esc(st.rule) + "</p>" +
+      liveNote + '<div class="stats">' + stats.map(function (x) { return '<div class="stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" +
+      (run.path.length > 1 ? chart(run.path) + '<div class="chart-x"><span>' + day(first) + "</span><span>Bankroll after each " + (live ? "week" : "night") + "</span><span>" + day(last) + "</span></div>" :
+        '<p class="table-note">The chart appears once there is more than one ' + (live ? "week" : "night") + " to show.</p>") +
+      "<h3>Every season" + (isMarket ? "" : ", " + esc(label(S.model))) + "</h3>" +
+      '<div class="panel"><div class="scroll"><table><thead><tr><th>Season</th><th class="num">Bankroll at the end</th><th class="num">Bets won</th><th class="num">Per $1 bet</th></tr></thead><tbody>' + seasonRows + "</tbody></table></div></div>" +
+      '<p class="table-note">Each season starts again from $100. “Per $1 bet” uses the same bets with stakes that don’t grow or shrink with the bankroll, so one lucky run can’t dominate the total.</p>' +
+      "<h3>Every model and method, over all " + D.seasons.length + " seasons</h3>" +
+      '<div class="panel"><div class="scroll"><table class="matrix"><thead><tr><th>Model</th>' + D.strategies.map(function (x) { return '<th class="num">' + esc(x.label) + "</th>"; }).join("") + "</tr></thead><tbody>" + matrix + "</tbody></table></div></div>" +
+      '<p class="table-note">Profit or loss per $1 bet across every season. Click a number to see it above.</p>' +
+      '<div class="callout"><p><b>Why not to read too much into the winners.</b> The backtest gives ' + esc(label(D.models[D.models.length - 1].key)) + " the list of who actually sat out each game, which is more than anyone knew for sure before tip-off, so its bets look better here than they would have been. With " + D.models.length * D.strategies.length + " pairs of model and method, a few would come out ahead by luck alone, and even the best ones lose in most seasons.</p>" +
+      "<p>The bookmaker’s cut costs about 4 to 5 cents per $1 bet: that’s what betting the market’s favorite every game loses.</p></div>";
+  }
+  function pickFrom(e) {
+    var t = e.target.closest("[data-rule], [data-model]");
+    if (!t || t.disabled) return false;
+    if (t.hasAttribute("data-model")) S.model = t.getAttribute("data-model");
+    if (t.hasAttribute("data-rule")) S.rule = t.getAttribute("data-rule");
+    var isCell = t.tagName === "TD", byRule = t.hasAttribute("data-rule") && !isCell;
+    paper();
+    /* the page was redrawn: put focus back on the control that was used */
+    var again = $("paper-ui").querySelector(isCell ? "td.on" : byRule ? '.chip[data-rule="' + S.rule + '"]' : '.chip[data-model="' + S.model + '"]');
+    if (again) again.focus();
+    return true;
+  }
+
+  /* ---------- scoreboard ---------- */
+  function board(part) {
+    var keys = ["market"].concat(D.models.map(function (m) { return m.key; }).reverse());
+    var mk = row(part, "market"), worst = 0;
+    keys.forEach(function (k) { worst = Math.max(worst, row(part, k).brier - mk.brier); });
+    return '<div class="panel"><div class="scroll"><table><thead><tr><th>Model</th><th class="num">Brier</th><th>Gap to closing odds</th><th class="num">Log loss</th><th class="num">Margin error</th><th class="num">Winners picked</th></tr></thead><tbody>' +
+      keys.map(function (k) {
+        var r = row(part, k), gap = r.brier - mk.brier;
+        return '<tr><td class="name">' + esc(label(k)) + '<span class="note">' + esc(adds(k)) + '</span></td><td class="num">' + r.brier.toFixed(4) + "</td>" +
+          '<td><div class="gapbar"><div class="track">' + (k === "market" ? "" : '<div class="fill" style="width:' + (worst ? 100 * gap / worst : 0).toFixed(0) + '%"></div>') + '</div><span class="val">' + (k === "market" ? "0" : "+" + gap.toFixed(4)) + "</span></div></td>" +
+          '<td class="num">' + r.logloss.toFixed(4) + '</td><td class="num">' + (r.margin_err == null ? "–" : r.margin_err.toFixed(2)) + '</td><td class="num">' + plain(r.winners) + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+  }
+  function scoreboard() {
+    var keys = D.models.map(function (m) { return m.key; }), best = keys[keys.length - 1];
+    var reg = row("regular", best), mk = row("regular", "market"), first = row("regular", keys[0]);
+    var share = (first.brier - reg.brier) / (first.brier - mk.brier);
+    $("score-note").textContent = "None of them beats the market yet. The best one, " + label(best) + ", closes about " + Math.round(100 * share) + "% of the gap between our simplest model and the closing odds.";
+    var seasonRows = D.seasons.map(function (s) {
+      var r = D.backtest.by_season[s], bestK = null;
+      keys.forEach(function (k) { if (!bestK || r[k].brier < r[bestK].brier) bestK = k; });
+      return '<tr><td class="name">' + s + '<span class="note">' + num(r.market.games) + " games</span></td>" +
+        ["market"].concat(keys).map(function (k) { return '<td class="num' + (k === bestK ? " best" : "") + '">' + r[k].brier.toFixed(4) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    $("score-body").innerHTML =
+      "<h3 style=\"margin-top:0\">Regular season, " + num(reg.games) + " games</h3>" + board("regular") +
+      '<p class="table-note">Brier score and log loss grade the win chance; margin error is the average miss on the final margin, in points; “winners picked” is how often the team given over 50% won.</p>' +
+      '<details class="acc"><summary><span class="lab">Playoffs and play-in <span class="sub">' + num(row("playoffs", best).games) + ' games: the market’s lead is bigger, and v4 doesn’t help</span></span><span class="chev" aria-hidden="true"></span></summary><div class="acc-body">' +
+        board("playoffs") + "<p>Playoff rotations are shorter and stars play more minutes, so the missing-player values learned on the regular season fit less well.</p></div></details>" +
+      '<details class="acc"><summary><span class="lab">Season by season <span class="sub">Brier score in the regular season; the best model each season is highlighted</span></span><span class="chev" aria-hidden="true"></span></summary><div class="acc-body">' +
+        '<div class="panel"><div class="scroll"><table><thead><tr><th>Season</th><th class="num">Closing odds</th>' + keys.map(function (k) { return '<th class="num">' + esc(label(k)) + "</th>"; }).join("") + "</tr></thead><tbody>" + seasonRows + "</tbody></table></div></div></div></details>";
+  }
+
+  fetch("data/basketball-paper.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    D = d;
+    S.model = D.models[D.models.length - 1].key;
+    S.season = D.seasons[D.seasons.length - 1];
+    findings(); scoreboard(); paper();
+    var ui = $("paper-ui");
+    ui.addEventListener("click", pickFrom);
+    ui.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("td.cell")) { e.preventDefault(); pickFrom(e); } });
+    ui.addEventListener("change", function (e) { if (e.target.id === "pb-season") { S.season = e.target.value; paper(); $("pb-season").focus(); } });
+  }).catch(function () {
+    $("paper-ui").innerHTML = '<p class="empty">The paper bets couldn’t be loaded. Refresh the page to try again.</p>';
+    $("score-body").innerHTML = '<p class="empty">The scores couldn’t be loaded.</p>';
+    $("findings").innerHTML = "";
+  });
+})();
+</script>
+</body>
+</html>
